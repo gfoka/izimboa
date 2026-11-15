@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
-import type { GeoPoint } from "@/lib/api";
+import { PlaceSearchBox } from "@/components/PlaceSearchBox";
+import type { GeoPoint, Place } from "@/lib/api";
 import { DOUALA } from "@/lib/config";
 
 /**
- * Carte pour épingler une adresse : un appui pose l'épingle, on peut la glisser, ou utiliser sa position.
- * Fond de carte OpenStreetMap (sera remplacé par nos propres tuiles, lot 5).
+ * Carte pour épingler une adresse : on cherche le quartier ou un repère (décision 77), un appui pose l'épingle,
+ * on peut la glisser, ou utiliser sa position. Fond de carte OpenStreetMap (sera remplacé par nos propres tuiles, lot 5).
  */
-export function MapPicker({ value, onChange, color, label, center, hint }: {
+export function MapPicker({ value, onChange, color, label, center, hint, search, onPlace }: {
   value: GeoPoint | null;
   onChange: (p: GeoPoint) => void;
   color: string;
@@ -19,6 +20,10 @@ export function MapPicker({ value, onChange, color, label, center, hint }: {
   center?: GeoPoint;
   /** Texte d'aide à la place de « Touchez la carte… ». */
   hint?: string;
+  /** Affiche la recherche de quartier ou de lieu au-dessus de la carte. */
+  search?: boolean;
+  /** Lieu choisi dans la recherche (pour pré-remplir l'adresse, par exemple). */
+  onPlace?: (p: Place) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
@@ -104,12 +109,19 @@ export function MapPicker({ value, onChange, color, label, center, hint }: {
     );
   };
 
+  const pickPlace = (p: Place) => {
+    // L'effet sur `value` pose l'épingle et recentre la carte.
+    change.current({ lat: round(p.lat), lng: round(p.lng) });
+    onPlace?.(p);
+  };
+
   return (
     <div className="map-picker">
+      {search && <PlaceSearchBox near={value ?? center ?? DOUALA} onPick={pickPlace} />}
       <div ref={box} className="map" role="application" aria-label={`Carte : ${label}`} />
       <div className="map-bar">
         <span className={value ? "map-hint ok" : "map-hint"}>
-          {value ? "Épingle placée — glissez-la pour ajuster" : hint ?? "Touchez la carte pour placer l'épingle"}
+          {value ? "Épingle placée — glissez-la pour ajuster" : hint ?? (search ? "Cherchez le lieu, ou touchez la carte" : "Touchez la carte pour placer l'épingle")}
         </span>
         <button type="button" className="btn btn-outline btn-xs" onClick={locate} disabled={locating}>
           {locating ? "Localisation…" : "Ma position"}

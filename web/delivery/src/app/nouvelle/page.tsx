@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AppShell, RequireLogin } from "@/components/AppShell";
 import { LocationPaste } from "@/components/LocationPaste";
 import { MapPicker } from "@/components/MapPicker";
-import { api, ApiError, type Delivery, type GeoPoint, type Quote } from "@/lib/api";
+import { api, ApiError, type Delivery, type GeoPoint, type Place, type Quote } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fcfa, km } from "@/lib/format";
 
@@ -139,7 +139,9 @@ function NewDelivery() {
           <fieldset className="card">
             <legend className="card-title"><span className="step-num">1</span> Ramassage</legend>
             {pickupLoaded && (
-              <MapPicker label="point de ramassage" color="#0B2545" value={pickup.point} onChange={(p) => setPickup((s) => ({ ...s, point: p }))} />
+              <MapPicker label="point de ramassage" color="#0B2545" value={pickup.point} search
+                onChange={(p) => setPickup((s) => ({ ...s, point: p }))}
+                onPlace={(pl) => setPickup((s) => (s.address.trim() ? s : { ...s, address: placeLabel(pl) }))} />
             )}
             <div className="fields">
               <Field label="Adresse" required>
@@ -169,8 +171,9 @@ function NewDelivery() {
             ) : (
               <LocationPaste token={token} onFound={setDropoff} />
             )}
-            <MapPicker label="point de livraison" color="#F28C28" value={dropoff} onChange={setDropoff}
-              hint={clientWillConfirm ? "Touchez la carte sur le quartier du client" : undefined} />
+            <MapPicker label="point de livraison" color="#F28C28" value={dropoff} onChange={setDropoff} search
+              onPlace={(pl) => setDropoffAddress((cur) => cur.trim() ? cur : clientWillConfirm ? pl.name : placeLabel(pl))}
+              hint={clientWillConfirm ? "Cherchez le quartier du client, ou touchez la carte" : undefined} />
             <div className="fields">
               <Field label={clientWillConfirm ? "Quartier" : "Adresse"} required>
                 <input value={dropoffAddress} onChange={(e) => setDropoffAddress(e.target.value)} placeholder={clientWillConfirm ? "Ex. Bonamoussadi" : "Ex. Bonamoussadi, carrefour Kotto"} maxLength={300} />
@@ -252,4 +255,10 @@ function Field({ label, hint, required, children }: { label: string; hint?: stri
       {hint && <span className="field-hint">{hint}</span>}
     </label>
   );
+}
+
+/** « Carrefour Kotto, Douala » : le nom du lieu et sa ville, pour pré-remplir l'adresse. */
+function placeLabel(p: Place): string {
+  const city = p.detail.split(",").map((x) => x.trim()).filter(Boolean).pop();
+  return city && city !== p.name ? `${p.name}, ${city}` : p.name;
 }

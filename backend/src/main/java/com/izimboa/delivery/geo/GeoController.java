@@ -20,10 +20,12 @@ class GeoController {
 
     private final LocationLinkResolver resolver;
     private final PlaceSearch places;
+    private final LocalPlaces localPlaces;
 
-    GeoController(LocationLinkResolver resolver, PlaceSearch places) {
+    GeoController(LocationLinkResolver resolver, PlaceSearch places, LocalPlaces localPlaces) {
         this.resolver = resolver;
         this.places = places;
+        this.localPlaces = localPlaces;
     }
 
     record ResolveRequest(@NotBlank @Size(max = 2000) String text) {}
@@ -36,11 +38,31 @@ class GeoController {
                         + "(WhatsApp ou Google Maps), ou placez l'épingle sur la carte."));
     }
 
-    /** Recherche de lieux au Cameroun, aussi pour le destinataire (lien de suivi, sans connexion). */
+    /**
+     * Recherche de lieux au Cameroun, aussi pour le destinataire (lien de suivi, sans connexion).
+     * {@code quick=true} (pendant la saisie) : seulement l'index local des quartiers et repères (décision 77).
+     * Sinon : l'index local d'abord, complété par OpenStreetMap (Nominatim).
+     */
     @GetMapping("/v1/delivery/places")
     List<PlaceSearch.Place> search(@RequestParam @Size(max = 120) String q,
                                    @RequestParam(required = false) @DecimalMin("-90") @DecimalMax("90") Double lat,
-                                   @RequestParam(required = false) @DecimalMin("-180") @DecimalMax("180") Double lng) {
-        return places.search(q, lat != null && lng != null ? new GeoPoint(lat, lng) : null);
+                                   @RequestParam(required = false) @DecimalMin("-180") @DecimalMax("180") Double lng,
+                                   @RequestParam(defaultValue = "false") boolean quick) {
+        GeoPoint near = lat != null && lng != null ? new GeoPoint(lat, lng) : null;
+        List<PlaceSearch.Place> local = localPlaces.search(q, near, quick ? 6 : 8);
+        if (quick) return local;
+        return merge(local, places.search(q, near), 8);
+    }
+
+    /** Lieux locaux puis ceux d'OpenStreetMap, sans doublon (même nom à moins de 300 m). */
+    static List<PlaceSearch.Place> merge(List<PlaceSearch.Place> first, List<PlaceSearch.Place> then, int limit) {
+        List<PlaceSearch.Place> out = new java.util.ArrayList<>(first.stream().limit(limit).toList());
+        for (var p : then) {
+            if (out.size() >= limit) break;
+            boolean duplicate = out.stream().anyMatch(o -> o.name().equalsIgnoreCase(p.name())
+                    && new GeoPoint(o.lat(), o.lng()).straightLineMetersTo(new GeoPoint(p.lat(), p.lng())) < 300);
+            if (!duplicate) out.add(p);
+        }
+        return out;
     }
 }

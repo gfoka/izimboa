@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { MapPicker } from "@/components/MapPicker";
-import { PlaceSearchBox } from "@/components/PlaceSearchBox";
 import { api, ApiError, type GeoPoint, type Tracking } from "@/lib/api";
 
 type Mode = "gps" | "search" | "map";
@@ -103,7 +102,6 @@ export function DropoffAsk({ token, request, onSaved }: {
       </div>
 
       {mode === "gps" && locating && <p className="muted small" role="status">Localisation en cours… acceptez la demande de votre téléphone.</p>}
-      {mode === "search" && <PlaceSearchBox near={area} onPick={(p) => setPoint({ lat: round(p.lat), lng: round(p.lng) })} />}
 
       {mode && (mode !== "gps" || point) && (
         <MapPicker
@@ -112,7 +110,8 @@ export function DropoffAsk({ token, request, onSaved }: {
           value={point}
           center={area}
           onChange={setPoint}
-          hint={mode === "map" ? "Touchez la carte à l'endroit exact" : "Le lieu s'affichera ici"}
+          search={mode !== "gps"}
+          hint={mode === "map" ? "Cherchez votre quartier, ou touchez la carte à l'endroit exact" : "Cherchez le lieu : il s'affichera ici"}
         />
       )}
 
