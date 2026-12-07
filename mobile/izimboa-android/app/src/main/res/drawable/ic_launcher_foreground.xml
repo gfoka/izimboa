@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Logo Izimboa : le « i » bleu nuit et sa flèche qui part (marque grand public). -->
+    <path android:fillColor="#0B2545" android:pathData="M47,50 A7,7 0 0,1 54,57 L54,77 A7,7 0 0,1 40,77 L40,57 A7,7 0 0,1 47,50 Z" />
+    <path android:pathData="M48,42 L66,26" android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" />
+    <path android:pathData="M54,25 L67,25 L67,38" android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+</vector>

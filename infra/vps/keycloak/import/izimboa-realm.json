@@ -132,14 +132,15 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
       "redirectUris": [
-        "izimboa://*"
+        "izimboa://*",
+        "com.izimboa.app:/*"
       ],
       "webOrigins": [
         "+"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "izimboa://*"
+        "post.logout.redirect.uris": "izimboa://*##com.izimboa.app:/*"
       },
       "protocolMappers": [
         {

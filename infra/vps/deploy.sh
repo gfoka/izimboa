@@ -139,6 +139,15 @@ PY
     echo "ATTENTION : python3 absent, profil utilisateur non mis à jour."
   fi
 
+  # Applications mobiles : Izimboa Pro (izimboa://) et Izimboa grand public (com.izimboa.app:/), décision 80.
+  mobile_id=$(kc get clients -r izimboa -q clientId=izimboa-mobile --fields id --format csv --noquotes | tail -1)
+  if [ -n "$mobile_id" ] && ! kc get "clients/$mobile_id" -r izimboa --fields redirectUris | grep -q 'com.izimboa.app:/\*'; then
+    kc update "clients/$mobile_id" -r izimboa \
+      -s 'redirectUris=["izimboa://*","com.izimboa.app:/*"]' \
+      -s 'attributes."post.logout.redirect.uris"=izimboa://*##com.izimboa.app:/*' \
+      && echo "Client izimboa-mobile : retour de connexion de l'application Izimboa autorisé."
+  fi
+
   # Le numéro de téléphone dans les jetons des applications (portée standard « phone »).
   scopes=$(kc get client-scopes -r izimboa --fields id,name --format csv --noquotes)
   phone_scope=$(awk -F, '$2=="phone"{print $1}' <<< "$scopes")
