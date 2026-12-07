@@ -116,6 +116,11 @@ object Statuses {
         "RETURNED" to "Retourné",
         "CANCELLED" to "Annulée",
     )
+    /** Libellés courts pour les étiquettes des listes. */
+    val short = mapOf(
+        "CREATED" to "Recherche", "ASSIGNED" to "Livreur trouvé", "PICKED_UP" to "Ramassé", "IN_TRANSIT" to "En route",
+        "DELIVERED" to "Livré", "FAILED" to "Échec", "RETURNED" to "Retourné", "CANCELLED" to "Annulée",
+    )
     val progress = listOf("CREATED", "ASSIGNED", "PICKED_UP", "IN_TRANSIT", "DELIVERED")
     val final = setOf("DELIVERED", "RETURNED", "CANCELLED")
     /** L'expéditeur peut encore annuler (gratuitement) tant que le colis n'est pas ramassé. */

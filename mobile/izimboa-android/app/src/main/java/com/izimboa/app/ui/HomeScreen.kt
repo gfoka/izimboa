@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.izimboa.app.data.DeliverySummary
 
 object Services {
@@ -59,7 +60,7 @@ fun HomeScreen(
         Text("Que voulez-vous faire aujourd'hui ?", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
         Gap(20)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ServiceCard("Colis", "Dès 1 000 FCFA", Icons.Filled.Inventory2, Services.Parcel, true, onParcel, Modifier.weight(1f))
+            ServiceCard("Colis", "Dès 1 000 F", Icons.Filled.Inventory2, Services.Parcel, true, onParcel, Modifier.weight(1f))
             ServiceCard("Course", if (ridesOpen) "Moto, voiture" else "Bientôt", Icons.Filled.DirectionsCar, Services.Ride, ridesOpen, onRide, Modifier.weight(1f))
             ServiceCard("Manger", "Bientôt", Icons.Filled.Restaurant, Services.Eat, false, onEat, Modifier.weight(1f))
         }
@@ -101,7 +102,7 @@ private fun ServiceCard(title: String, sub: String, icon: ImageVector, color: Co
             }
             Spacer(Modifier.height(22.dp))
             Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)
-            Text(sub, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), color = Color.White.copy(alpha = 0.9f), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

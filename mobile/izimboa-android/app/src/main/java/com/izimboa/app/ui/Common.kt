@@ -70,9 +70,9 @@ fun statusColors(status: String): Pair<Color, Color> = when (status) {
 }
 
 @Composable
-fun StatusPill(status: String) {
+fun StatusPill(status: String, short: Boolean = true) {
     val (bg, fg) = statusColors(status)
-    Pill(Statuses.of(status), bg, fg)
+    Pill(if (short) Statuses.short[status] ?: status else Statuses.of(status), bg, fg)
 }
 
 /** En-tête d'écran : retour + titre. */
