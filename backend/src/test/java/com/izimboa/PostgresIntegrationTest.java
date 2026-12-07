@@ -37,6 +37,8 @@ public abstract class PostgresIntegrationTest {
     static void database(DynamicPropertyRegistry registry) {
         // Les tests lancent eux-mêmes les tours d'attribution (résultats prévisibles).
         registry.add("izimboa.delivery.dispatch.enabled", () -> "false");
+        // Les tests envoient eux-mêmes les notifications automatiques (décision 78).
+        registry.add("izimboa.delivery.webhooks.enabled", () -> "false");
         if (EXTERNAL_URL != null) {
             registry.add("spring.datasource.url", () -> EXTERNAL_URL);
             registry.add("spring.datasource.username", () -> envOr("TEST_DB_USER", "izimboa"));

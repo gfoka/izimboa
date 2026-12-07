@@ -1,6 +1,9 @@
 package com.izimboa.common.security;
 
+import com.izimboa.common.apikey.ApiKeys;
+import java.time.Clock;
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,6 +12,9 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -23,7 +29,15 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain api(HttpSecurity http) throws Exception {
+    SecurityFilterChain api(HttpSecurity http, ObjectProvider<ApiKeys> apiKeys, ObjectProvider<Clock> clock) throws Exception {
+        // Une clé d'API (izb_live_…) n'est pas un jeton Keycloak : le filtre des clés s'en charge (décision 78).
+        var standard = new DefaultBearerTokenResolver();
+        BearerTokenResolver keycloakTokens = request -> ApiKeyFilter.keyOf(request) != null ? null : standard.resolve(request);
+        // Absent des tests partiels (une seule couche web) : les clés n'y sont alors pas reconnues.
+        var keys = apiKeys.getIfAvailable();
+        if (keys != null) {
+            http.addFilterBefore(new ApiKeyFilter(keys, clock.getIfAvailable(Clock::systemUTC)), BearerTokenAuthenticationFilter.class);
+        }
         http
             .csrf(csrf -> csrf.disable())
             .cors(Customizer.withDefaults())
@@ -37,7 +51,7 @@ public class SecurityConfig {
                 .requestMatchers("/v1/whatsapp/webhook").permitAll()
                 .requestMatchers("/actuator/**").hasRole("admin")
                 .anyRequest().authenticated())
-            .oauth2ResourceServer(o -> o.jwt(jwt -> jwt.jwtAuthenticationConverter(new KeycloakJwtConverter())));
+            .oauth2ResourceServer(o -> o.bearerTokenResolver(keycloakTokens).jwt(jwt -> jwt.jwtAuthenticationConverter(new KeycloakJwtConverter())));
         return http.build();
     }
 
@@ -48,6 +62,7 @@ public class SecurityConfig {
         cors.setAllowedOriginPatterns(origins);
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "Accept-Language"));
+        cors.setExposedHeaders(List.of("X-RateLimit-Limit", "X-RateLimit-Remaining", "Retry-After"));
         cors.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", cors);

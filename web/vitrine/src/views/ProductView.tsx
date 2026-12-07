@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CONTACT_EMAIL, PRODUCT_APPS, PRODUCT_COLORS, PRODUCT_DARK, PRODUCT_KEYS, type Lang, type ProductKey } from "@/config/site";
+import { CONTACT_EMAIL, DEVELOPERS_URL, PRODUCT_APPS, PRODUCT_COLORS, PRODUCT_DARK, PRODUCT_KEYS, type Lang, type ProductKey } from "@/config/site";
 import { pathFor, subPathFor } from "@/config/routes";
 import { COURIER_PAGE } from "@/content/cm/courier";
 import type { Dict } from "@/content/types";
@@ -123,6 +123,51 @@ export function ProductView({ country, lang, dict, product, extra }: { country: 
                 <a href="#entreprises">{p.join.businessLink}</a>
               </p>
             )}
+          </div>
+        </section>
+      )}
+
+      {p.api && (
+        <section id="integration" className="section section-tint" aria-labelledby="integration-titre">
+          <div className="container api-grid">
+            <div>
+              <h2 id="integration-titre" className="section-title">{p.api.title}</h2>
+              <p className="section-lead">{p.api.lead}</p>
+              <ul className="biz-points">
+                {p.api.points.map((pt) => (
+                  <li key={pt}>
+                    <span className="feature-check">
+                      <Icon name="check" />
+                    </span>
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="api-actions">
+                <TrackedLink className="btn btn-navy" href={DEVELOPERS_URL} cta={`${product}_api_docs`}>
+                  {p.api.button} <Icon name="arrow" />
+                </TrackedLink>
+                <TrackedLink className="btn btn-outline" href={`${DEVELOPERS_URL}cles/`} cta={`${product}_api_key`}>
+                  {p.api.secondary}
+                </TrackedLink>
+              </div>
+            </div>
+            <figure className="api-sample">
+              <figcaption>{p.api.sampleLabel}</figcaption>
+              <pre><code>{`POST https://api.izimboa.com/v1/delivery/deliveries
+Authorization: Bearer izb_live_…
+Idempotency-Key: commande-1042
+
+{
+  "pickupAddress": "Boutique, Akwa",
+  "dropoffAddress": "Bonamoussadi, carrefour Kotto",
+  "recipientName": "Awa Ngo",
+  "recipientPhone": "+237 6 99 00 00 02",
+  "codAmount": 15000
+}
+
+→ 201  IZ-7K3P9Q · 1 725 FCFA`}</code></pre>
+            </figure>
           </div>
         </section>
       )}

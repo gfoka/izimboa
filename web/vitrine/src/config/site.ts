@@ -24,6 +24,9 @@ export const API_URL = "https://api.izimboa.com";
 export const PHONE = { display: "+237 6 99 78 65 14", tel: "+237699786514" } as const;
 
 /** Application Android des livreurs sur Google Play. */
+/** Documentation de l'API de livraison, pour brancher le site d'un vendeur (décision 78). */
+export const DEVELOPERS_URL = "https://delivery.izimboa.com/developpeurs/";
+
 export const COURIER_APP_URL = "https://play.google.com/store/apps/details?id=com.izimboa.livreur";
 
 /** Numéro WhatsApp Business au format international (ex. "2376XXXXXXXX"). null = masqué. */

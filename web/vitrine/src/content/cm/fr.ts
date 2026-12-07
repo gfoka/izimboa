@@ -26,6 +26,7 @@ const fr: Dict = {
     sellerSpace: "Espace vendeur",
     rights: "Tous droits réservés.",
     phoneLabel: "Téléphone",
+    developers: "Développeurs (API)",
   },
   home: {
     meta: {
@@ -107,6 +108,7 @@ const fr: Dict = {
         { q: "Dans quelles villes livrez-vous ?", a: "À Douala (Bonabéri compris) et à Yaoundé, à l'intérieur de chaque ville. D'autres villes du Cameroun, puis les pays voisins, ouvriront progressivement." },
         { q: "Combien coûte une livraison ?", a: "Le prix dépend de la distance par la route : 1 000 FCFA jusqu'à 3 km, 1 500 FCFA jusqu'à 7 km, 2 000 FCFA jusqu'à 12 km, + 500 FCFA pour une course express. Il s'affiche avant que vous confirmiez." },
         { q: "Comment fonctionne le paiement à la livraison ?", a: "Le livreur encaisse le montant de l'article auprès de votre client au moment de la remise. Izimboa vous reverse cet argent le jour même." },
+        { q: "Puis-je brancher ma boutique en ligne sur Izimboa ?", a: "Oui. Avec l'API Izimboa Delivery, votre site (WooCommerce, Shopify, site sur mesure, application) calcule le prix, crée la livraison avec le montant à encaisser et reçoit chaque étape automatiquement. Créez votre clé d'API depuis votre espace vendeur : la documentation est sur delivery.izimboa.com/developpeurs." },
         { q: "J'envoie beaucoup de colis : avez-vous une offre entreprise ?", a: "Oui. Remplissez le formulaire « Entreprises » de cette page : nous vous rappelons sous un jour ouvré avec une offre adaptée à votre volume." },
         { q: "Mon adresse n'a pas de nom de rue, est-ce un problème ?", a: "Non. Vous placez une épingle sur la carte et ajoutez un repère simple. C'est exactement pour cela que nous l'avons prévu." },
         { q: "Que se passe-t-il en cas de problème avec un colis ?", a: "Chaque étape est enregistrée, du ramassage à la remise, avec le trajet du livreur. Notre service client étudie chaque réclamation à partir de cet historique." },
@@ -139,6 +141,19 @@ const fr: Dict = {
             button: "Devenir livreur",
           },
         ],
+      },
+      api: {
+        title: "Branchez votre site sur Izimboa Delivery",
+        lead: "Vous vendez sur votre propre site ou application ? Connectez-le directement à notre service de livraison : chaque commande devient une livraison, sans rien ressaisir.",
+        points: [
+          "Le prix de la livraison calculé et affiché à votre client avant qu'il paie",
+          "La livraison créée automatiquement, avec le montant à encaisser",
+          "Chaque étape envoyée à votre site : livreur trouvé, en route, livré",
+          "Une clé d'API créée en une minute depuis votre espace vendeur",
+        ],
+        button: "Lire la documentation de l'API",
+        secondary: "Créer ma clé d'API",
+        sampleLabel: "Exemple : créer une livraison depuis votre site",
       },
       business: {
         title: "Entreprises : parlons de vos livraisons",

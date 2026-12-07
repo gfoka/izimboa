@@ -143,3 +143,24 @@ export type CourierDetail = {
 };
 
 export type TeamMember = { id: string; name: string | null; login: string | null; phone: string | null; email: string | null; roles: string[] };
+
+// ---- API publique : clés et notifications automatiques (décision 78) ----
+
+export type ApiKeyInfo = {
+  id: string; name: string; prefix: string; createdAt: string;
+  lastUsedAt: string | null; revokedAt: string | null; revokedReason: string | null;
+};
+
+export type CreatedApiKey = { key: string; details: ApiKeyInfo };
+
+export type StaffApiKey = ApiKeyInfo & {
+  ownerId: string; ownerName: string | null; ownerPhone: string | null; ownerEmail: string | null;
+};
+
+export type WebhookEndpoint = { url: string; enabled: boolean; secret: string; updatedAt: string };
+
+export type WebhookCall = {
+  id: number; eventType: string; deliveryId: string | null; status: "PENDING" | "SENT" | "FAILED";
+  attempts: number; lastStatusCode: number | null; lastError: string | null;
+  createdAt: string; sentAt: string | null; nextAttemptAt: string | null;
+};

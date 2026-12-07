@@ -34,6 +34,17 @@ export type ProductContent = {
   heroPoints?: string[];
   /** Deux portes d'entrée : envoyer des colis (espace vendeur) ou devenir livreur (page dédiée). */
   join?: JoinBlock;
+  /** « Branchez votre site » : l'API publique de livraison (décision 78). */
+  api?: ApiBlock;
+};
+
+export type ApiBlock = {
+  title: string;
+  lead: string;
+  points: string[];
+  button: string;
+  secondary: string;
+  sampleLabel: string;
 };
 
 export type JoinBlock = {
@@ -121,6 +132,8 @@ export type Dict = {
     sellerSpace: string;
     rights: string;
     phoneLabel: string;
+    /** Lien du pied de page vers la documentation de l'API (décision 78). */
+    developers: string;
   };
   home: {
     meta: Meta;

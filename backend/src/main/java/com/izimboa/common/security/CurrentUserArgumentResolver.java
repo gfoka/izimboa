@@ -28,8 +28,12 @@ class CurrentUserArgumentResolver implements HandlerMethodArgumentResolver, WebM
     @Override
     public CurrentUser resolveArgument(MethodParameter parameter, ModelAndViewContainer mav,
             NativeWebRequest request, WebDataBinderFactory binderFactory) {
-        if (SecurityContextHolder.getContext().getAuthentication() instanceof JwtAuthenticationToken auth) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication instanceof JwtAuthenticationToken auth) {
             return CurrentUserResolver.from(auth);
+        }
+        if (authentication instanceof ApiKeyAuthentication key) {
+            return key.user();
         }
         throw new AuthenticationCredentialsNotFoundException("Connexion requise");
     }

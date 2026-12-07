@@ -26,6 +26,7 @@ const en: Dict = {
     sellerSpace: "Seller space",
     phoneLabel: "Phone",
     rights: "All rights reserved.",
+    developers: "Developers (API)",
   },
   home: {
     meta: {
@@ -107,6 +108,7 @@ const en: Dict = {
         { q: "Which cities do you deliver in?", a: "Douala (including Bonabéri) and Yaoundé, within each city. Other Cameroonian cities, then neighbouring countries, will open step by step." },
         { q: "How much does a delivery cost?", a: "The price depends on the road distance: 1,000 FCFA up to 3 km, 1,500 FCFA up to 7 km, 2,000 FCFA up to 12 km, + 500 FCFA for express. It shows before you confirm." },
         { q: "How does cash on delivery work?", a: "The rider collects the item's price from your customer at handover. Izimboa pays that money out to you the same day." },
+        { q: "Can I connect my online shop to Izimboa?", a: "Yes. With the Izimboa Delivery API, your website (WooCommerce, Shopify, custom site, app) gets the price, creates the delivery with the amount to collect and receives every step automatically. Create your API key from your seller space; the documentation is at delivery.izimboa.com/developpeurs (in French)." },
         { q: "I ship a lot of parcels: do you have a business offer?", a: "Yes. Fill in the Business form on this page and we will call you back within one business day with an offer that fits your volume." },
         { q: "My address has no street name, is that a problem?", a: "No. Drop a pin on the map and add a simple landmark. That is exactly what it is for." },
         { q: "What happens if there is a problem with a parcel?", a: "Every step is recorded, from pickup to handover, with the rider's route. Our support team reviews every claim using that history." },
@@ -139,6 +141,19 @@ const en: Dict = {
             button: "Become a rider",
           },
         ],
+      },
+      api: {
+        title: "Connect your website to Izimboa Delivery",
+        lead: "Selling on your own website or app? Connect it straight to our delivery service: every order becomes a delivery, with nothing to type twice.",
+        points: [
+          "The delivery price calculated and shown to your customer before they pay",
+          "The delivery created automatically, with the amount to collect",
+          "Every step sent to your website: rider found, on the way, delivered",
+          "An API key created in one minute from your seller space",
+        ],
+        button: "Read the API documentation",
+        secondary: "Create my API key",
+        sampleLabel: "Example: create a delivery from your website",
       },
       business: {
         title: "Businesses: let's talk about your deliveries",

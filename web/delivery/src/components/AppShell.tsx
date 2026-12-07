@@ -40,6 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <div className="menu" role="menu">
                     <p className="menu-name">{user.profile.name ?? name}</p>
                     <p className="menu-email">{user.profile.email}</p>
+                    <Link href="/developpeurs/cles/" role="menuitem" className="menu-item menu-link">Développeurs (API)</Link>
                     <button type="button" role="menuitem" className="menu-item" onClick={() => logout()}>Se déconnecter</button>
                   </div>
                 )}
@@ -57,6 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <a href="tel:+237699786514">+237 6 99 78 65 14</a>
           <a href="mailto:contact@izimboa.com">contact@izimboa.com</a>
           <a href="https://izimboa.com/cm/fr/livraison-colis/devenir-livreur/">Devenir livreur</a>
+          <Link href="/developpeurs/">Développeurs (API)</Link>
         </div>
       </footer>
       {user && path !== "/nouvelle/" && !path.startsWith("/admin") && (
