@@ -112,6 +112,7 @@
 - [x] Page de suppression de compte (exigée par Play) : https://izimboa.com/cm/fr/confidentialite/#suppression-compte
 - [ ] Déclaration « localisation en arrière-plan » avec une courte vidéo (avant la production)
 - [x] Test interne actif : version 100 (0.1.100) publiée le 28/10/2026, liste « Testeurs Izimboa Livreur ». Lien d'inscription : https://play.google.com/apps/internaltest/4701175208671766825
+- [x] 07/12/2026 : fiche renommée « Izimboa Pro » (description : « anciennement Izimboa Livreur ») et version 104 (0.1.104) envoyées en examen pour la production (décision 79). Construite et signée hors CI (les secrets de signature ne sont pas dans GitHub) ; copie de l'AAB dans la branche temporaire play-uploads.
 - [x] Test interne : version 101 (0.1.101) publiée le 29/10/2026 (connexion WhatsApp, numéro affiché si compte non activé)
 - [x] Fiche Play Store (29/10/2026) : descriptions FR, icône, image de présentation, 6 captures (sources : mobile/livreur-android/store/), catégorie « Professionnel », contact contact@izimboa.com, site izimboa.com
 - [x] Déclarations envoyées : applis gouvernementales (non), fonctions financières (aucune), santé (aucune), classification IARC (tout public, « partage la position »), intent plein écran (« Autre » : l'alerte de course peut s'afficher en notification si Android ne l'accorde pas d'office)
