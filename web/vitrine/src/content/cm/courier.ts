@@ -17,10 +17,10 @@ export const COURIER_PAGE: Record<Lang, CourierPage> = {
         "Devenez livreur Izimboa à Douala ou Yaoundé : inscription gratuite dans l'application Android, vous choisissez vos heures, votre gain s'affiche avant d'accepter et vous gardez 65 % de chaque course.",
     },
     h1: "Devenez livreur Izimboa à Douala et Yaoundé",
-    lead: "Vous avez une moto et un smartphone Android ? Inscrivez-vous gratuitement dans l'application Izimboa Livreur, faites vérifier votre identité, puis recevez des courses près de vous quand vous le voulez.",
+    lead: "Vous avez une moto et un smartphone Android ? Inscrivez-vous gratuitement dans l'application Izimboa Pro, faites vérifier votre identité, puis recevez des courses près de vous quand vous le voulez.",
     heroPoints: ["Inscription gratuite", "65 % de chaque course pour vous", "Vous choisissez vos heures"],
     playButton: "Télécharger sur Google Play",
-    playNote: "Application Android gratuite « Izimboa Livreur ». Version iPhone en préparation.",
+    playNote: "Application Android gratuite « Izimboa Pro » (anciennement Izimboa Livreur). Version iPhone en préparation.",
     whyTitle: "Pourquoi livrer avec Izimboa",
     why: [
       { title: "Vous gardez 65 % de chaque course", text: "Le montant que vous gagnerez s'affiche avant que vous acceptiez la course. Pas de surprise, pas de négociation." },
@@ -39,7 +39,7 @@ export const COURIER_PAGE: Record<Lang, CourierPage> = {
     ],
     stepsTitle: "Inscription en 4 étapes",
     steps: [
-      { title: "Installez l'application", text: "Téléchargez « Izimboa Livreur » sur Google Play. C'est gratuit." },
+      { title: "Installez l'application", text: "Téléchargez « Izimboa Pro » sur Google Play. C'est gratuit." },
       { title: "Connectez-vous avec WhatsApp", text: "Entrez votre numéro, recevez un code sur WhatsApp. Pas de mot de passe à retenir." },
       { title: "Complétez votre dossier", text: "Votre nom, puis les photos de votre CNI (recto et verso) et un selfie, pris directement avec l'appareil photo." },
       { title: "Validation, puis vos premières courses", text: "Notre équipe vérifie votre dossier. Dès qu'il est validé, passez « En ligne » et recevez vos premières courses." },
@@ -81,10 +81,10 @@ export const COURIER_PAGE: Record<Lang, CourierPage> = {
         "Become an Izimboa rider in Douala or Yaoundé: free sign-up in the Android app, choose your own hours, see your earnings before you accept and keep 65% of every job.",
     },
     h1: "Become an Izimboa rider in Douala and Yaoundé",
-    lead: "Got a motorbike and an Android smartphone? Sign up for free in the Izimboa Livreur app, get your ID checked, then receive delivery jobs near you whenever you want.",
+    lead: "Got a motorbike and an Android smartphone? Sign up for free in the Izimboa Pro app, get your ID checked, then receive delivery jobs near you whenever you want.",
     heroPoints: ["Free sign-up", "65% of every job is yours", "You choose your hours"],
     playButton: "Get it on Google Play",
-    playNote: "Free Android app “Izimboa Livreur”. iPhone version on the way.",
+    playNote: "Free Android app “Izimboa Pro” (formerly Izimboa Livreur). iPhone version on the way.",
     whyTitle: "Why ride with Izimboa",
     why: [
       { title: "Keep 65% of every job", text: "Your earnings for the job are shown before you accept it. No surprises, no haggling." },
@@ -103,7 +103,7 @@ export const COURIER_PAGE: Record<Lang, CourierPage> = {
     ],
     stepsTitle: "Sign up in 4 steps",
     steps: [
-      { title: "Install the app", text: "Download “Izimboa Livreur” from Google Play. It's free." },
+      { title: "Install the app", text: "Download “Izimboa Pro” from Google Play. It's free." },
       { title: "Sign in with WhatsApp", text: "Enter your number and receive a code on WhatsApp. No password to remember." },
       { title: "Complete your file", text: "Your name, then photos of your ID card (front and back) and a selfie, taken straight from the camera." },
       { title: "Approval, then your first jobs", text: "Our team checks your file. As soon as it is approved, go “Online” and receive your first jobs." },

@@ -30,7 +30,7 @@ export function CourierView({ country, lang, dict, page }: { country: string; la
           {
             "@context": "https://schema.org",
             "@type": "MobileApplication",
-            name: "Izimboa Livreur",
+            name: "Izimboa Pro",
             operatingSystem: "Android",
             applicationCategory: "BusinessApplication",
             downloadUrl: COURIER_APP_URL,

@@ -53,7 +53,7 @@ fun LoginScreen(onLogin: () -> Unit, message: String?) {
         Spacer(Modifier.weight(1f))
         Image(painterResource(R.drawable.ic_symbol), contentDescription = null, modifier = Modifier.size(120.dp))
         Spacer(Modifier.height(20.dp))
-        Text("Izimboa Livreur", style = MaterialTheme.typography.displayMedium, color = Color.White, textAlign = TextAlign.Center)
+        Text("Izimboa Pro", style = MaterialTheme.typography.displayMedium, color = Color.White, textAlign = TextAlign.Center)
         Spacer(Modifier.height(10.dp))
         Text(
             "Recevez des courses près de vous.\nGagnez plus, chaque jour.",

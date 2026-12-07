@@ -1,4 +1,6 @@
-# Izimboa Livreur — application Android (Kotlin natif)
+# Izimboa Pro (anciennement Izimboa Livreur) — application Android (Kotlin natif)
+
+> Nom affiché « Izimboa Pro » depuis décembre 2026 (décision 79) : l'application des livreurs, puis des chauffeurs. L'identifiant Google Play reste `com.izimboa.livreur`.
 
 L'application des livreurs d'Izimboa Delivery : passer en ligne, recevoir une course qui sonne comme un appel,
 l'accepter en 30 secondes, ramasser, livrer avec le code du client. Pensée pour la moto : gros boutons
