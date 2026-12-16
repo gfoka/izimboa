@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, PHONE, WHATSAPP_NUMBER, type Lang } from "@/config/site";
+import { CONTACT_EMAIL, type Lang } from "@/config/site";
 import { pathFor } from "@/config/routes";
 import type { Dict } from "@/content/types";
 import { Photo, PhotoCredit } from "@/components/Photo";
@@ -91,22 +91,6 @@ export function ContactView({ country, lang, dict }: P) {
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
               </dd>
             </div>
-            <div>
-              <dt>{c.phoneLabel}</dt>
-              <dd>
-                <a href={`tel:${PHONE.tel}`}>{PHONE.display}</a>
-              </dd>
-            </div>
-            {WHATSAPP_NUMBER && (
-              <div>
-                <dt>{c.whatsappLabel}</dt>
-                <dd>
-                  <a href={`https://wa.me/${WHATSAPP_NUMBER}`} rel="noopener">
-                    {PHONE.display}
-                  </a>
-                </dd>
-              </div>
-            )}
           </dl>
           <p className="muted">{c.responseNote}</p>
         </div>

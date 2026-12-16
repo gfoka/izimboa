@@ -29,8 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.izimboa.app.BuildConfig
 
-const val SUPPORT_PHONE = "+237672769908"
-const val SUPPORT_PHONE_DISPLAY = "+237 6 72 76 99 08"
+const val SUPPORT_EMAIL = "contact@izimboa.com"
 
 /** Connexion demandée avant d'envoyer un colis ou de voir ses envois. */
 @Composable
@@ -67,9 +66,9 @@ fun AccountScreen(name: String?, phone: String?, signedIn: Boolean, onLogin: () 
             }
             Card {
                 SectionTitle("Besoin d'aide ?")
-                Text("Appelez-nous ou écrivez-nous sur WhatsApp au $SUPPORT_PHONE_DISPLAY, ou à contact@izimboa.com.", style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
-                SecondaryButton("Écrire sur WhatsApp", { open(context, "https://wa.me/${SUPPORT_PHONE.drop(1)}") }, color = Brand.WhatsApp)
-                SecondaryButton("Appeler", { open(context, "tel:$SUPPORT_PHONE", Intent.ACTION_DIAL) })
+                Text("Écrivez-nous à $SUPPORT_EMAIL ou par le formulaire de contact du site.", style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
+                SecondaryButton("Écrire un e-mail", { open(context, "mailto:$SUPPORT_EMAIL", Intent.ACTION_SENDTO) })
+                SecondaryButton("Formulaire de contact", { open(context, "https://izimboa.com/cm/fr/contact/") })
             }
             Card {
                 SectionTitle("À propos")

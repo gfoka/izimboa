@@ -55,7 +55,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <footer className="app-footer">
         <div className="container app-footer-inner">
           <span>Besoin d&apos;aide ?</span>
-          <a href="tel:+237672769908">+237 6 72 76 99 08</a>
           <a href="mailto:contact@izimboa.com">contact@izimboa.com</a>
           <a href="https://izimboa.com/cm/fr/livraison-colis/devenir-livreur/">Devenir livreur</a>
           <Link href="/developpeurs/">Développeurs (API)</Link>

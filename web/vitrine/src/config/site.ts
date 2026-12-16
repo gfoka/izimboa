@@ -21,7 +21,7 @@ export const GOOGLE_SITE_VERIFICATION: string | null = null;
 export const API_URL = "https://api.izimboa.com";
 
 /** Téléphone public d'Izimboa (pied de page de tous les sites, page contact, données structurées). */
-export const PHONE = { display: "+237 6 72 76 99 08", tel: "+237672769908" } as const;
+export const PHONE: { display: string; tel: string } | null = null;   // aucun numéro public pour l'instant : formulaire et e-mail
 
 /** Application Android des livreurs sur Google Play. */
 /** Documentation de l'API de livraison, pour brancher le site d'un vendeur (décision 78). */
@@ -30,7 +30,7 @@ export const DEVELOPERS_URL = "https://delivery.izimboa.com/developpeurs/";
 export const COURIER_APP_URL = "https://play.google.com/store/apps/details?id=com.izimboa.livreur";
 
 /** Numéro WhatsApp Business au format international (ex. "2376XXXXXXXX"). null = masqué. */
-export const WHATSAPP_NUMBER: string | null = "237672769908";
+export const WHATSAPP_NUMBER: string | null = null;
 
 export type Lang = "fr" | "en";
 

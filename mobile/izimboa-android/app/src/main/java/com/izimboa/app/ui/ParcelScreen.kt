@@ -96,7 +96,7 @@ fun ParcelScreen(api: Api, myPhone: String?, onBack: () -> Unit, onCreated: (Del
 
     val problems = buildMap {
         if (pickup == null) put("pickup", "Choisissez le lieu de ramassage.")
-        if (!isCameroonPhone(pickupPhone)) put("pickupPhone", "Numéro camerounais à 9 chiffres (ex. 6 72 76 99 08).")
+        if (!isCameroonPhone(pickupPhone)) put("pickupPhone", "Numéro camerounais à 9 chiffres (ex. 6 99 12 34 56).")
         if (dropoff == null) put("dropoff", "Choisissez le lieu de livraison.")
         if (recipientName.isBlank()) put("recipientName", "Indiquez le nom du destinataire.")
         if (!isCameroonPhone(recipientPhone)) put("recipientPhone", "Numéro camerounais à 9 chiffres : le destinataire reçoit le suivi sur WhatsApp.")
@@ -135,7 +135,7 @@ fun ParcelScreen(api: Api, myPhone: String?, onBack: () -> Unit, onCreated: (Del
                     pickup == null || dropoff == null -> Text("Le prix s'affiche dès que les deux lieux sont choisis.", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
                     quoteError != null -> Text(quoteError!!, style = MaterialTheme.typography.bodyMedium, color = Brand.Stop)
                     q == null -> Text("Calcul du prix…", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
-                    q.onRequest -> Text("Trajet de ${"%.1f".format(q.distanceKm)} km : au-delà de notre zone de prix fixes. Appelez-nous au +237 6 72 76 99 08.",
+                    q.onRequest -> Text("Trajet de ${"%.1f".format(q.distanceKm)} km : au-delà de notre zone de prix fixes. Écrivez-nous à contact@izimboa.com.",
                         style = MaterialTheme.typography.bodyMedium, color = Brand.Stop)
                     else -> {
                         PriceLine("Course (${"%.1f".format(q.distanceKm).replace('.', ',')} km)", fcfa(q.basePrice))

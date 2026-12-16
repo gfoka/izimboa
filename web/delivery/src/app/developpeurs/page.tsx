@@ -300,8 +300,7 @@ http_response_code(200);`}</Code>
           </div>
           <p className="muted">
             Description technique complète (OpenAPI) : <a href={`${API}/v3/api-docs`}>{API}/v3/api-docs</a>.
-            Une question pour brancher votre site ? Écrivez à <a href="mailto:contact@izimboa.com">contact@izimboa.com</a> ou
-            appelez ou écrivez sur WhatsApp au +237 6 72 76 99 08.
+            Une question pour brancher votre site ? Écrivez à <a href="mailto:contact@izimboa.com">contact@izimboa.com</a>.
           </p>
         </section>
 
