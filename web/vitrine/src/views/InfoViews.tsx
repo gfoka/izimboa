@@ -102,7 +102,7 @@ export function ContactView({ country, lang, dict }: P) {
                 <dt>{c.whatsappLabel}</dt>
                 <dd>
                   <a href={`https://wa.me/${WHATSAPP_NUMBER}`} rel="noopener">
-                    +{WHATSAPP_NUMBER}
+                    {PHONE.display}
                   </a>
                 </dd>
               </div>

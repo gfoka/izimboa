@@ -29,8 +29,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.izimboa.app.BuildConfig
 
-const val SUPPORT_PHONE = "+237699786514"
-const val SUPPORT_PHONE_DISPLAY = "+237 6 99 78 65 14"
+const val SUPPORT_PHONE = "+237672769908"
+const val SUPPORT_PHONE_DISPLAY = "+237 6 72 76 99 08"
 
 /** Connexion demandée avant d'envoyer un colis ou de voir ses envois. */
 @Composable
