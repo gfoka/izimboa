@@ -40,7 +40,7 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(places.first?.detail, "")
     }
 
-    func testJwtRoles() {
+    @MainActor func testJwtRoles() {
         // {"realm_access":{"roles":["client","vendeur"]}}
         let payload = Data(#"{"realm_access":{"roles":["client","vendeur"]},"given_name":"Awa"}"#.utf8).base64URL
         let token = "x.\(payload).y"
