@@ -383,12 +383,12 @@ const en: Dict = {
   privacy: {
     meta: {
       title: "Privacy policy | Izimboa",
-      description: "How Izimboa collects, uses and protects your data: website, seller space and the Izimboa Pro app.",
+      description: "How Izimboa collects, uses and protects your data: website, seller space, the Izimboa app (Android and iPhone) and the Izimboa Pro app.",
     },
     h1: "Privacy policy",
     sections: [
-      { title: "Who we are", text: "Izimboa is a delivery, immigration, travel and shopping services platform based in Cameroon. This policy covers the izimboa.com website, the delivery.izimboa.com seller space and the \"Izimboa Pro\" Android app. Contact: contact@izimboa.com." },
-      { title: "Data we collect", text: "Account: name, e-mail address or phone number, and your account role (customer, seller, courier).\n\nDeliveries: pickup and drop-off addresses and points, recipient name and phone, status and history of the delivery.\n\nLocation (Izimboa Pro app only): the phone's GPS location, only while the courier is \"online\" or on a delivery, including when the app is in the background. No location is collected while the courier is offline.\n\nDiagnostics: phone model and Android version, app version and, if the app crashes, the technical error report. These reports contain no location and no personal content." },
+      { title: "Who we are", text: "Izimboa is a delivery, immigration, travel and shopping services platform based in Cameroon. This policy covers the izimboa.com website, the delivery.izimboa.com seller space, the \"Izimboa\" customer app (Android and iPhone) and the \"Izimboa Pro\" Android app for couriers. Contact: contact@izimboa.com." },
+      { title: "Data we collect", text: "Account: name, e-mail address or phone number, and your account role (customer, seller, courier).\n\nDeliveries: pickup and drop-off addresses and points, recipient name and phone, status and history of the delivery.\n\nLocation in the Izimboa app (customers): only when you tap \"My location\" to place a pickup or drop-off point, once; never in the background.\n\nLocation in the Izimboa Pro app (couriers): the phone's GPS location, only while the courier is \"online\" or on a delivery, including when the app is in the background. No location is collected while the courier is offline.\n\nDiagnostics: phone model and Android version, app version and, if the app crashes, the technical error report. These reports contain no location and no personal content." },
       { title: "Why we use it", text: "To offer a delivery to the nearest available courier, compute price and distance, let the sender and recipient track the parcel live, prove the handover (handover code and route travelled), handle complaints, prevent fraud and fix app errors. We do not sell your data and do not use it for advertising." },
       { title: "Sharing", text: "The courier's location and route since pickup are visible to the sender and recipient of the current delivery through the tracking link. The courier sees the addresses and phone numbers needed for the delivery. Our technical providers (server hosting, authentication, OpenStreetMap map tiles) process data only to run the service. Data may be disclosed to authorities where required by law." },
       { title: "Security", text: "Traffic is encrypted (HTTPS). On the courier's phone, data waiting to be sent is kept in an encrypted database whose key is protected by the phone. Server-side access is limited to people who need it." },
@@ -397,7 +397,7 @@ const en: Dict = {
       { title: "Website forms", text: "When you fill in a form (business offer, Izimboa Go eligibility test), we store the information entered (name, phone, city, optional e-mail, answers) to get back to you. It is kept for at most 2 years if nothing follows, and is never sold." },
       { title: "Audience measurement and cookies", text: "We use Google Analytics only if you accept it in the banner shown on your first visit, to learn which pages are useful. No targeted advertising. Your choice is kept in your browser; to change it, clear the izimboa.com site data in your browser." },
       { title: "Your rights", text: "Under Cameroonian personal data protection law, you may request access to, correction or deletion of your data, or object to its processing, by writing to contact@izimboa.com. Couriers can stop location collection at any time by going offline." },
-      { title: "Minors", text: "Izimboa services and the Izimboa Pro app are not intended for people under 18." },
+      { title: "Minors", text: "Izimboa services and the Izimboa and Izimboa Pro apps are not intended for people under 18." },
       { title: "Changes", text: "This policy may change. The current version is always published on this page. Last updated: 28 October 2026." },
     ],
   },
