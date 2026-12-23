@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
     defaults:
       run:
@@ -79,7 +79,7 @@ jobs:
     # Signature et envoi automatiques par la clé d'API App Store Connect (jamais dans le dépôt : secrets GitHub).
     if: github.event_name == 'workflow_dispatch' && inputs.upload
     needs: test
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
     defaults:
       run:
