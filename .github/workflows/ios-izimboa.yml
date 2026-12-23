@@ -1,0 +1,122 @@
+name: Application Izimboa (iPhone)
+
+# À chaque modification : génération du projet Xcode, compilation, tests et captures des écrans (iPhone 6,9 pouces,
+# la taille demandée par l'App Store). Les captures vont aussi dans la branche play-uploads (dossier izimboa-ios/).
+# Envoi vers TestFlight / App Store : à la main (« Run workflow » avec upload = true), une fois les secrets Apple en place.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/izimboa-ios/**"
+      - ".github/workflows/ios-izimboa.yml"
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Envoyer la version vers App Store Connect (TestFlight)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ios-izimboa
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile/izimboa-ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          brew install xcodegen
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "iPhone 1[6-9]" | head -5
+      - name: Projet Xcode
+        run: xcodegen generate
+      - name: Tests et captures
+        run: |
+          set -o pipefail
+          DEVICE=$(xcrun simctl list devices available | grep -oE "iPhone 1[6-9] Pro Max" | sort -r | head -1)
+          echo "Simulateur : $DEVICE"
+          mkdir -p "$RUNNER_TEMP/screens"
+          TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/screens" xcodebuild test \
+            -project Izimboa.xcodeproj -scheme Izimboa \
+            -destination "platform=iOS Simulator,name=$DEVICE" \
+            -resultBundlePath "$RUNNER_TEMP/Izimboa.xcresult" \
+            CODE_SIGNING_ALLOWED=NO | tail -n 200
+          ls -la "$RUNNER_TEMP/screens"
+      - name: Publier les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: izimboa-ios-screens-${{ github.run_number }}
+          path: ${{ runner.temp }}/screens
+          retention-days: 30
+      - name: Déposer les captures dans play-uploads
+        working-directory: .
+        run: |
+          set -e
+          cp -r "$RUNNER_TEMP/screens" /tmp/ios-screens
+          git fetch origin play-uploads --depth 1
+          git checkout -B play-uploads origin/play-uploads
+          mkdir -p izimboa-ios/screens
+          cp /tmp/ios-screens/*.png izimboa-ios/screens/
+          git add izimboa-ios/screens
+          if git diff --cached --quiet; then echo "Captures inchangées."; exit 0; fi
+          git -c user.name="izimboa-ci" -c user.email="ci@izimboa.com" commit -m "Captures de l'application Izimboa iPhone (run ${{ github.run_number }})"
+          git push origin play-uploads
+
+  upload:
+    # Signature et envoi automatiques par la clé d'API App Store Connect (jamais dans le dépôt : secrets GitHub).
+    if: github.event_name == 'workflow_dispatch' && inputs.upload
+    needs: test
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile/izimboa-ios
+    env:
+      ASC_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier les secrets Apple
+        run: |
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 TEAM_ID; do
+            if [ -z "${!v}" ]; then echo "::error::Secret manquant pour $v (voir mobile/izimboa-ios/README.md)"; exit 1; fi
+          done
+      - name: Projet Xcode
+        run: brew install xcodegen && xcodegen generate
+      - name: Archive signée et envoi vers App Store Connect
+        run: |
+          set -eo pipefail
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s' "$ASC_KEY_P8" | base64 --decode > "$KEY" 2>/dev/null || printf '%s' "$ASC_KEY_P8" > "$KEY"
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          BUILD=$(( ${{ github.run_number }} + 100 ))
+          xcodebuild archive -project Izimboa.xcodeproj -scheme Izimboa -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/Izimboa.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=$BUILD $AUTH | tail -n 80
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Izimboa.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" $AUTH | tail -n 80
+          rm -f "$KEY"
+          echo "Version 1.0.0 ($BUILD) envoyée vers App Store Connect."

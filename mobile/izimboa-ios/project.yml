@@ -1,0 +1,60 @@
+# Projet Xcode généré par XcodeGen (brew install xcodegen ; xcodegen generate).
+name: Izimboa
+options:
+  bundleIdPrefix: com.izimboa
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: fr
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+targets:
+  Izimboa:
+    type: application
+    platform: iOS
+    sources: [Izimboa]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.izimboa.app
+        PRODUCT_NAME: Izimboa
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Izimboa
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Izimboa utilise votre position pour placer le lieu de ramassage ou de livraison sur la carte."
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.travel
+        CODE_SIGN_STYLE: Automatic
+  IzimboaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [IzimboaTests]
+    dependencies:
+      - target: Izimboa
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.izimboa.app.tests
+  IzimboaUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [IzimboaUITests]
+    dependencies:
+      - target: Izimboa
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.izimboa.app.uitests
+        TEST_TARGET_NAME: Izimboa
+schemes:
+  Izimboa:
+    build:
+      targets:
+        Izimboa: all
+    test:
+      targets: [IzimboaTests, IzimboaUITests]
