@@ -16,7 +16,7 @@ struct IzimboaApp: App {
 }
 
 /// Onglets de l'application.
-enum Tab: Hashable { case home, deliveries, account }
+enum AppTab: Hashable { case home, deliveries, account }
 
 /// Écrans empilés dans un onglet.
 enum Route: Hashable {
@@ -34,7 +34,7 @@ final class AppModel: ObservableObject {
     let auth: Auth
     let service: IzimboaService
     let demo: Bool
-    @Published var tab: Tab = .home
+    @Published var tab: AppTab = .home
     @Published var homePath: [Route] = []
     @Published var deliveriesPath: [Route] = []
     @Published var recent: [DeliverySummary]?
@@ -97,20 +97,20 @@ struct RootView: View {
                     .navigationDestination(for: Route.self) { RouteView(route: $0, path: $model.homePath) }
             }
             .tabItem { Label("Accueil", systemImage: "house.fill") }
-            .tag(Tab.home)
+            .tag(AppTab.home)
 
             NavigationStack(path: $model.deliveriesPath) {
                 DeliveriesView()
                     .navigationDestination(for: Route.self) { RouteView(route: $0, path: $model.deliveriesPath) }
             }
             .tabItem { Label("Mes envois", systemImage: "shippingbox.fill") }
-            .tag(Tab.deliveries)
+            .tag(AppTab.deliveries)
 
             NavigationStack {
                 AccountView()
             }
             .tabItem { Label("Compte", systemImage: "person.crop.circle.fill") }
-            .tag(Tab.account)
+            .tag(AppTab.account)
         }
         .task(id: auth.session) { await model.refreshRecent() }
     }
