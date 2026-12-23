@@ -4,7 +4,7 @@ import XCTest
 final class ScreenshotTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
-    private func shot(_ screen: String, _ name: String, wait: TimeInterval = 2) {
+    private func shot(_ screen: String, _ name: String, wait: TimeInterval = 4) {
         let app = XCUIApplication()
         app.launchArguments = ["-demoScreen", screen]
         app.launch()
@@ -23,7 +23,7 @@ final class ScreenshotTests: XCTestCase {
 
     func test1Accueil() { shot("home", "1-accueil") }
     func test2Colis() { shot("parcel", "2-colis") }
-    func test3Suivi() { shot("delivery", "3-suivi", wait: 4) }
+    func test3Suivi() { shot("delivery", "3-suivi", wait: 6) }
     func test4Envois() { shot("deliveries", "4-envois") }
     func test5Course() { shot("course", "5-course") }
     func test6Compte() { shot("account", "6-compte") }

@@ -169,7 +169,7 @@ struct ScreenHeader: View {
             Spacer()
         }
         .padding(.horizontal, 8).padding(.vertical, 6)
-        .background(Color.white)
+        .background(Color.white.ignoresSafeArea(edges: .top))
     }
 }
 
