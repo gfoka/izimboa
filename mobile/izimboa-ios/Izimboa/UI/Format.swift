@@ -1,7 +1,7 @@
 import Foundation
 
 private let fr = Locale(identifier: "fr_FR")
-private let douala = TimeZone(identifier: "Africa/Douala")!
+private let doualaZone = TimeZone(identifier: "Africa/Douala")!
 
 /// « 1 725 FCFA ».
 func fcfa(_ amount: Int64?) -> String {
@@ -31,7 +31,7 @@ private func format(_ iso: String?, _ pattern: String) -> String {
     guard let d = parseInstant(iso) else { return "" }
     let f = DateFormatter()
     f.locale = fr
-    f.timeZone = douala
+    f.timeZone = doualaZone
     f.dateFormat = pattern
     return f.string(from: d)
 }

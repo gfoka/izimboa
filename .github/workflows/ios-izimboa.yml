@@ -49,7 +49,10 @@ jobs:
             -project Izimboa.xcodeproj -scheme Izimboa \
             -destination "platform=iOS Simulator,name=$DEVICE" \
             -resultBundlePath "$RUNNER_TEMP/Izimboa.xcresult" \
-            CODE_SIGNING_ALLOWED=NO | tail -n 200
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/test.log" 2>&1 || {
+              grep -E " error: |error: |Test Case .* failed|XCTAssert" "$RUNNER_TEMP/test.log" | sort -u | head -80
+              tail -n 60 "$RUNNER_TEMP/test.log"; exit 1; }
+          grep -E "Test Case .*(passed|failed)|Executed" "$RUNNER_TEMP/test.log" | tail -n 40
           ls -la "$RUNNER_TEMP/screens"
       - name: Publier les captures
         if: always()
