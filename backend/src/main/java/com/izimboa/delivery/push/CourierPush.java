@@ -1,6 +1,7 @@
 package com.izimboa.delivery.push;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.izimboa.delivery.CourierAlert;
 import com.izimboa.delivery.dispatch.OfferMade;
 import java.time.Clock;
 import java.util.Map;
@@ -49,8 +50,19 @@ class CourierPush {
         executor.execute(() -> send(offer));
     }
 
+    /** Alerte d'un autre module (course proposée) : même canal, type différent. */
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    void onAlert(CourierAlert alert) {
+        if (!fcm.enabled()) return;
+        executor.execute(() -> send(alert));
+    }
+
     void send(OfferMade offer) {
-        var data = Map.of("type", "offer", "offerId", offer.offerId().toString());
+        send(new CourierAlert("offer", offer.offerId(), offer.courierId(), offer.secondsLeft()));
+    }
+
+    private void send(CourierAlert offer) {
+        var data = Map.of("type", offer.type(), "offerId", offer.offerId().toString());
         for (var t : tokens.findByUserId(offer.courierId())) {
             var outcome = fcm.send(t.token(), data, offer.secondsLeft());
             if (outcome == FcmClient.Outcome.UNREGISTERED) {

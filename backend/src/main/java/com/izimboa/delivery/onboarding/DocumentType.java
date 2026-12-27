@@ -27,6 +27,9 @@ class DocumentType {
 
     enum Camera { BACK, FRONT }
 
+    /** BASE : demandé à tous les livreurs ; RIDE : seulement à ceux qui transportent des personnes (Course). */
+    enum Scope { BASE, RIDE }
+
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Integer id;
     @Column(nullable = false, length = 40) private String code;
     @Column(nullable = false, length = 80) private String name;
@@ -36,6 +39,7 @@ class DocumentType {
     private NumberRequirement numberRequirement;
     @Column(name = "expiry_required", nullable = false) private boolean expiryRequired;
     @Column(nullable = false) private boolean active = true;
+    @Enumerated(EnumType.STRING) @Column(nullable = false, length = 10) private Scope scope = Scope.BASE;
     @Column(nullable = false) private int position;
     @Column(name = "created_at", nullable = false, updatable = false) private Instant createdAt;
     @Column(name = "updated_at", nullable = false) private Instant updatedAt;
@@ -74,8 +78,9 @@ class DocumentType {
 
     protected DocumentType() {}
 
-    DocumentType(String code, Instant now) {
+    DocumentType(String code, Scope scope, Instant now) {
         this.code = code;
+        this.scope = scope;
         this.createdAt = now;
     }
 
@@ -113,6 +118,7 @@ class DocumentType {
     boolean isExpiryRequired() { return expiryRequired; }
     boolean isActive() { return active; }
     int getPosition() { return position; }
+    Scope getScope() { return scope; }
     Instant getCreatedAt() { return createdAt; }
     List<Page> getPages() { return pages; }
 }

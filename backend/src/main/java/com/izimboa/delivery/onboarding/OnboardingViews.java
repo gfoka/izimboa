@@ -23,7 +23,7 @@ final class OnboardingViews {
     record PageView(int id, String name, String camera) {}
 
     record DocumentTypeView(int id, String code, String name, String help, boolean mandatory, String numberRequirement,
-                            boolean expiryRequired, boolean active, int position, List<PageView> pages) {}
+                            boolean expiryRequired, boolean active, int position, List<PageView> pages, String scope) {}
 
     record SubmittedView(String id, String number, LocalDate expiresOn, Instant submittedAt, List<Integer> pages,
                          boolean reviewed) {}
@@ -38,13 +38,16 @@ final class OnboardingViews {
     record MyFileView(String status, String reason, String firstName, String lastName, String email, String phone,
                       List<RequirementView> documents, boolean complete, boolean canWork, LocalDate deadline) {}
 
+    /** Documents demandés en plus pour transporter des personnes (décision 83). */
+    record RideFileView(List<RequirementView> documents) {}
+
     record ProfileSummary(UUID userId, String name, String phone, String status, Instant submittedAt,
                           Instant updatedAt, boolean toReview, int missing, Double ratingAverage, long ratingCount) {}
 
     record ProfileDetail(UUID userId, String firstName, String lastName, String email, String phone, String status,
                          String reason, Instant submittedAt, Instant reviewedAt, Instant createdAt,
                          List<RequirementView> documents, List<String> warnings, boolean complete, boolean canWork,
-                         Double ratingAverage, long ratingCount) {}
+                         Double ratingAverage, long ratingCount, List<RequirementView> rideDocuments) {}
 
     static PageView page(DocumentType.Page p) {
         return new PageView(p.getId(), p.getName(), p.getCamera().name());
@@ -53,7 +56,7 @@ final class OnboardingViews {
     static DocumentTypeView type(DocumentType t) {
         return new DocumentTypeView(t.getId(), t.getCode(), t.getName(), t.getHelp(), t.isMandatory(),
                 t.getNumberRequirement().name(), t.isExpiryRequired(), t.isActive(), t.getPosition(),
-                t.getPages().stream().map(OnboardingViews::page).toList());
+                t.getPages().stream().map(OnboardingViews::page).toList(), t.getScope().name());
     }
 
     /** État du dossier à un instant donné : documents demandés, manquants, expirés, et si le livreur peut travailler. */

@@ -42,6 +42,12 @@ class OnboardingController {
         return onboarding.myFile(user);
     }
 
+    /** Documents de Course ; ils s'envoient par la même adresse que les autres. */
+    @GetMapping("/v1/delivery/onboarding/ride")
+    OnboardingViews.RideFileView ride(CurrentUser user) {
+        return onboarding.rideFile(user);
+    }
+
     @PutMapping("/v1/delivery/onboarding/profile")
     OnboardingViews.MyFileView profile(@RequestBody ProfileRequest body, CurrentUser user) {
         return onboarding.updateProfile(user, body.firstName(), body.lastName(), body.email());

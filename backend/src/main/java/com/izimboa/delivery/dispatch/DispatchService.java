@@ -1,5 +1,6 @@
 package com.izimboa.delivery.dispatch;
 
+import com.izimboa.delivery.CourierOccupancy;
 import com.izimboa.delivery.DeliveryProblem;
 import com.izimboa.delivery.core.DeliveryAssignments;
 import com.izimboa.delivery.core.DeliveryStatus;
@@ -10,6 +11,7 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -36,9 +38,13 @@ public class DispatchService {
     private final DispatchProperties properties;
     private final Clock clock;
     private final ApplicationEventPublisher events;
+    /** Autres missions des mêmes livreurs (Course) : jamais deux à la fois. */
+    private final List<CourierOccupancy> otherWork;
 
     DispatchService(DeliveryOfferRepository offers, DeliveryAssignments deliveries, CourierService couriers,
-                    DispatchProperties properties, Clock clock, ApplicationEventPublisher events) {
+                    DispatchProperties properties, Clock clock, ApplicationEventPublisher events,
+                    List<CourierOccupancy> otherWork) {
+        this.otherWork = otherWork;
         this.events = events;
         this.offers = offers;
         this.deliveries = deliveries;
@@ -64,6 +70,7 @@ public class DispatchService {
 
         // 2. Livreurs libres : en ligne, position récente, sans colis en charge, sans proposition en cours.
         Set<UUID> unavailable = new HashSet<>(deliveries.busyCouriers());
+        otherWork.forEach(w -> unavailable.addAll(w.occupied()));
         Set<UUID> deliveriesWithOffer = new HashSet<>();
         for (var o : offers.findByStatus(DeliveryOffer.Status.OFFERED)) {
             unavailable.add(o.courierId());
@@ -100,6 +107,13 @@ public class DispatchService {
 
     private record Candidate(UUID courierId, double meters) {}
 
+    /** Livreurs qui ont une livraison proposée, pas encore acceptée ni refusée. */
+    @Transactional(readOnly = true)
+    public Set<UUID> couriersWithOffer() {
+        return offers.findByStatus(DeliveryOffer.Status.OFFERED).stream().map(DeliveryOffer::courierId)
+                .collect(java.util.stream.Collectors.toSet());
+    }
+
     // ---- Côté livreur ----
 
     /** Ce que voit le livreur : la course proposée, le temps restant et ce qu'il gagnera. */
@@ -121,6 +135,10 @@ public class DispatchService {
         Instant now = clock.instant();
         var o = mine(offerId, courierId);
         if (!o.pending(now)) throw DeliveryProblem.invalid("Cette proposition a expiré.");
+        couriers.lock(courierId);
+        if (otherWork.stream().anyMatch(w -> w.isWorking(courierId))) {
+            throw DeliveryProblem.invalid("Terminez d'abord votre course en cours.");
+        }
         deliveries.assignAccepted(o.deliveryId(), courierId);
         o.close(DeliveryOffer.Status.ACCEPTED, now);
         return o.deliveryId();

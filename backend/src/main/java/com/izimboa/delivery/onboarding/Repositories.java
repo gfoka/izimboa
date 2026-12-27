@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 
 interface DocumentTypeRepository extends JpaRepository<DocumentType, Integer> {
     List<DocumentType> findAllByOrderByPositionAscIdAsc();
+    List<DocumentType> findByScopeOrderByPositionAscIdAsc(DocumentType.Scope scope);
     Optional<DocumentType> findByCode(String code);
 }
 
@@ -21,9 +22,14 @@ interface CourierDocumentRepository extends JpaRepository<CourierDocument, UUID>
     List<CourierDocument> findByUserId(UUID userId);
     Optional<CourierDocument> findByUserIdAndTypeId(UUID userId, Integer typeId);
     List<CourierDocument> findByTypeIdAndNumberIgnoreCaseAndUserIdNot(Integer typeId, String number, UUID userId);
-    boolean existsByUserIdAndReviewedFalse(UUID userId);
+    /** Les documents de Course se vérifient avec l'autorisation de transporter des personnes, pas ici. */
+    String BASE_TO_REVIEW = "d.reviewed = false and d.typeId in "
+            + "(select t.id from DocumentType t where t.scope = com.izimboa.delivery.onboarding.DocumentType.Scope.BASE)";
 
-    @Query("select distinct d.userId from CourierDocument d where d.reviewed = false")
+    @Query("select count(d) > 0 from CourierDocument d where d.userId = ?1 and " + BASE_TO_REVIEW)
+    boolean toReview(UUID userId);
+
+    @Query("select distinct d.userId from CourierDocument d where " + BASE_TO_REVIEW)
     List<UUID> usersWithDocumentsToReview();
 }
 
