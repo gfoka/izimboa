@@ -18,12 +18,34 @@ protocol IzimboaService {
     func delivery(_ id: String) async throws -> Delivery
     func courierPosition(_ id: String) async throws -> LivePosition?
     func cancel(_ id: String) async throws -> Delivery
+
+    // Course (décision 83)
+    func rideConfig() async throws -> RideConfig
+    func rideQuote(_ body: RideQuoteBody) async throws -> RideQuote
+    func createRide(_ body: NewRide, idempotencyKey: String) async throws -> Ride
+    func rides() async throws -> [Ride]
+    func ride(_ id: String) async throws -> Ride
+    func driverPosition(_ id: String) async throws -> LivePosition?
+    func cancelRide(_ id: String) async throws -> Ride
+    func rateRide(_ id: String, _ body: RatingBody) async throws -> Ride
+    func cars(_ period: RentalPeriod, city: String?) async throws -> [RentalCar]
+    func createRental(_ body: NewRental, idempotencyKey: String) async throws -> Rental
+    func rentals() async throws -> [Rental]
+    func rental(_ id: String) async throws -> Rental
+    func acceptRental(_ id: String) async throws -> Rental
+    func cancelRental(_ id: String) async throws -> Rental
+    func myCars() async throws -> [OwnedCar]
+    func saveCar(_ id: String?, _ body: CarBody) async throws -> OwnedCar
+    func uploadCarPhoto(_ id: String, kind: String, jpeg: Data) async throws -> OwnedCar
+    func submitCar(_ id: String) async throws -> OwnedCar
 }
 
 /// Client de l'API Izimboa (api.izimboa.com). Réseau mobile instable : délais courts, l'écran propose de réessayer.
 final class Api: IzimboaService {
     private let token: () async -> String?
     private let session: URLSession
+    /// Photos : plus de temps sur un réseau mobile lent.
+    private let uploads: URLSession
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
@@ -34,6 +56,10 @@ final class Api: IzimboaService {
         cfg.timeoutIntervalForResource = 40
         cfg.waitsForConnectivity = false
         session = URLSession(configuration: cfg)
+        let slow = URLSessionConfiguration.default
+        slow.timeoutIntervalForRequest = 60
+        slow.timeoutIntervalForResource = 180
+        uploads = URLSession(configuration: slow)
     }
 
     // ---- Lieux et prix (publics) ----
@@ -77,6 +103,62 @@ final class Api: IzimboaService {
         try await required(call("POST", "/v1/delivery/deliveries/\(id)/cancel", body: ReasonBody(reason: "Annulée depuis l'application Izimboa")))
     }
 
+    // ---- Course : trajets (décision 83) ----
+
+    /// Services ouverts, décidé par le serveur. Avec la session : l'équipe voit un service encore en essai.
+    func rideConfig() async throws -> RideConfig { try await required(call("GET", "/v1/rides/config")) }
+    func rideQuote(_ body: RideQuoteBody) async throws -> RideQuote { try await required(call("POST", "/v1/rides/quotes", body: body)) }
+    func createRide(_ body: NewRide, idempotencyKey: String) async throws -> Ride {
+        try await required(call("POST", "/v1/rides", body: body, headers: ["Idempotency-Key": idempotencyKey]))
+    }
+    func rides() async throws -> [Ride] { try await call("GET", "/v1/rides") ?? [] }
+    func ride(_ id: String) async throws -> Ride { try await required(call("GET", "/v1/rides/\(id)")) }
+    func driverPosition(_ id: String) async throws -> LivePosition? { try await call("GET", "/v1/rides/\(id)/driver-position") }
+    func cancelRide(_ id: String) async throws -> Ride {
+        try await required(call("POST", "/v1/rides/\(id)/cancel", body: ReasonBody(reason: "Annulé depuis l'application Izimboa")))
+    }
+    func rateRide(_ id: String, _ body: RatingBody) async throws -> Ride { try await required(call("POST", "/v1/rides/\(id)/rating", body: body)) }
+
+    // ---- Course : location ----
+
+    /// Véhicules libres du début à la fin de la période.
+    func cars(_ period: RentalPeriod, city: String?) async throws -> [RentalCar] {
+        var items = [URLQueryItem(name: "unit", value: period.unit.rawValue), URLQueryItem(name: "quantity", value: "\(period.quantity)"),
+                     URLQueryItem(name: "startAt", value: period.startAt)]
+        if let city { items.append(URLQueryItem(name: "city", value: city)) }
+        return try await call("GET", "/v1/rentals/vehicles", query: items) ?? []
+    }
+
+    static func carPhotoURL(_ id: String) -> URL { Config.apiURL.appendingPathComponent("/v1/rentals/vehicles/\(id)/photo") }
+
+    func createRental(_ body: NewRental, idempotencyKey: String) async throws -> Rental {
+        try await required(call("POST", "/v1/rentals", body: body, headers: ["Idempotency-Key": idempotencyKey]))
+    }
+    func rentals() async throws -> [Rental] { try await call("GET", "/v1/rentals") ?? [] }
+    func rental(_ id: String) async throws -> Rental { try await required(call("GET", "/v1/rentals/\(id)")) }
+    func acceptRental(_ id: String) async throws -> Rental { try await required(call("POST", "/v1/rentals/\(id)/accept")) }
+    func cancelRental(_ id: String) async throws -> Rental { try await required(call("POST", "/v1/rentals/\(id)/cancel")) }
+
+    // ---- Course : proposer sa voiture ----
+
+    func myCars() async throws -> [OwnedCar] { try await call("GET", "/v1/rentals/mine") ?? [] }
+    func saveCar(_ id: String?, _ body: CarBody) async throws -> OwnedCar {
+        if let id { return try await required(call("PUT", "/v1/rentals/mine/\(id)", body: body)) }
+        return try await required(call("POST", "/v1/rentals/mine", body: body))
+    }
+
+    /// kind : VEHICLE, REGISTRATION (carte grise) ou OWNER_ID (pièce d'identité du propriétaire).
+    func uploadCarPhoto(_ id: String, kind: String, jpeg: Data) async throws -> OwnedCar {
+        let boundary = "izimboa-\(UUID().uuidString)"
+        var form = Data()
+        form.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"photo.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n".utf8))
+        form.append(jpeg)
+        form.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        return try await required(call("POST", "/v1/rentals/mine/\(id)/photos/\(kind)", body: Optional<Empty>.none,
+                                       form: (form, "multipart/form-data; boundary=\(boundary)")))
+    }
+    func submitCar(_ id: String) async throws -> OwnedCar { try await required(call("POST", "/v1/rentals/mine/\(id)/submit")) }
+
     // ---- Interne ----
 
     private struct Empty: Encodable {}
@@ -92,7 +174,8 @@ final class Api: IzimboaService {
     }
 
     private func call<T: Decodable, B: Encodable>(_ method: String, _ path: String, query: [URLQueryItem] = [], body: B?,
-                                                  auth: Bool = true, headers: [String: String] = [:]) async throws -> T? {
+                                                  auth: Bool = true, headers: [String: String] = [:],
+                                                  form: (data: Data, type: String)? = nil) async throws -> T? {
         var comps = URLComponents(url: Config.apiURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
         if !query.isEmpty { comps.queryItems = query }
         var req = URLRequest(url: comps.url!)
@@ -105,10 +188,14 @@ final class Api: IzimboaService {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = try encoder.encode(body)
         }
+        if let form {
+            req.setValue(form.type, forHTTPHeaderField: "Content-Type")
+            req.httpBody = form.data
+        }
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: req)
+            (data, response) = try await (form == nil ? session : uploads).data(for: req)
         } catch {
             throw ApiError(status: 0, code: "network", message: "Pas de réseau. Vérifiez votre connexion et réessayez.")
         }

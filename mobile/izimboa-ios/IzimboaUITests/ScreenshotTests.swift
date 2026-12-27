@@ -26,6 +26,13 @@ final class ScreenshotTests: XCTestCase {
     func test3Suivi() { shot("delivery", "3-suivi", wait: 6) }
     func test4Envois() { shot("deliveries", "4-envois") }
     func test5Course() { shot("course", "5-course") }
+    func test5bTrajet() { shot("newRide", "5b-trajet") }
+    func test5cSuiviTrajet() { shot("ride", "5c-suivi-trajet", wait: 6) }
+    func test5dCatalogue() { shot("catalog", "5d-catalogue") }
+    func test5eVoiture() { shot("car", "5e-voiture") }
+    func test5fDemande() { shot("rentCar", "5f-demande") }
+    func test5gOffre() { shot("rental", "5g-offre") }
+    func test5hMesVoitures() { shot("myCars", "5h-mes-voitures") }
     func test6Compte() { shot("account", "6-compte") }
     func test7Connexion() { shot("login", "7-connexion") }
 }

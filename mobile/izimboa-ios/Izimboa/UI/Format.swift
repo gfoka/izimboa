@@ -1,7 +1,13 @@
 import Foundation
 
 private let fr = Locale(identifier: "fr_FR")
-private let doualaZone = TimeZone(identifier: "Africa/Douala")!
+let doualaZone = TimeZone(identifier: "Africa/Douala")!
+let doualaCalendar: Calendar = {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = doualaZone
+    c.locale = fr
+    return c
+}()
 
 /// « 1 725 FCFA ».
 func fcfa(_ amount: Int64?) -> String {
@@ -38,6 +44,21 @@ private func format(_ iso: String?, _ pattern: String) -> String {
 
 func formatDateTime(_ iso: String?) -> String { format(iso, "d MMM 'à' HH:mm") }
 func formatTime(_ iso: String?) -> String { format(iso, "HH:mm") }
+
+private func dayFormatter(_ pattern: String, _ locale: Locale) -> DateFormatter {
+    let f = DateFormatter()
+    f.calendar = doualaCalendar
+    f.locale = locale
+    f.timeZone = doualaZone
+    f.dateFormat = pattern
+    return f
+}
+
+/// Jour échangé avec le serveur (« 2027-01-04 »).
+func isoDay(_ d: Date) -> String { dayFormatter("yyyy-MM-dd", Locale(identifier: "en_US_POSIX")).string(from: d) }
+func parseDay(_ iso: String?) -> Date? { iso.flatMap { dayFormatter("yyyy-MM-dd", Locale(identifier: "en_US_POSIX")).date(from: $0) } }
+/// « lun. 4 janv. 2027 ».
+func formatDay(_ iso: String?) -> String { parseDay(iso).map { dayFormatter("EEE d MMM yyyy", fr).string(from: $0) } ?? "" }
 
 private func localDigits(_ raw: String) -> String {
     let digits = raw.filter(\.isNumber)

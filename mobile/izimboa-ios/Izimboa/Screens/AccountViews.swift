@@ -98,7 +98,7 @@ private struct LinkLine: View {
     }
 }
 
-/// Service pas encore ouvert (Course tant que la licence VTC n'est pas obtenue, Manger plus tard).
+/// Service pas encore ouvert (décidé par le serveur pour Course ; Manger plus tard).
 struct ComingSoonView: View {
     var service: String
     @Environment(\.dismiss) private var dismiss
@@ -113,7 +113,7 @@ struct ComingSoonView: View {
                 Image(systemName: ride ? "car.fill" : "fork.knife").font(.system(size: 40)).foregroundStyle(color)
                     .frame(width: 84, height: 84).background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 24))
                 Text("\(service) arrive bientôt").font(Typo.headline2).foregroundStyle(Brand.navy).multilineTextAlignment(.center).padding(.top, 20)
-                Text(ride ? "Commander une moto ou une voiture avec un prix fixe, un chauffeur vérifié et le trajet suivi en direct. Nous ouvrirons ce service dès que toutes les autorisations seront obtenues."
+                Text(ride ? "Commander une moto ou une voiture avec un prix fixe, un chauffeur vérifié et le trajet suivi en direct."
                           : "Commander auprès des restaurants de votre quartier et suivre votre repas jusqu'à votre porte.")
                     .font(Typo.body).foregroundStyle(Brand.slate).multilineTextAlignment(.center).padding(.top, 10)
                 SecondaryButton(title: "Retour à l'accueil") { dismiss() }.padding(.top, 24)

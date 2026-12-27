@@ -26,7 +26,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Izimboa
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Izimboa utilise votre position pour placer le lieu de ramassage ou de livraison sur la carte."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Izimboa utilise votre position pour placer le lieu de départ ou d'arrivée sur la carte."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Pour photographier la voiture que vous proposez en location, sa carte grise et votre pièce d'identité."
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.travel
         CODE_SIGN_STYLE: Automatic
