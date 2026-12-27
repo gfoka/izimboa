@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { AdminShell, FileBadge } from "@/components/Admin";
+import { AdminShell, FileBadge, ProtectedPhoto } from "@/components/Admin";
 import { api, ApiError, type CourierDetail, type DocRequirement } from "@/lib/api";
-import { API_URL } from "@/lib/config";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime, formatPhone } from "@/lib/format";
 
@@ -96,31 +95,7 @@ function CourierFile() {
       {c.warnings.map((w) => <div key={w} className="alert alert-warn" role="note">⚠ {w}</div>)}
       {!c.complete && <div className="alert alert-info">Dossier incomplet : il manque des informations ou des documents obligatoires.</div>}
 
-      {c.documents.map((d) => (
-        <section key={d.type.id} className="card">
-          <div className="page-head">
-            <h2 className="card-title">{d.type.name}{!d.type.mandatory && <span className="muted small"> (facultatif)</span>}</h2>
-            <span className={`badge ${STATE[d.state].badge}`}>{STATE[d.state].label}</span>
-          </div>
-          {d.submitted ? (
-            <>
-              <p className="muted small">
-                {d.submitted.number && <>Numéro : <strong>{d.submitted.number}</strong> · </>}
-                {d.submitted.expiresOn && <>Expire le <strong>{new Date(d.submitted.expiresOn).toLocaleDateString("fr-FR")}</strong> · </>}
-                Envoyé le {formatDateTime(d.submitted.submittedAt)}
-                {!d.submitted.reviewed && " · nouveau, à vérifier"}
-              </p>
-              <div className="doc-pages">
-                {d.type.pages.filter((p) => d.submitted!.pages.includes(p.id)).map((p) => (
-                  <PagePhoto key={p.id} userId={c.userId} documentId={d.submitted!.id} pageId={p.id} label={p.name} />
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="muted">Pas encore fourni.</p>
-          )}
-        </section>
-      ))}
+      <Documents userId={c.userId} documents={c.documents} />
 
       {canDecide && (
         <section className="card">
@@ -159,49 +134,46 @@ function CourierFile() {
           )}
         </section>
       )}
+      {c.rideDocuments.some((d) => d.submitted) && (
+        <>
+          <h2>Documents de chauffeur</h2>
+          <p className="muted">Demandés pour transporter des personnes. L&apos;autorisation se donne dans <Link href="/admin/course/">Course</Link>, après avoir vérifié ces photos.</p>
+          <Documents userId={c.userId} documents={c.rideDocuments} />
+        </>
+      )}
     </>
   );
 }
 
-/** Photo protégée : chargée avec le jeton, jamais mise en cache, ouverte en grand au clic. */
-function PagePhoto({ userId, documentId, pageId, label }: { userId: string; documentId: string; pageId: number; label: string }) {
-  const { token } = useAuth();
-  const [url, setUrl] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let objectUrl: string | null = null;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(`${API_URL}/v1/delivery/couriers/${userId}/documents/${documentId}/pages/${pageId}`, {
-          headers: { Authorization: `Bearer ${await token()}` },
-          cache: "no-store",
-        });
-        if (!res.ok) throw new Error();
-        objectUrl = URL.createObjectURL(await res.blob());
-        if (!cancelled) setUrl(objectUrl);
-      } catch {
-        if (!cancelled) setFailed(true);
-      }
-    })();
-    return () => {
-      cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [userId, documentId, pageId, token]);
-
+function Documents({ userId, documents }: { userId: string; documents: DocRequirement[] }) {
   return (
-    <figure className="doc-page">
-      {url ? (
-        <a href={url} target="_blank" rel="noopener noreferrer" title="Ouvrir en grand">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt={label} />
-        </a>
-      ) : (
-        <div className="doc-page-empty">{failed ? "Photo indisponible" : "Chargement…"}</div>
-      )}
-      <figcaption>{label}</figcaption>
-    </figure>
+    <>
+      {documents.map((d) => (
+        <section key={d.type.id} className="card">
+          <div className="page-head">
+            <h2 className="card-title">{d.type.name}{!d.type.mandatory && <span className="muted small"> (facultatif)</span>}</h2>
+            <span className={`badge ${STATE[d.state].badge}`}>{STATE[d.state].label}</span>
+          </div>
+          {d.submitted ? (
+            <>
+              <p className="muted small">
+                {d.submitted.number && <>Numéro : <strong>{d.submitted.number}</strong> · </>}
+                {d.submitted.expiresOn && <>Expire le <strong>{new Date(d.submitted.expiresOn).toLocaleDateString("fr-FR")}</strong> · </>}
+                Envoyé le {formatDateTime(d.submitted.submittedAt)}
+                {!d.submitted.reviewed && " · nouveau, à vérifier"}
+              </p>
+              <div className="doc-pages">
+                {d.type.pages.filter((p) => d.submitted!.pages.includes(p.id)).map((p) => (
+                  <ProtectedPhoto key={p.id} label={p.name}
+                    path={`/v1/delivery/couriers/${userId}/documents/${d.submitted!.id}/pages/${p.id}`} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="muted">Pas encore fourni.</p>
+          )}
+        </section>
+      ))}
+    </>
   );
 }

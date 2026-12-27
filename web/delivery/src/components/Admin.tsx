@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AppShell, RequireLogin } from "@/components/AppShell";
 import type { CourierFileStatus } from "@/lib/api";
+import { API_URL } from "@/lib/config";
 import { TEAM_ROLES, useAuth } from "@/lib/auth";
 
 /**
@@ -37,6 +38,7 @@ function AdminGate({ children, adminOnly }: { children: ReactNode; adminOnly: bo
   }
   const tabs = [
     { href: "/admin/livreurs/", label: "Livreurs", show: true },
+    { href: "/admin/course/", label: "Course", show: true },
     { href: "/admin/documents/", label: "Documents demandés", show: isAdmin },
     { href: "/admin/equipe/", label: "Équipe", show: isAdmin },
     { href: "/admin/cles-api/", label: "Clés d'API", show: true },
@@ -67,4 +69,47 @@ export const FILE_STATUS: Record<CourierFileStatus, { label: string; badge: stri
 export function FileBadge({ status }: { status: CourierFileStatus }) {
   const s = FILE_STATUS[status];
   return <span className={`badge ${s.badge}`}>{s.label}</span>;
+}
+
+/** Photo protégée : chargée avec le jeton, jamais mise en cache, ouverte en grand au clic. */
+export function ProtectedPhoto({ path, label }: { path: string; label: string }) {
+  const { token } = useAuth();
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let objectUrl: string | null = null;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(API_URL + path, {
+          headers: { Authorization: `Bearer ${await token()}` },
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error();
+        objectUrl = URL.createObjectURL(await res.blob());
+        if (!cancelled) setUrl(objectUrl);
+      } catch {
+        if (!cancelled) setFailed(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [path, token]);
+
+  return (
+    <figure className="doc-page">
+      {url ? (
+        <a href={url} target="_blank" rel="noopener noreferrer" title="Ouvrir en grand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={url} alt={label} />
+        </a>
+      ) : (
+        <div className="doc-page-empty">{failed ? "Photo indisponible" : "Chargement…"}</div>
+      )}
+      <figcaption>{label}</figcaption>
+    </figure>
+  );
 }

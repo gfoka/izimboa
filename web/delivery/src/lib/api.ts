@@ -120,7 +120,7 @@ export type DocPage = { id: number; name: string; camera: "BACK" | "FRONT" };
 export type DocumentType = {
   id: number; code: string; name: string; help: string | null; mandatory: boolean;
   numberRequirement: "NONE" | "OPTIONAL" | "REQUIRED"; expiryRequired: boolean; active: boolean; position: number;
-  pages: DocPage[];
+  pages: DocPage[]; scope: "BASE" | "RIDE";
 };
 
 export type DocRequirement = {
@@ -139,10 +139,51 @@ export type CourierDetail = {
   userId: string; firstName: string | null; lastName: string | null; email: string | null; phone: string | null;
   status: CourierFileStatus; reason: string | null; submittedAt: string | null; reviewedAt: string | null; createdAt: string;
   documents: DocRequirement[]; warnings: string[]; complete: boolean; canWork: boolean;
-  ratingAverage: number | null; ratingCount: number;
+  ratingAverage: number | null; ratingCount: number; rideDocuments: DocRequirement[];
 };
 
 export type TeamMember = { id: string; name: string | null; login: string | null; phone: string | null; email: string | null; roles: string[] };
+
+// ---- Course : trajets et location (décision 83) ----
+
+export type RideCategory = "MOTO" | "CAR";
+export type RideTariff = { category: RideCategory; active: boolean; baseXaf: number | null; perKmXaf: number | null; minimumXaf: number | null };
+export type RideSetup = { ridesOpen: boolean; rentalsOpen: boolean; driversOpen: boolean; driverSharePercent: number | null; tariffs: RideTariff[] };
+
+export type RideDriver = {
+  userId: string; name: string | null; phone: string | null; category: RideCategory; vehicle: string; color: string; plate: string;
+  status: "PENDING" | "APPROVED" | "REFUSED" | "SUSPENDED"; reason: string | null; submittedAt: string;
+  documentsReady: boolean; documentsReviewed: boolean; plateUsedTwice: boolean;
+};
+
+export type StaffRide = {
+  id: string; reference: string; category: RideCategory;
+  status: "REQUESTED" | "ACCEPTED" | "ARRIVED" | "ONGOING" | "COMPLETED" | "CANCELLED" | "NO_DRIVER";
+  pickupAddress: string; dropoffAddress: string; distanceMeters: number; priceXaf: number; driverEarningXaf: number;
+  clientName: string | null; clientPhone: string; driverName: string | null; driverPhone: string | null; plate: string | null;
+  cancelledBy: string | null; cancelReason: string | null; stars: number | null; ratingComment: string | null; createdAt: string;
+};
+
+export type PhotoKind = "VEHICLE" | "REGISTRATION" | "OWNER_ID";
+export type RentalVehicle = {
+  id: string; name: string; description: string | null; city: string; seats: number | null; category: string | null; year: number | null;
+  transmission: string | null; airConditioning: boolean | null; plate: string | null; units: number;
+  driverOption: "OPTIONAL" | "REQUIRED" | "NEVER"; hourPriceXaf: number | null; dayPriceXaf: number | null; monthPriceXaf: number | null;
+  driverHourXaf: number | null; driverDayXaf: number | null; driverMonthXaf: number | null;
+  availableFrom: string | null; availableTo: string | null; status: "DRAFT" | "PENDING" | "APPROVED" | "REFUSED"; reason: string | null;
+  active: boolean; photos: PhotoKind[]; missingPhotos: PhotoKind[]; ownerId: string | null; ownerName: string | null; ownerPhone: string | null;
+};
+
+export type StaffRental = {
+  rental: {
+    id: string; reference: string; vehicleId: string | null; vehicleName: string | null; unit: "HOUR" | "DAY" | "MONTH"; quantity: number;
+    startAt: string; endAt: string; withDriver: boolean; drivenBy: { name: string; permit: string | null; phone: string | null } | null;
+    pickupAddress: string; note: string | null; estimateXaf: number | null;
+    status: "REQUESTED" | "PROPOSED" | "ACCEPTED" | "COMPLETED" | "DECLINED" | "CANCELLED";
+    priceXaf: number | null; depositXaf: number | null; conditions: string | null; reason: string | null; createdAt: string;
+  };
+  clientName: string | null; clientPhone: string; ownerName: string | null; ownerPhone: string | null;
+};
 
 // ---- API publique : clés et notifications automatiques (décision 78) ----
 
