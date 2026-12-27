@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { CONTACT_EMAIL, DEVELOPERS_URL, PRODUCT_APPS, PRODUCT_COLORS, PRODUCT_DARK, PRODUCT_KEYS, type Lang, type ProductKey } from "@/config/site";
+import { CONTACT_EMAIL, DEVELOPERS_URL, PRODUCT_APPS, PRODUCT_COLORS, PRODUCT_DARK, FEATURED_PRODUCTS, type Lang, type ProductKey } from "@/config/site";
 import { pathFor, subPathFor } from "@/config/routes";
 import { COURIER_PAGE } from "@/content/cm/courier";
-import type { Dict } from "@/content/types";
+import type { Dict, OfferBlock } from "@/content/types";
 import { Photo, PhotoCredit } from "@/components/Photo";
 import { ProductSymbol } from "@/components/Logo";
 import { Icon } from "@/components/Icon";
@@ -12,12 +12,50 @@ import { faqLd, serviceLd } from "@/lib/seo";
 import { BusinessForm } from "@/components/BusinessForm";
 import { TrackedLink } from "@/components/TrackedLink";
 
+function OfferCards({ id, block, product }: { id: string; block: OfferBlock; product: ProductKey }) {
+  return (
+    <section id={id} className="section" aria-labelledby={`${id}-titre`}>
+      <div className="container">
+        <h2 id={`${id}-titre`} className="section-title">{block.title}</h2>
+        <p className="section-lead">{block.lead}</p>
+        <ul className="join-grid">
+          {block.cards.map((card, i) => (
+            <li key={card.title} className="join-card join-app">
+              <h3>{card.title}</h3>
+              <p>{card.text}</p>
+              <ul className="biz-points">
+                {card.points.map((pt) => (
+                  <li key={pt}>
+                    <span className="feature-check">
+                      <Icon name="check" />
+                    </span>
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+              <TrackedLink
+                className="btn btn-accent"
+                href={card.href ?? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(card.subject ?? "")}`}
+                cta={`${product}_${id}_${i + 1}`}
+              >
+                {card.button} <Icon name="arrow" />
+              </TrackedLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export function ProductView({ country, lang, dict, product, extra }: { country: string; lang: Lang; dict: Dict; product: ProductKey; extra?: ReactNode }) {
   const p = dict.products[product];
   const color = PRODUCT_COLORS[product];
   const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(p.cta.subject)}`;
   const appUrl = PRODUCT_APPS[product].live && p.app ? PRODUCT_APPS[product].url : null;
   const teamHref = p.business ? "#entreprises" : p.testAnchor ? "#test" : mailto;
+  const sibling = p.sibling && FEATURED_PRODUCTS.includes(p.sibling.product) ? p.sibling : null;
+  const others = FEATURED_PRODUCTS.filter((k) => k !== product);
   const courierHref = product === "delivery" && country === "cm" ? subPathFor(country, lang, "delivery", COURIER_PAGE[lang].slug) : null;
 
   return (
@@ -61,8 +99,8 @@ export function ProductView({ country, lang, dict, product, extra }: { country: 
               </>
             ) : (
               <>
-                <TrackedLink className="btn btn-accent" href={teamHref} cta={`${product}_hero_primary`}>
-                  {p.cta.button}
+                <TrackedLink className="btn btn-accent" href={p.heroPrimary?.href ?? teamHref} cta={`${product}_hero_primary`}>
+                  {p.heroPrimary?.label ?? p.cta.button}
                 </TrackedLink>
                 <TrackedLink className="btn btn-outline" href={p.heroSecondary?.href ?? "#comment"} cta={`${product}_hero_secondary`}>
                   {p.heroSecondary?.label ?? p.stepsTitle}
@@ -172,7 +210,25 @@ Idempotency-Key: commande-1042
         </section>
       )}
 
+      {p.offers && <OfferCards id="formules" block={p.offers} product={product} />}
+
       {extra}
+
+      {p.partners && <OfferCards id="partenaires" block={p.partners} product={product} />}
+
+      {sibling && (
+        <section className="section">
+          <div className="container cta-band">
+            <div>
+              <h2 className="section-title section-title-sm">{sibling.title}</h2>
+              <p className="section-lead">{sibling.text}</p>
+            </div>
+            <TrackedLink className="btn btn-navy" href={pathFor(country, lang, sibling.product)} cta={`${product}_sibling`}>
+              {sibling.button}
+            </TrackedLink>
+          </div>
+        </section>
+      )}
 
       <section id="comment" className="section section-tint">
         <div className="container">
@@ -264,32 +320,34 @@ Idempotency-Key: commande-1042
             <p className="section-lead">{p.cta.text}</p>
           </div>
           <a className="btn btn-light" href={appUrl ?? (p.testAnchor ? "#test" : mailto)}>
-            {appUrl || p.testAnchor ? <Icon name="arrow" /> : <Icon name="mail" />} {p.cta.button}
+            {appUrl || p.testAnchor ? <Icon name="arrow" /> : <Icon name="mail" />} {appUrl && p.app ? p.app.button : p.cta.button}
           </a>
         </div>
       </section>
 
-      <section className="section section-tint" aria-labelledby="autres">
-        <div className="container">
-          <h2 id="autres" className="section-title section-title-sm">
-            {dict.common.otherServices}
-          </h2>
-          <ul className="mini-grid">
-            {PRODUCT_KEYS.filter((k) => k !== product).map((k) => (
-              <li key={k}>
-                <a href={pathFor(country, lang, k)} className="mini-card">
-                  <ProductSymbol product={k} size={36} color={PRODUCT_COLORS[k]} />
-                  <span>
-                    <strong>{dict.products[k].navLabel}</strong>
-                    <small>{dict.products[k].name}</small>
-                  </span>
-                  <Icon name="arrow" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {others.length > 0 && (
+        <section className="section section-tint" aria-labelledby="autres">
+          <div className="container">
+            <h2 id="autres" className="section-title section-title-sm">
+              {dict.common.otherServices}
+            </h2>
+            <ul className="mini-grid">
+              {others.map((k) => (
+                <li key={k}>
+                  <a href={pathFor(country, lang, k)} className="mini-card">
+                    <ProductSymbol product={k} size={36} color={PRODUCT_COLORS[k]} />
+                    <span>
+                      <strong>{dict.products[k].navLabel}</strong>
+                      <small>{dict.products[k].name}</small>
+                    </span>
+                    <Icon name="arrow" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

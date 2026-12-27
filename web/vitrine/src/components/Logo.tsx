@@ -26,6 +26,14 @@ export function ProductSymbol({ product, size = 40, stem = NAVY, color }: { prod
           <path d="M26 5 V23" stroke="#fff" strokeWidth="2.5" transform="rotate(-12 26 14)" />
         </>
       )}
+      {product === "course" && (
+        <>
+          <path d="M7 19 V14 Q7 12 9 11.5 L15 10 L20 4.5 Q21 3.5 22.5 3.5 H34 Q35.5 3.5 36.5 4.8 L41 10.5 L46 11.8 Q48 12.4 48 14.4 V19 Z" fill={color} />
+          <path d="M20 10 L23.5 6.5 H33 L36 10 Z" fill="#fff" />
+          <circle cx="17" cy="19" r="4.5" fill={color} stroke="#fff" strokeWidth="2" />
+          <circle cx="38" cy="19" r="4.5" fill={color} stroke="#fff" strokeWidth="2" />
+        </>
+      )}
       {product === "go" && (
         <>
           <path d="M27 21 L45 5" stroke={color} strokeWidth="7" strokeLinecap="round" fill="none" />
