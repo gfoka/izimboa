@@ -185,7 +185,7 @@ fun ParcelScreen(api: Api, myPhone: String?, onBack: () -> Unit, onCreated: (Del
 }
 
 @Composable
-private fun PlaceButton(value: Picked?, empty: String, color: Color, error: String?, onClick: () -> Unit) {
+internal fun PlaceButton(value: Picked?, empty: String, color: Color, error: String?, onClick: () -> Unit) {
     Column {
         Row(
             Modifier.fillMaxWidth()
@@ -206,12 +206,12 @@ private fun PlaceButton(value: Picked?, empty: String, color: Color, error: Stri
 }
 
 @Composable
-private fun ToggleRow(title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun ToggleRow(title: String, sub: String, checked: Boolean, color: Color = Services.Parcel, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(role = Role.Switch) { onChange(!checked) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = Brand.Ink)
             Text(sub, style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
         }
-        Switch(checked = checked, onCheckedChange = onChange, colors = SwitchDefaults.colors(checkedTrackColor = Services.Parcel))
+        Switch(checked = checked, onCheckedChange = onChange, colors = SwitchDefaults.colors(checkedTrackColor = color))
     }
 }

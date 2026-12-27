@@ -9,8 +9,10 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.coroutines.executeAsync
 
@@ -30,6 +32,8 @@ class Api(private val token: suspend () -> String?) {
         .writeTimeout(15, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true)
         .build()
+    /** Photos : plus de temps sur un réseau mobile lent. */
+    private val upload = http.newBuilder().writeTimeout(90, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
     private val jsonType = "application/json".toMediaType()
 
     // ---- Lieux et prix (publics) ----
@@ -57,8 +61,55 @@ class Api(private val token: suspend () -> String?) {
     suspend fun cancel(id: String): Delivery =
         call("POST", "/v1/delivery/deliveries/$id/cancel", json.encodeToString(ReasonBody("Annulée depuis l'application Izimboa")))!!
 
+    // ---- Course : trajets (décision 83) ----
+
+    /** Services ouverts, décidé par le serveur. Avec la session : l'équipe voit un service encore en essai. */
+    suspend fun rideConfig(): RideConfig = call("GET", "/v1/rides/config")!!
+    suspend fun rideQuote(body: RideQuoteBody): RideQuote = call("POST", "/v1/rides/quotes", json.encodeToString(body))!!
+    suspend fun createRide(body: NewRide, idempotencyKey: String): Ride =
+        call("POST", "/v1/rides", json.encodeToString(body), headers = mapOf("Idempotency-Key" to idempotencyKey))!!
+    suspend fun rides(): List<Ride> = call("GET", "/v1/rides") ?: emptyList()
+    suspend fun ride(id: String): Ride = call("GET", "/v1/rides/$id")!!
+    suspend fun driverPosition(id: String): LivePosition? = call("GET", "/v1/rides/$id/driver-position")
+    suspend fun cancelRide(id: String): Ride = call("POST", "/v1/rides/$id/cancel", json.encodeToString(ReasonBody("Annulé depuis l'application Izimboa")))!!
+    suspend fun rateRide(id: String, body: RatingBody): Ride = call("POST", "/v1/rides/$id/rating", json.encodeToString(body))!!
+
+    // ---- Course : location ----
+
+    /** Véhicules libres du début à la fin de la période. */
+    suspend fun cars(period: RentalPeriod, city: String?): List<RentalCar> {
+        val cityParam = city?.let { "&city=" + URLEncoder.encode(it, "UTF-8") } ?: ""
+        return call("GET", "/v1/rentals/vehicles?unit=${period.unit.name}&quantity=${period.quantity}&startAt=${period.startAt}$cityParam") ?: emptyList()
+    }
+
+    /** Photo publique d'un véhicule ; null si elle n'a pas pu être chargée (l'écran montre un dessin). */
+    suspend fun carPhoto(id: String): ByteArray? = runCatching {
+        http.newCall(Request.Builder().url(BuildConfig.API_URL + "/v1/rentals/vehicles/$id/photo").build()).executeAsync()
+            .use { if (it.isSuccessful) it.body.bytes() else null }
+    }.getOrNull()
+
+    suspend fun createRental(body: NewRental, idempotencyKey: String): Rental =
+        call("POST", "/v1/rentals", json.encodeToString(body), headers = mapOf("Idempotency-Key" to idempotencyKey))!!
+    suspend fun rentals(): List<Rental> = call("GET", "/v1/rentals") ?: emptyList()
+    suspend fun rental(id: String): Rental = call("GET", "/v1/rentals/$id")!!
+    suspend fun acceptRental(id: String): Rental = call("POST", "/v1/rentals/$id/accept", "{}")!!
+    suspend fun cancelRental(id: String): Rental = call("POST", "/v1/rentals/$id/cancel", "{}")!!
+
+    // ---- Course : proposer sa voiture ----
+
+    suspend fun myCars(): List<OwnedCar> = call("GET", "/v1/rentals/mine") ?: emptyList()
+    suspend fun saveCar(id: String?, body: CarBody): OwnedCar =
+        if (id == null) call("POST", "/v1/rentals/mine", json.encodeToString(body))!! else call("PUT", "/v1/rentals/mine/$id", json.encodeToString(body))!!
+    /** [kind] : VEHICLE, REGISTRATION (carte grise) ou OWNER_ID (pièce d'identité du propriétaire). */
+    suspend fun uploadCarPhoto(id: String, kind: String, jpeg: ByteArray): OwnedCar {
+        val form = MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart("photo", "photo.jpg", jpeg.toRequestBody("image/jpeg".toMediaType())).build()
+        return call("POST", "/v1/rentals/mine/$id/photos/$kind", form = form)!!
+    }
+    suspend fun submitCar(id: String): OwnedCar = call("POST", "/v1/rentals/mine/$id/submit", "{}")!!
+
     private suspend inline fun <reified T> call(
-        method: String, path: String, body: String? = null, auth: Boolean = true, headers: Map<String, String> = emptyMap(),
+        method: String, path: String, body: String? = null, auth: Boolean = true, headers: Map<String, String> = emptyMap(), form: RequestBody? = null,
     ): T? {
         val req = Request.Builder()
             .url(BuildConfig.API_URL + path)
@@ -66,10 +117,10 @@ class Api(private val token: suspend () -> String?) {
             .header("Accept-Language", "fr")
             .apply { if (auth) token()?.let { header("Authorization", "Bearer $it") } }
             .apply { headers.forEach { (k, v) -> header(k, v) } }
-            .method(method, body?.toRequestBody(jsonType))
+            .method(method, form ?: body?.toRequestBody(jsonType))
             .build()
         val response = try {
-            http.newCall(req).executeAsync()
+            (if (form != null) upload else http).newCall(req).executeAsync()
         } catch (e: IOException) {
             throw ApiException(0, "network", "Pas de réseau. Vérifiez votre connexion et réessayez.")
         }

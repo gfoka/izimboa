@@ -214,7 +214,7 @@ private fun Progress(status: String) {
 }
 
 @Composable
-private fun StopLine(label: String, address: String?, landmark: String?, color: Color) {
+internal fun StopLine(label: String, address: String?, landmark: String?, color: Color) {
     Row(verticalAlignment = Alignment.Top) {
         Box(Modifier.padding(top = 6.dp)) { Dot(color, 12) }
         Column(Modifier.padding(start = 10.dp)) {
@@ -225,7 +225,7 @@ private fun StopLine(label: String, address: String?, landmark: String?, color: 
     }
 }
 
-private fun dial(context: Context, phone: String) {
+internal fun dial(context: Context, phone: String) {
     runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.filter { it.isDigit() || it == '+' }))) }
 }
 

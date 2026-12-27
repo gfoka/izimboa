@@ -27,8 +27,6 @@ android {
         // Schéma propre à cette application : « izimboa:// » est déjà pris par Izimboa Pro sur les mêmes téléphones.
         buildConfigField("String", "REDIRECT_URI", "\"com.izimboa.app:/callback\"")
         manifestPlaceholders["appAuthRedirectScheme"] = "com.izimboa.app"
-        // Service Course (VTC) : construit, mais fermé tant que la licence du ministère des Transports n'est pas obtenue.
-        buildConfigField("boolean", "RIDES_ENABLED", "false")
     }
 
     // Signature de publication : clé d'envoi Google Play fournie par l'environnement, jamais dans le dépôt.
