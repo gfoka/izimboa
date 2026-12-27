@@ -18,6 +18,7 @@ class App : Application() {
     lateinit var courier: Courier private set
     lateinit var sync: Sync private set
     lateinit var file: com.izimboa.livreur.onboarding.CourierFile private set
+    lateinit var driver: com.izimboa.livreur.onboarding.DriverFile private set
 
     override fun onCreate() {
         super.onCreate()
@@ -27,6 +28,7 @@ class App : Application() {
         store = openStore()
         courier = Courier(this, api, store)
         file = com.izimboa.livreur.onboarding.CourierFile(api, auth)
+        driver = com.izimboa.livreur.onboarding.DriverFile(api, onStatus = courier::onDriverStatus)
         sync = Sync(store, api, onDelivery = courier::onServerDelivery, onRejected = courier::onRejected, scheduleRetry = { Sync.schedule(this) }, onPositionsSent = { courier.onPositionsSent(it) })
         courier.sync = sync
         Notifications.createChannels(this)
@@ -50,7 +52,9 @@ class App : Application() {
         com.izimboa.livreur.push.Push.forget()
         store.clear()
         courier.closeFinishedDelivery()
+        courier.closeFinishedRide()
         file.reset()
+        driver.reset()
     }
 
     /** Clé perdue (restauration, réinitialisation du Keystore) : la base illisible est recréée vide. */

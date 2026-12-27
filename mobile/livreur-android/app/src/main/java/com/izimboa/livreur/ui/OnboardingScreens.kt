@@ -115,7 +115,7 @@ fun CourierFileScreen(file: MyFile, busy: Boolean, message: String?, actions: Fi
 }
 
 @Composable
-private fun Page(title: String, onBack: (() -> Unit)?, content: @Composable () -> Unit, bottom: @Composable () -> Unit) {
+internal fun Page(title: String, onBack: (() -> Unit)?, content: @Composable () -> Unit, bottom: @Composable () -> Unit) {
     onBack?.let { BackHandler(onBack = it) }
     Column(Modifier.fillMaxSize().background(Brand.Cloud).statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 24.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -179,7 +179,7 @@ private fun Hub(
 }
 
 @Composable
-private fun Row_(title: String, detail: String, done: Boolean, onClick: () -> Unit) {
+internal fun Row_(title: String, detail: String, done: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White)
             .clickableNoRipple(onClick).padding(20.dp),
@@ -212,7 +212,7 @@ private fun ProfileStep(file: MyFile, busy: Boolean, message: String?, dismiss: 
 }
 
 @Composable
-private fun Field(label: String, value: String, onChange: (String) -> Unit, type: KeyboardType, caps: KeyboardCapitalization) {
+internal fun Field(label: String, value: String, onChange: (String) -> Unit, type: KeyboardType, caps: KeyboardCapitalization) {
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true,
         textStyle = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth(),
@@ -222,7 +222,7 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit, type
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DocumentStep(req: DocRequirement, busy: Boolean, message: String?, dismiss: () -> Unit, onBack: () -> Unit,
+internal fun DocumentStep(req: DocRequirement, busy: Boolean, message: String?, dismiss: () -> Unit, onBack: () -> Unit,
                          onSend: (String?, String?, Map<Int, ByteArray>) -> Unit) {
     val t = req.type
     val context = LocalContext.current

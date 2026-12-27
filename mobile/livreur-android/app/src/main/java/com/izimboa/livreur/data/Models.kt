@@ -123,3 +123,45 @@ data class MyFile(
 
 @Serializable
 data class ProfileBody(val firstName: String, val lastName: String, val email: String?)
+
+// ---- Course : transporter des passagers (décision 83) ----
+
+@Serializable
+data class RidePlace(val lat: Double, val lng: Double, val address: String)
+
+@Serializable
+data class RideOffer(
+    val offerId: String, val secondsLeft: Int, val distanceToPickupMeters: Int, val reference: String, val category: String,
+    val pickup: RidePlace, val dropoff: RidePlace, val note: String? = null, val distanceMeters: Int, val priceXaf: Long,
+    val driverEarningXaf: Long,
+)
+
+/** status : ACCEPTED (en approche), ARRIVED (au point de départ), ONGOING (en route), COMPLETED, CANCELLED. */
+@Serializable
+data class Ride(
+    val id: String, val reference: String, val category: String, val status: String, val pickup: RidePlace, val dropoff: RidePlace,
+    val note: String? = null, val distanceMeters: Int, val priceXaf: Long, val driverEarningXaf: Long,
+    val clientName: String? = null, val clientPhone: String? = null,
+) {
+    val active get() = status == "ACCEPTED" || status == "ARRIVED" || status == "ONGOING"
+}
+
+@Serializable
+data class RideStartBody(val code: String)
+
+@Serializable
+data class RideCancelBody(val clientAbsent: Boolean)
+
+/** status : NONE (pas encore demandé), PENDING, APPROVED, REFUSED, SUSPENDED. */
+@Serializable
+data class DriverProfile(
+    val available: Boolean, val status: String, val reason: String? = null, val category: String? = null, val vehicle: String? = null,
+    val color: String? = null, val plate: String? = null, val documentsReady: Boolean, val canDrive: Boolean,
+)
+
+@Serializable
+data class DriverBody(val category: String, val vehicle: String, val color: String, val plate: String)
+
+/** Documents demandés en plus à un chauffeur : permis, carte grise, assurance, photos du véhicule. */
+@Serializable
+data class DriverDocuments(val documents: List<DocRequirement> = emptyList())

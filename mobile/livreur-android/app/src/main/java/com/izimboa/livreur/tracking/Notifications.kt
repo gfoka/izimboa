@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import com.izimboa.livreur.MainActivity
 import com.izimboa.livreur.R
 import com.izimboa.livreur.data.Offer
+import com.izimboa.livreur.data.RideOffer
 import com.izimboa.livreur.domain.fcfa
 
 /** Notifications : « vous êtes en ligne » (permanente) et « nouvelle course » (sonne comme un appel). */
@@ -55,15 +56,21 @@ object Notifications {
             .build()
 
     /** Plein écran si le téléphone est verrouillé : le livreur voit la course tout de suite. */
-    fun offer(context: Context, offer: Offer) {
+    fun offer(context: Context, offer: Offer) =
+        ring(context, "Nouvelle course : ${fcfa(offer.courierEarning)}", "Ramassage : ${offer.delivery.pickupAddress}", offer.secondsLeft)
+
+    fun rideOffer(context: Context, offer: RideOffer) =
+        ring(context, "Passager : ${fcfa(offer.driverEarningXaf)}", "Départ : ${offer.pickup.address}", offer.secondsLeft)
+
+    private fun ring(context: Context, title: String, text: String, secondsLeft: Int) {
         val n = NotificationCompat.Builder(context, CHANNEL_OFFER)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Nouvelle course : ${fcfa(offer.courierEarning)}")
-            .setContentText("Ramassage : ${offer.delivery.pickupAddress}")
+            .setContentTitle(title)
+            .setContentText(text)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setAutoCancel(true)
-            .setTimeoutAfter(offer.secondsLeft * 1000L)
+            .setTimeoutAfter(secondsLeft * 1000L)
             .setContentIntent(openApp(context))
             .setFullScreenIntent(openApp(context), true)
             .build()

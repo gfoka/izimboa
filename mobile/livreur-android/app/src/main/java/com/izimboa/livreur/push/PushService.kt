@@ -18,11 +18,14 @@ class PushService : FirebaseMessagingService() {
 
     /** Appelé hors du fil principal ; quelques secondes sont permises pour relire l'offre et faire sonner. */
     override fun onMessageReceived(message: RemoteMessage) {
-        if (message.data["type"] != "offer") return
+        val type = message.data["type"]
+        if (type != "offer" && type != "ride") return
         val app = application as App
         runBlocking {
-            runCatching { app.courier.waitForOffer(seconds = 0) }
-                .onSuccess { offer -> offer?.let { Notifications.offer(this@PushService, it) } }
+            runCatching {
+                if (type == "ride") app.courier.waitForRide(seconds = 0)?.let { Notifications.rideOffer(this@PushService, it) }
+                else app.courier.waitForOffer(seconds = 0)?.let { Notifications.offer(this@PushService, it) }
+            }
                 .onFailure { Log.w("Push", "Offre non relue", it) }
         }
     }

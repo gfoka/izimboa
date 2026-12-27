@@ -38,7 +38,7 @@ class TrackingService : LifecycleService() {
     }
     private var started = false
 
-    private val delivering get() = app.courier.state.value.delivery != null
+    private val working get() = app.courier.state.value.working
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -56,12 +56,13 @@ class TrackingService : LifecycleService() {
             started = true
             runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network) }
             lifecycleScope.launch {
-                app.courier.state.map { it.delivery != null }.distinctUntilChanged().collect { location.start(it) }
+                app.courier.state.map { it.working }.distinctUntilChanged().collect { location.start(it) }
             }
             app.courier.onLocationSettings(location.enabled())
             location.firstFix()
             lifecycleScope.launch { uploadLoop() }
             lifecycleScope.launch { offersLoop() }
+            lifecycleScope.launch { ridesLoop() }
         }
         return START_STICKY
     }
@@ -70,16 +71,16 @@ class TrackingService : LifecycleService() {
         delay(5_000)
         while (lifecycleScope.isActive) {
             app.courier.onLocationSettings(location.enabled())
-            if (!delivering) app.courier.heartbeat(everyMs = 55_000) // immobile : reste visible sans rallumer le GPS
+            if (!working) app.courier.heartbeat(everyMs = 55_000) // immobile : reste visible sans rallumer le GPS
             runCatching { app.sync.flush() }
-            delay(if (delivering) 20_000 else 45_000)
+            delay(if (working) 20_000 else 45_000)
         }
     }
 
     private suspend fun offersLoop() {
         while (lifecycleScope.isActive) {
             try {
-                if (delivering) {
+                if (working) {
                     delay(30_000)
                     app.courier.refreshDelivery() // attribution ou annulation par un opérateur
                 } else {
@@ -89,6 +90,24 @@ class TrackingService : LifecycleService() {
                 throw e
             } catch (e: Exception) {
                 delay(10_000) // pas de réseau : on réessaie plus tard, sans s'acharner
+            }
+        }
+    }
+
+    /** Trajets de passagers, seulement pour un chauffeur autorisé (les autres n'ouvrent pas de deuxième connexion). */
+    private suspend fun ridesLoop() {
+        while (lifecycleScope.isActive) {
+            try {
+                val s = app.courier.state.value
+                when {
+                    s.ride?.active == true -> { delay(10_000); app.courier.refreshRide() } // annulation par le client
+                    !s.canDrive || s.working -> delay(15_000)
+                    else -> app.courier.waitForRide(seconds = 20)?.let { Notifications.rideOffer(this, it) }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                delay(10_000)
             }
         }
     }

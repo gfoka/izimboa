@@ -28,6 +28,9 @@ import com.izimboa.livreur.ui.IzimboaTheme
 import com.izimboa.livreur.ui.LoginScreen
 import com.izimboa.livreur.ui.NotCourierScreen
 import com.izimboa.livreur.ui.OfferScreen
+import com.izimboa.livreur.ui.DriverFileScreen
+import com.izimboa.livreur.ui.RideOfferScreen
+import com.izimboa.livreur.ui.RideScreen
 import kotlinx.coroutines.launch
 
 /** Une seule activité ; l'écran affiché découle de l'état (connecté ? en ligne ? course proposée ? en cours ?). */
@@ -55,6 +58,8 @@ class MainActivity : ComponentActivity() {
         val session by app.auth.session.collectAsStateWithLifecycle()
         val state by app.courier.state.collectAsStateWithLifecycle()
         val fileState by app.file.state.collectAsStateWithLifecycle()
+        val driverState by app.driver.state.collectAsStateWithLifecycle()
+        var showDriver by rememberSaveable { mutableStateOf(false) }
         var showFile by rememberSaveable { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
         var loginMessage by remember { mutableStateOf<String?>(null) }
@@ -71,9 +76,11 @@ class MainActivity : ComponentActivity() {
         // Retour dans l'application : on se recale sur le serveur.
         LifecycleResumeEffect(session) {
             if (session != null) scope.launch { app.courier.sync(); app.file.refresh(); app.registerPush() }
+            if (session?.roles?.contains("livreur") == true) scope.launch { app.driver.refresh() }
             onPauseOrDispose { }
         }
-        LaunchedEffect(state.offer != null) { showOverLockScreen(state.offer != null) }
+        val ringing = state.offer != null || state.rideOffer != null
+        LaunchedEffect(ringing) { showOverLockScreen(ringing) }
 
         val s = session
         val delivery = state.delivery
@@ -90,6 +97,26 @@ class MainActivity : ComponentActivity() {
                 dismiss = { app.file.clearMessage() },
             )
         }
+        val rideActions = remember {
+            com.izimboa.livreur.ui.RideActions(
+                arrived = { scope.launch { app.courier.rideArrived() } },
+                start = { code -> scope.launch { app.courier.startRide(code) } },
+                complete = { scope.launch { app.courier.completeRide() } },
+                cancel = { absent -> scope.launch { app.courier.cancelRide(absent) } },
+                close = { app.courier.closeFinishedRide() },
+                dismiss = { app.courier.clearMessage() },
+            )
+        }
+        val driverActions = remember {
+            com.izimboa.livreur.ui.DriverActions(
+                upload = { code, number, expires, pages -> app.driver.upload(code, number, expires, pages) },
+                submit = { app.driver.submit(it) },
+                dismiss = { app.driver.clearMessage() },
+            )
+        }
+        val ride = state.ride
+        val rideOffer = state.rideOffer
+        val driver = driverState.profile
         val isCourier = s != null && "livreur" in s.roles
         when {
             s == null -> LoginScreen(onLogin = { loginMessage = null; login.launch(app.auth.loginIntent()) }, message = loginMessage)
@@ -102,10 +129,22 @@ class MainActivity : ComponentActivity() {
                 message = fileState.message,
             )
             !isCourier && file != null -> CourierFileScreen(file, fileState.busy, fileState.message, fileActions, onClose = null)
+            // Passager en cours ou proposé (décision 83).
+            ride != null -> RideScreen(ride, state.busy, state.message, rideActions)
+            rideOffer != null && delivery == null -> RideOfferScreen(
+                offer = rideOffer, receivedAt = state.rideOfferReceivedAt, busy = state.busy,
+                onAccept = { scope.launch { app.courier.acceptRide() } },
+                onDecline = { scope.launch { app.courier.declineRide() } },
+                onExpired = { app.courier.rideOfferExpired() },
+            )
             // Livreur actif dont le dossier bloque (document expiré, délai dépassé) ou qui l'ouvre lui-même.
             delivery == null && offer == null && file != null && (!file.canWork || showFile) ->
                 CourierFileScreen(file, fileState.busy, fileState.message, fileActions,
                     onClose = if (file.canWork) ({ showFile = false }) else null)
+            showDriver && driver != null && delivery == null && offer == null -> DriverFileScreen(
+                driver, driverState.documents, fileComplete = file?.complete == true, busy = driverState.busy, message = driverState.message,
+                actions = driverActions, onOpenFile = { showDriver = false; showFile = true }, onClose = { showDriver = false },
+            )
             delivery != null -> DeliveryScreen(
                 d = delivery, busy = state.busy, message = state.message, info = state.info,
                 pendingActions = state.pendingActions,
@@ -142,7 +181,10 @@ class MainActivity : ComponentActivity() {
                 },
                 onLogout = { app.signOut()?.let { logout.launch(it) } },
                 onDismiss = { app.courier.clearMessage(); loginMessage = null },
-                reminder = file?.let { f -> { com.izimboa.livreur.ui.FileReminder(f) { showFile = true } } },
+                reminder = {
+                    file?.let { f -> com.izimboa.livreur.ui.FileReminder(f) { showFile = true } }
+                    driver?.let { p -> com.izimboa.livreur.ui.DriverReminder(p) { showDriver = true } }
+                },
             )
         }
     }

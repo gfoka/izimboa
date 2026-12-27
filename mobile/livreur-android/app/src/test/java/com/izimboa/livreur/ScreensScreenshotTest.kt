@@ -9,6 +9,19 @@ import com.izimboa.livreur.data.Offer
 import com.izimboa.livreur.data.OfferDelivery
 import com.izimboa.livreur.data.Pricing
 import com.izimboa.livreur.data.Stop
+import com.izimboa.livreur.data.DocPage
+import com.izimboa.livreur.data.DocRequirement
+import com.izimboa.livreur.data.DocType
+import com.izimboa.livreur.data.DriverProfile
+import com.izimboa.livreur.data.Ride
+import com.izimboa.livreur.data.RideOffer
+import com.izimboa.livreur.data.RidePlace
+import com.izimboa.livreur.ui.DriverActions
+import com.izimboa.livreur.ui.DriverFileScreen
+import com.izimboa.livreur.ui.DriverReminder
+import com.izimboa.livreur.ui.RideActions
+import com.izimboa.livreur.ui.RideOfferScreen
+import com.izimboa.livreur.ui.RideScreen
 import com.izimboa.livreur.domain.Status
 import com.izimboa.livreur.ui.DeliveryScreen
 import com.izimboa.livreur.ui.NotCourierScreen
@@ -60,4 +73,34 @@ class ScreensScreenshotTest {
     @Test fun ramassage() = shot("5-ramassage") { DeliveryScreen(delivery, false, null, {}, {}, {}, {}, {}, {}, {}, {}) }
     @Test fun enRoute() = shot("6-en-route") { DeliveryScreen(delivery.copy(status = Status.IN_TRANSIT), false, null, {}, {}, {}, {}, {}, {}, {}, {}) }
     @Test fun livree() = shot("7-livree") { DeliveryScreen(delivery.copy(status = Status.DELIVERED), false, null, {}, {}, {}, {}, {}, {}, {}, {}) }
+
+    // Passagers (décision 83)
+    private val ride = Ride(
+        id = "r1", reference = "CO-7K3P9Q", category = "CAR", status = "ACCEPTED", pickup = RidePlace(4.0511, 9.7679, "Rue Joss, Akwa"),
+        dropoff = RidePlace(4.088, 9.75, "Bonamoussadi, carrefour Kotto"), note = "Devant la pharmacie du Port", distanceMeters = 6200,
+        priceXaf = 2000, driverEarningXaf = 1600, clientName = "Awa Ngo", clientPhone = "+237677123456",
+    )
+    private val rideActions = RideActions({}, {}, {}, {}, {}, {})
+    private fun doc(code: String, name: String, state: String) =
+        DocRequirement(DocType(1, code, name, null, true, "REQUIRED", true, listOf(DocPage(1, "Recto", "BACK"))), null, state)
+    private val documents = listOf(
+        doc("COURSE_PERMIS", "Permis de conduire", "OK"), doc("COURSE_CARTE_GRISE", "Carte grise", "OK"),
+        doc("COURSE_ASSURANCE", "Assurance du véhicule", "MISSING"), doc("COURSE_VEHICULE", "Photos du véhicule", "MISSING"),
+    )
+    private fun profile(status: String) = DriverProfile(true, status, null, "CAR", "Toyota Corolla", "Jaune", "CE 123 AB", status == "APPROVED", status == "APPROVED")
+
+    @Test fun passagerPropose() = shot("8-passager-propose") {
+        RideOfferScreen(RideOffer("o1", 24, 450, "CO-7K3P9Q", "CAR", ride.pickup, ride.dropoff, ride.note, 6200, 2000, 1600),
+            System.currentTimeMillis(), false, {}, {}, {})
+    }
+    @Test fun versLeClient() = shot("9-vers-le-client") { RideScreen(ride, false, null, rideActions) }
+    @Test fun clientAttendu() = shot("9b-client-attendu") { RideScreen(ride.copy(status = "ARRIVED"), false, null, rideActions) }
+    @Test fun trajetEnCours() = shot("10-trajet-en-cours") { RideScreen(ride.copy(status = "ONGOING"), false, null, rideActions) }
+    @Test fun trajetTermine() = shot("11-trajet-termine") { RideScreen(ride.copy(status = "COMPLETED"), false, null, rideActions) }
+    @Test fun dossierChauffeur() = shot("12-dossier-chauffeur") {
+        DriverFileScreen(profile("NONE"), documents, true, false, null, DriverActions({ _, _, _, _ -> true }, { true }, {}), {}, {})
+    }
+    @Test fun inviteChauffeur() = shot("2b-hors-ligne-chauffeur") {
+        HomeScreen("Jean", false, false, null, {}, {}, {}, reminder = { DriverReminder(profile("NONE")) {} })
+    }
 }
