@@ -1,5 +1,6 @@
-import { COUNTRIES, PRODUCT_APPS, PRODUCT_COLORS, PRODUCT_DARK, PRODUCT_KEYS, type Lang } from "@/config/site";
-import { pathFor } from "@/config/routes";
+import { COUNTRIES, PRODUCT_APPS, PRODUCT_COLORS, PRODUCT_DARK, FEATURED_PRODUCTS, type Lang } from "@/config/site";
+import { pathFor, subPathFor } from "@/config/routes";
+import { COURIER_PAGE } from "@/content/cm/courier";
 import type { Dict } from "@/content/types";
 import { Photo, PhotoCredit } from "@/components/Photo";
 import { ProductSymbol } from "@/components/Logo";
@@ -7,6 +8,8 @@ import { Icon } from "@/components/Icon";
 
 export function HomeView({ country, lang, dict }: { country: string; lang: Lang; dict: Dict }) {
   const h = dict.home;
+  // Un seul service en avant (Course encore fermée) : l'accueil présente ses deux portes d'entrée, pas une carte isolée.
+  const join = FEATURED_PRODUCTS.length === 1 ? dict.products.delivery.join : undefined;
   return (
     <>
       <section className="hero">
@@ -36,8 +39,24 @@ export function HomeView({ country, lang, dict }: { country: string; lang: Lang;
             <h2 className="section-title">{h.servicesTitle}</h2>
             <p className="section-lead">{h.servicesLead}</p>
           </div>
-          <ul className="service-grid">
-            {PRODUCT_KEYS.map((k) => {
+          {join && (
+            <ul className="join-grid" style={{ ["--accent" as string]: PRODUCT_COLORS.delivery, ["--accent-strong" as string]: PRODUCT_DARK.delivery }}>
+              {join.cards.map((card) => (
+                <li key={card.target} className={`join-card join-${card.target}`}>
+                  <h3>{card.title}</h3>
+                  <p>{card.text}</p>
+                  <a
+                    className={card.target === "app" ? "btn btn-accent" : "btn btn-navy"}
+                    href={card.target === "app" ? pathFor(country, lang, "delivery") : subPathFor(country, lang, "delivery", COURIER_PAGE[lang].slug)}
+                  >
+                    {card.target === "app" ? dict.common.discover : card.button} <Icon name="arrow" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!join && <ul className="service-grid">
+            {FEATURED_PRODUCTS.map((k) => {
               const p = dict.products[k];
               return (
                 <li key={k} className="service-card" style={{ ["--accent" as string]: PRODUCT_COLORS[k], ["--accent-strong" as string]: PRODUCT_DARK[k] }}>
@@ -60,7 +79,7 @@ export function HomeView({ country, lang, dict }: { country: string; lang: Lang;
                 </li>
               );
             })}
-          </ul>
+          </ul>}
         </div>
       </section>
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { COUNTRIES, CONTACT_EMAIL, DEVELOPERS_URL, PRODUCT_APPS, PRODUCT_COLORS, PRODUCT_KEYS, getCountry, localeTag, type Lang } from "@/config/site";
+import { COUNTRIES, CONTACT_EMAIL, DEVELOPERS_URL, FOOTER_PRODUCTS, PRODUCT_APPS, PRODUCT_COLORS, FEATURED_PRODUCTS, getCountry, localeTag, type Lang } from "@/config/site";
 import { pathFor, type PageKey } from "@/config/routes";
 import type { Dict } from "@/content/types";
 import { Logo, ProductSymbol } from "./Logo";
@@ -26,7 +26,7 @@ export function Header(ctx: Ctx) {
   const { country, lang, dict, pageKey } = ctx;
   const navLinks = (
     <ul className="nav-list">
-      {PRODUCT_KEYS.map((k) => (
+      {FEATURED_PRODUCTS.map((k) => (
         <li key={k}>
           <a href={pathFor(country, lang, k)} aria-current={pageKey === k ? "page" : undefined}>
             {dict.products[k].navLabel}
@@ -92,7 +92,7 @@ export function Footer({ country, lang, dict, pageKey }: Ctx) {
         <div>
           <h2 className="footer-title">{dict.common.services}</h2>
           <ul>
-            {PRODUCT_KEYS.map((k) => (
+            {FOOTER_PRODUCTS.map((k) => (
               <li key={k}>
                 <a href={pathFor(country, lang, k)} className="footer-product">
                   <ProductSymbol product={k} size={20} stem="#fff" color={PRODUCT_COLORS[k]} />

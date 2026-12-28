@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Logo } from "@/components/Logo";
 import { Photo } from "@/components/Photo";
 
-const TITLE = "Izimboa : livraison, immigration, voyages | Delivery, immigration, travel";
+const TITLE = "Izimboa : livraison, location de voiture | Delivery, car rental";
 const DESCRIPTION =
   "Izimboa au Cameroun et en Afrique centrale : choisissez votre pays et votre langue. Izimboa in Cameroon and Central Africa: choose your country and language.";
 

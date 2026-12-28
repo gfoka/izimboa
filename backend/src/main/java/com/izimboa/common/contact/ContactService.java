@@ -110,6 +110,25 @@ class ContactService {
                     """;
             return new Mailer.Message(r.getEmail(), r.getContactName(), teamEmail, subject, text.formatted(r.getContactName(), r.getPhone(), teamEmail));
         }
+        if ("course".equals(r.getProduct())) {
+            String subject = en ? "Izimboa Course: we received your request" : "Izimboa Course : nous avons bien reçu votre demande";
+            String text = en ? """
+                    Hello %s,
+
+                    Thank you for your request to Izimboa Course. Our team will call you on %s to confirm the car, the price and the terms. Nothing is booked before that call.
+
+                    The Izimboa team
+                    %s
+                    """ : """
+                    Bonjour %s,
+
+                    Merci pour votre demande à Izimboa Course. Notre équipe vous appelle au %s pour confirmer la voiture, le prix et les conditions. Rien n'est réservé avant cet appel.
+
+                    L'équipe Izimboa
+                    %s
+                    """;
+            return new Mailer.Message(r.getEmail(), r.getContactName(), teamEmail, subject, text.formatted(r.getContactName(), r.getPhone(), teamEmail));
+        }
         String subject = en ? "Izimboa Delivery: we received your request" : "Izimboa Delivery : nous avons bien reçu votre demande";
         String text = en ? """
                 Hello %s,

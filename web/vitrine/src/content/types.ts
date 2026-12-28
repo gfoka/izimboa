@@ -1,5 +1,6 @@
 import type { PhotoKey } from "@/config/photos";
 import type { ProductKey } from "@/config/site";
+import type { RentalUnit } from "@/lib/rentals";
 
 export type Meta = { title: string; description: string };
 export type Item = { title: string; text: string; id?: string };
@@ -28,6 +29,8 @@ export type ProductContent = {
   business?: BusinessForm;
   /** Le bouton d'équipe mène au test d'éligibilité de la page (#test). */
   testAnchor?: boolean;
+  /** Premier bouton du premier écran, quand il ne mène pas au contact ou au test. */
+  heroPrimary?: { label: string; href: string };
   /** Second bouton du premier écran (sinon : « Comment ça marche »). */
   heroSecondary?: { label: string; href: string };
   /** Ligne sous l'accroche : destinations couvertes, public visé. */
@@ -36,6 +39,73 @@ export type ProductContent = {
   join?: JoinBlock;
   /** « Branchez votre site » : l'API publique de livraison (décision 78). */
   api?: ApiBlock;
+  /** Formules et partenaires d'Izimboa Course, en cartes (formules : avant le catalogue ; partenaires : après). */
+  offers?: OfferBlock;
+  partners?: OfferBlock;
+  /** Catalogue des voitures à louer et demande de location. */
+  rental?: RentalBlock;
+  /** « À ne pas confondre » : renvoie vers le service voisin, seulement s'il est mis en avant. */
+  sibling?: { product: ProductKey; title: string; text: string; button: string };
+};
+
+/** `href` : ancre de la page ; `subject` : e-mail à l'équipe. */
+export type OfferBlock = {
+  title: string;
+  lead: string;
+  cards: { title: string; text: string; points: string[]; button: string; href?: string; subject?: string }[];
+};
+
+export type RentalBlock = {
+  title: string;
+  lead: string;
+  filtersLabel: string;
+  driver: { label: string; any: string; with: string; without: string };
+  category: { label: string; any: string; names: Record<string, string> };
+  seats: { label: string; any: string; atLeast: string };
+  loading: string;
+  empty: string;
+  unavailable: string;
+  /** Aperçu interne seulement : prévient que les voitures ne sont pas réelles. */
+  sampleNotice: string;
+  seatsUnit: string;
+  transmission: { manual: string; automatic: string };
+  airConditioning: string;
+  units: Record<RentalUnit, string>;
+  priceOnRequest: string;
+  /** Supplément du chauffeur ; {price} = montant. */
+  driverExtra: string;
+  driverOnRequest: string;
+  /** La voiture choisie n'est plus libre sur la nouvelle période. */
+  noLongerFree: string;
+  choose: string;
+  chosen: string;
+  noPhoto: string;
+  form: {
+    title: string;
+    lead: string;
+    car: string;
+    anyCar: string;
+    driver: string;
+    withoutNote: string;
+    start: string;
+    duration: string;
+    unit: string;
+    units: Record<RentalUnit, string>;
+    name: string;
+    phone: string;
+    email: string;
+    city: string;
+    cities: string[];
+    message: string;
+    messagePlaceholder: string;
+    optional: string;
+    submit: string;
+    sending: string;
+    success: string;
+    error: string;
+    consent: string;
+    privacyLink: string;
+  };
 };
 
 export type ApiBlock = {

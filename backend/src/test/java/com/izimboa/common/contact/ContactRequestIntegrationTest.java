@@ -58,6 +58,17 @@ class ContactRequestIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
+    void unClientDemandeUneLocationDeVoiture() throws Exception {
+        String name = "Locataire " + UUID.randomUUID();
+        send("10.1.0.7", """
+            {"product":"course","kind":"rental","contactName":"%s","phone":"677123456","email":null,"city":"Douala",
+             "activity":"Location de voiture","message":"Voiture : à trouver selon le besoin\\nDurée : 3 jour(s)","lang":"fr","website":""}""".formatted(name))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/v1/contact-requests").with(user(UUID.randomUUID(), "operateur")))
+                .andExpect(jsonPath("$[*].contactName", hasItem(name)));
+    }
+
+    @Test
     void laListeEstReserveeALEquipe() throws Exception {
         mvc.perform(get("/v1/contact-requests").with(user(UUID.randomUUID(), "client", "vendeur"))).andExpect(status().isForbidden());
         mvc.perform(get("/v1/contact-requests")).andExpect(status().isUnauthorized());

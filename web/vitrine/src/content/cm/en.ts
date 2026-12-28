@@ -1,4 +1,6 @@
+import { COURSE_OPEN } from "@/config/site";
 import type { Dict } from "../types";
+import { COURSE } from "./course";
 
 /** Cameroon content — English. */
 const en: Dict = {
@@ -19,7 +21,7 @@ const en: Dict = {
     countriesTitle: "Our countries",
     openLabel: "Open",
     soonLabel: "Soon",
-    footerTagline: "Delivery, immigration, travel and international shopping. Born in Cameroon, built for Central Africa.",
+    footerTagline: `Parcel delivery${COURSE_OPEN ? ", rides and car rental" : " in Douala and Yaoundé"}. Born in Cameroon, built for Central Africa.`,
     footerCompany: "Company",
     legal: "Legal notice",
     privacy: "Privacy policy",
@@ -30,24 +32,28 @@ const en: Dict = {
   },
   home: {
     meta: {
-      title: "Izimboa: parcel delivery, immigration support, flights and shopping in Cameroon",
+      title: `Izimboa: parcel delivery${COURSE_OPEN ? ", rides and car rental" : ""} in Cameroon`,
       description:
-        "Izimboa brings together parcel delivery in Douala and Yaoundé, step-by-step immigration support, flight tickets and international shopping delivered to Cameroon. One account, clear tracking.",
+        COURSE_OPEN
+          ? "Parcel delivery tracked live and car rental with or without a driver in Douala and Yaoundé. Coming soon: motorbike and car rides."
+          : "Parcel delivery in Douala and Yaoundé for sellers and businesses: price shown before you order, rider tracked live and cash on delivery.",
     },
     eyebrow: "Cameroon · Central Africa",
     h1: "Movement you can trust.",
     lead:
-      "Your parcels, your plans to move abroad, your trips and your shopping from overseas: Izimboa takes care of the journey and keeps you informed at every step. Born in Cameroon, built for all of Central Africa.",
+      `Your parcels and ${COURSE_OPEN ? "your rides" : "your customers' parcels"}: Izimboa takes care of the journey and keeps you informed at every step. Born in Cameroon, built for all of Central Africa.`,
     primary: "Explore our services",
     secondary: "Contact us",
-    servicesTitle: "Four services, one standard",
-    servicesLead: "Each Izimboa service meets a real need to move, whether people or goods.",
+    servicesTitle: COURSE_OPEN ? "Our services, one standard" : "What would you like to do with Izimboa?",
+    servicesLead: COURSE_OPEN
+      ? "Each Izimboa service meets a real need to move, whether people or goods."
+      : "Send your parcels in Douala and Yaoundé, or earn a living delivering them.",
     pillarsTitle: "Why Izimboa",
     pillarsLead: "We don't just sell a journey: we sell peace of mind.",
     pillars: [
       {
         title: "Tracking at every step",
-        text: "Live parcel tracking, procedures broken into clear steps, a notification each time things move forward: you always know where you stand.",
+        text: "Live parcel tracking, clear steps, a notification each time things move forward: you always know where you stand.",
       },
       {
         title: "Simple, traceable payments",
@@ -58,9 +64,11 @@ const en: Dict = {
         text: "Local customer support on WhatsApp, a team that knows your neighbourhood and speaks your language, in English and French.",
       },
     ],
-    accountTitle: "One account for every service",
+    accountTitle: COURSE_OPEN ? "One account for every service" : "One account for all your deliveries",
     accountText:
-      "Create your Izimboa account once and use it everywhere: to send a parcel, follow your immigration file or book a flight.",
+      COURSE_OPEN
+        ? "Create your Izimboa account once and use it everywhere: to send a parcel, rent a car, or order a ride once the service opens."
+        : "Create your Izimboa account once: order your deliveries, track them live and find your full history.",
     accountPoints: [
       "Sign in with WhatsApp, SMS or Google",
       "All your payments and receipts in one place",
@@ -120,6 +128,12 @@ const en: Dict = {
         subject: "Izimboa Delivery - seller partner",
       },
       app: { button: "Create my seller account", team: "Business offer" },
+      sibling: {
+        product: "course",
+        title: "Need to get around rather than send a parcel?",
+        text: "Izimboa Delivery carries your parcels. To ride by motorbike or car, or to rent a car, use Izimboa Course.",
+        button: "See Izimboa Course",
+      },
       join: {
         title: "Join Izimboa Delivery",
         lead: "Two ways to work with us, and everyone signs up on their own in a few minutes.",
@@ -192,6 +206,7 @@ const en: Dict = {
         privacyLink: "Privacy policy",
       },
     },
+    course: COURSE.en,
     go: {
       name: "Izimboa Go",
       navLabel: "Immigration support",
@@ -244,7 +259,7 @@ const en: Dict = {
       meta: {
         title: "Flight tickets from Douala and Yaoundé | Izimboa Fly",
         description:
-          "Book flights from Cameroon and pay with Orange Money or MTN Mobile Money. A service designed for travellers and for clients going through an immigration process.",
+          "Book flights from Cameroon and pay with Orange Money or MTN Mobile Money.",
       },
       h1: "Flights from Cameroon, payable with Mobile Money",
       intro:
@@ -261,7 +276,6 @@ const en: Dict = {
       featuresTitle: "Why book with Izimboa Fly",
       features: [
         { title: "The payment you already use", text: "Pay for your flight with the Mobile Money on your phone." },
-        { title: "Linked to your process", text: "Izimboa Go clients: your ticket fits naturally at the end of your journey." },
         { title: "Real people to help", text: "A change, a baggage question? A team answers you." },
       ],
       faqTitle: "Flight tickets FAQ",
@@ -325,7 +339,7 @@ const en: Dict = {
     },
     h1: "Making movement simple and reliable",
     lead:
-      "Sending a parcel, preparing to move abroad, buying from overseas: in Cameroon, these often mean too many calls, too much waiting and too much uncertainty. Izimboa was born to change that.",
+      "Sending a parcel, getting around, delivering to a customer: in Cameroon, these often mean too many calls, too much waiting and too much uncertainty. Izimboa was born to change that.",
     sections: [
       {
         title: "Our mission",
@@ -342,7 +356,7 @@ const en: Dict = {
     ],
     valuesTitle: "Our values",
     values: [
-      { title: "Trust", text: "Every parcel, every file and every franc is tracked." },
+      { title: "Trust", text: "Every parcel, every order and every franc is tracked." },
       { title: "Transparency", text: "Prices and steps are known before you commit." },
       { title: "Proximity", text: "A local team you can reach, in English and French." },
     ],
@@ -357,7 +371,7 @@ const en: Dict = {
     channels: [
       { title: "Sellers and merchants", text: "Get your customers delivered in Douala and Yaoundé, with cash on delivery paid out the same day.", subject: "Partner seller", button: "Write to the sellers team" },
       { title: "Become a rider", text: "Do you have a motorbike and know Douala or Yaoundé? Join the Izimboa riders team.", subject: "Rider application", button: "Apply" },
-      { title: "Immigration and travel", text: "A question about Izimboa Go or Izimboa Fly? We will answer.", subject: "Immigration or travel question", button: "Ask a question" },
+      { title: "Flight tickets", text: "A question about Izimboa Fly? We will answer.", subject: "Flight tickets question", button: "Ask a question" },
       { title: "Partners and press", text: "Agencies, businesses, journalists: let's talk.", subject: "Partnership or press", button: "Write to us" },
     ],
     directTitle: "Reach us directly",
@@ -394,11 +408,11 @@ const en: Dict = {
       { title: "Security", text: "Traffic is encrypted (HTTPS). On the courier's phone, data waiting to be sent is kept in an encrypted database whose key is protected by the phone. Server-side access is limited to people who need it." },
       { title: "Retention", text: "Detailed courier locations: 90 days at most, unless a dispute is open. Delivery history: as long as accounting and legal obligations require. Diagnostic reports: 90 days. Account: while active, then deleted on request." },
       { id: "account-deletion", title: "Delete your account and data", text: "You can ask for your Izimboa account (including your courier account) and its data to be deleted by writing to contact@izimboa.com from the e-mail or phone linked to the account, with the subject \"Account deletion\". We confirm deletion within 30 days. Data we are legally required to keep (invoices, for example) is kept for the legal period and then deleted.\n\nIn the Izimboa Pro app, \"Se déconnecter\" (sign out) also erases all data kept on the phone." },
-      { title: "Website forms", text: "When you fill in a form (business offer, Izimboa Go eligibility test), we store the information entered (name, phone, city, optional e-mail, answers) to get back to you. It is kept for at most 2 years if nothing follows, and is never sold." },
+      { title: "Website forms", text: "When you fill in a form (business offer, car rental request, Izimboa Go eligibility test), we store the information entered (name, phone, city, optional e-mail, answers) to get back to you. It is kept for at most 2 years if nothing follows, and is never sold." },
       { title: "Audience measurement and cookies", text: "We use Google Analytics only if you accept it in the banner shown on your first visit, to learn which pages are useful. No targeted advertising. Your choice is kept in your browser; to change it, clear the izimboa.com site data in your browser." },
       { title: "Your rights", text: "Under Cameroonian personal data protection law, you may request access to, correction or deletion of your data, or object to its processing, by writing to contact@izimboa.com. Couriers can stop location collection at any time by going offline." },
       { title: "Minors", text: "Izimboa services and the Izimboa and Izimboa Pro apps are not intended for people under 18." },
-      { title: "Changes", text: "This policy may change. The current version is always published on this page. Last updated: 28 October 2026." },
+      { title: "Changes", text: "This policy may change. The current version is always published on this page. Last updated: 27 December 2026." },
     ],
   },
 };

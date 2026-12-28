@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PRODUCT_KEYS, type Lang, type ProductKey } from "@/config/site";
-import { SLUGS, allPublishedPages, pageKeyFromSlug } from "@/config/routes";
+import { COURSE_PREVIEW, isPublishedProduct, type Lang } from "@/config/site";
+import { SLUGS, allPublishedPages, pageKeyFromSlug, pathFor } from "@/config/routes";
 import type { PhotoKey } from "@/config/photos";
 import { getDict } from "@/content";
 import { pageMetadata } from "@/lib/seo";
 import { Shell } from "@/components/Shell";
+import { RentalCatalog } from "@/components/RentalCatalog";
+import { sampleCars } from "@/content/cm/course-samples";
 import { ProductView } from "@/views/ProductView";
 import { AboutView, ContactView, LegalView } from "@/views/InfoViews";
 import { GoHub } from "@/views/GoViews";
@@ -32,9 +34,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const lang = l as Lang;
   const key = resolve(lang, slug);
   const dict = getDict(country, lang);
-  const isProduct = (PRODUCT_KEYS as string[]).includes(key);
-  const meta = isProduct ? dict.products[key as ProductKey].meta : dict[key as "about" | "contact" | "legal" | "privacy"].meta;
-  const photo: PhotoKey = isProduct ? dict.products[key as ProductKey].photo : "douala";
+  const product = isPublishedProduct(key) ? dict.products[key] : null;
+  const meta = product ? product.meta : dict[key as "about" | "contact" | "legal" | "privacy"].meta;
+  const photo: PhotoKey = product ? product.photo : "douala";
   return pageMetadata({ country, lang, key, meta, photo });
 }
 
@@ -46,8 +48,14 @@ export default async function Page({ params }: { params: Params }) {
   const ctx = { country, lang, dict };
 
   let body;
-  if ((PRODUCT_KEYS as string[]).includes(key))
-    body = <ProductView {...ctx} product={key as ProductKey} extra={key === "go" && country === "cm" ? <GoHub {...ctx} /> : undefined} />;
+  if (isPublishedProduct(key)) {
+    const rental = dict.products[key].rental;
+    const extra =
+      key === "go" && country === "cm" ? <GoHub {...ctx} />
+      : rental ? <RentalCatalog t={rental} lang={lang} privacyHref={pathFor(country, lang, "privacy")} samples={COURSE_PREVIEW ? sampleCars(lang) : undefined} />
+      : undefined;
+    body = <ProductView {...ctx} product={key} extra={extra} />;
+  }
   else if (key === "about") body = <AboutView {...ctx} />;
   else if (key === "contact") body = <ContactView {...ctx} />;
   else if (key === "privacy") body = <LegalView {...ctx} page="privacy" />;
