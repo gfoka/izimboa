@@ -29,8 +29,8 @@ class ContactController {
     }
 
     record Body(
-            @NotBlank @Pattern(regexp = "delivery|go|fly|buy") String product,
-            @Pattern(regexp = "business|partner|eligibility|callback|other") String kind,
+            @NotBlank @Pattern(regexp = "delivery|course|go|fly|buy") String product,
+            @Pattern(regexp = "business|partner|eligibility|callback|rental|other") String kind,
             @Size(max = 120) String company,
             @NotBlank @Size(max = 120) String contactName,
             @NotBlank @Size(max = 30) String phone,

@@ -1,4 +1,4 @@
-import { SITE_URL, OPEN_COUNTRIES, type Lang, type ProductKey } from "./site";
+import { COURSE_OPEN, SITE_URL, OPEN_COUNTRIES, type Lang, type ProductKey } from "./site";
 
 /**
  * Table des pages et de leurs adresses traduites.
@@ -9,6 +9,7 @@ export type PageKey = "home" | ProductKey | "about" | "contact" | "legal" | "pri
 
 export const SLUGS: Record<Exclude<PageKey, "home">, Record<Lang, string>> = {
   delivery: { fr: "livraison-colis", en: "parcel-delivery" },
+  course: { fr: "course-location-voiture", en: "rides-car-rental" },
   go: { fr: "accompagnement-immigration", en: "immigration-support" },
   fly: { fr: "billets-avion", en: "flight-tickets" },
   buy: { fr: "achat-international", en: "international-shopping" },
@@ -42,6 +43,6 @@ export function absoluteUrl(path: string): string {
 
 /** Toutes les pages publiées : la source unique pour le build, le sitemap et les hreflang. */
 export function allPublishedPages(): { country: string; lang: Lang; key: PageKey }[] {
-  const keys: PageKey[] = ["home", ...(Object.keys(SLUGS) as Exclude<PageKey, "home">[])];
+  const keys: PageKey[] = ["home", ...(Object.keys(SLUGS) as Exclude<PageKey, "home">[]).filter((k) => k !== "course" || COURSE_OPEN)];
   return OPEN_COUNTRIES.flatMap((c) => c.langs.flatMap((lang) => keys.map((key) => ({ country: c.code, lang, key }))));
 }

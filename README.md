@@ -6,6 +6,7 @@ Plateforme du groupe Izimboa : logistique, accompagnement d'immigration, billett
 |---|---|---|
 | **izimboa.com** | Vitrine du groupe | izimboa.com |
 | **Izimboa Delivery** | Livraison de colis | delivery.izimboa.com |
+| **Izimboa Course** | Trajets en moto ou voiture, location de voiture | izimboa.com et application Izimboa |
 | **Izimboa Go** | Accompagnement des procédures d'immigration | go.izimboa.com |
 | **Izimboa Fly** | Vente de billets d'avion (site web d'abord) | fly.izimboa.com |
 | **Izimboa Buy** | Achat à l'étranger pour le client et livraison au Cameroun (portail web) | buy.izimboa.com |

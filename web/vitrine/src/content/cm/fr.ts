@@ -1,4 +1,6 @@
+import { COURSE_OPEN } from "@/config/site";
 import type { Dict } from "../types";
+import { COURSE } from "./course";
 
 /** Contenus Cameroun — français. */
 const fr: Dict = {
@@ -19,7 +21,7 @@ const fr: Dict = {
     countriesTitle: "Nos pays",
     openLabel: "Ouvert",
     soonLabel: "Bientôt",
-    footerTagline: "Livraison, immigration, voyages et achats à l'international. Né au Cameroun, pensé pour l'Afrique centrale.",
+    footerTagline: `Livraison de colis${COURSE_OPEN ? ", courses et location de voiture" : " à Douala et Yaoundé"}. Né au Cameroun, pensé pour l'Afrique centrale.`,
     footerCompany: "Entreprise",
     legal: "Mentions légales",
     privacy: "Confidentialité",
@@ -30,24 +32,28 @@ const fr: Dict = {
   },
   home: {
     meta: {
-      title: "Izimboa : livraison de colis, immigration, billets d'avion et achats au Cameroun",
+      title: `Izimboa : livraison de colis${COURSE_OPEN ? ", courses et location de voiture" : ""} au Cameroun`,
       description:
-        "Izimboa réunit livraison de colis à Douala et Yaoundé, accompagnement d'immigration étape par étape, billets d'avion et achat à l'international livré au Cameroun. Un seul compte, un suivi clair.",
+        COURSE_OPEN
+          ? "Livraison de colis suivie en direct et location de voiture avec ou sans chauffeur à Douala et Yaoundé. Bientôt : courses en moto ou en voiture."
+          : "Livraison de colis à Douala et Yaoundé pour les vendeurs et les entreprises : prix affiché avant de commander, livreur suivi en direct et paiement à la livraison.",
     },
     eyebrow: "Cameroun · Afrique centrale",
     h1: "Le mouvement, en toute confiance.",
     lead:
-      "Vos colis, vos projets de départ, vos voyages et vos achats à l'étranger : Izimboa s'occupe du trajet et vous tient informé à chaque étape. Né au Cameroun, pensé pour toute l'Afrique centrale.",
+      `Vos colis${COURSE_OPEN ? " et vos déplacements" : " et ceux de vos clients"} : Izimboa s'occupe du trajet et vous tient informé à chaque étape. Né au Cameroun, pensé pour toute l'Afrique centrale.`,
     primary: "Découvrir nos services",
     secondary: "Nous contacter",
-    servicesTitle: "Quatre services, une même exigence",
-    servicesLead: "Chaque service Izimboa répond à un besoin concret de déplacement, de personnes comme de marchandises.",
+    servicesTitle: COURSE_OPEN ? "Nos services, une même exigence" : "Que voulez-vous faire avec Izimboa ?",
+    servicesLead: COURSE_OPEN
+      ? "Chaque service Izimboa répond à un besoin concret de déplacement, de personnes comme de marchandises."
+      : "Envoyez vos colis à Douala et Yaoundé, ou gagnez votre vie en les livrant.",
     pillarsTitle: "Pourquoi Izimboa",
     pillarsLead: "Nous ne vendons pas seulement un trajet : nous vendons la tranquillité d'esprit.",
     pillars: [
       {
         title: "Un suivi à chaque étape",
-        text: "Colis suivi en direct, procédure découpée en étapes claires, notifications à chaque avancée : vous savez toujours où vous en êtes.",
+        text: "Colis suivi en direct, étapes claires, notifications à chaque avancée : vous savez toujours où vous en êtes.",
       },
       {
         title: "Des paiements simples et traçables",
@@ -58,9 +64,11 @@ const fr: Dict = {
         text: "Un service client local, joignable sur WhatsApp, qui connaît vos quartiers et parle votre langue, en français comme en anglais.",
       },
     ],
-    accountTitle: "Un seul compte pour tous les services",
+    accountTitle: COURSE_OPEN ? "Un seul compte pour tous les services" : "Un seul compte pour toutes vos livraisons",
     accountText:
-      "Créez votre compte Izimboa une fois et utilisez-le partout : pour envoyer un colis, suivre votre dossier d'immigration ou réserver un vol.",
+      COURSE_OPEN
+        ? "Créez votre compte Izimboa une fois et utilisez-le partout : pour envoyer un colis, louer une voiture ou commander un trajet dès l'ouverture du service."
+        : "Créez votre compte Izimboa une fois : commandez vos livraisons, suivez-les en direct et retrouvez tout votre historique.",
     accountPoints: [
       "Connexion par WhatsApp, SMS ou Google",
       "Vos paiements et reçus au même endroit",
@@ -91,14 +99,14 @@ const fr: Dict = {
       photo: "moto",
       stepsTitle: "Comment ça marche",
       steps: [
-        { title: "Créez votre compte vendeur", text: "Gratuit, en deux minutes, avec un code reçu sur WhatsApp ou votre e-mail. Aucun abonnement : vous payez seulement les courses." },
+        { title: "Créez votre compte vendeur", text: "Gratuit, en deux minutes, avec un code reçu sur WhatsApp ou votre e-mail. Aucun abonnement : vous payez seulement les livraisons." },
         { title: "Commandez une livraison", text: "Placez le départ et l'arrivée sur la carte, ajoutez un repère du quartier. Le prix s'affiche avant de valider." },
-        { title: "Un livreur arrive", text: "Le livreur Izimboa disponible le plus proche accepte la course. Vous le voyez venir sur la carte." },
+        { title: "Un livreur arrive", text: "Le livreur Izimboa disponible le plus proche accepte la livraison. Vous le voyez venir sur la carte." },
         { title: "Votre client suit, vous êtes payé", text: "Votre client reçoit un lien de suivi par WhatsApp et un code de remise. L'argent encaissé vous est reversé le jour même." },
       ],
       featuresTitle: "Pensé pour les vendeurs et les entreprises",
       features: [
-        { title: "Des prix clairs, dans la ville", text: "1 000 FCFA jusqu'à 3 km, 1 500 FCFA jusqu'à 7 km, 2 000 FCFA jusqu'à 12 km. Course express : + 500 FCFA. Au-delà, sur devis." },
+        { title: "Des prix clairs, dans la ville", text: "1 000 FCFA jusqu'à 3 km, 1 500 FCFA jusqu'à 7 km, 2 000 FCFA jusqu'à 12 km. Livraison express : + 500 FCFA. Au-delà, sur devis." },
         { title: "Paiement à la livraison reversé le jour même", text: "Vous vendez sur WhatsApp, Facebook, Instagram ou en boutique ? Le livreur encaisse, Izimboa vous reverse votre argent le jour même." },
         { title: "Suivi en direct et preuve de remise", text: "Vous et votre client voyez la moto sur la carte. La remise est validée par le code du client : vous avez la preuve de livraison." },
         { title: "Des adresses qui fonctionnent", text: "Même sans nom de rue, l'épingle sur la carte et le repère du quartier permettent au livreur de trouver sans appeler dix fois." },
@@ -106,7 +114,7 @@ const fr: Dict = {
       faqTitle: "Questions fréquentes sur la livraison",
       faq: [
         { q: "Dans quelles villes livrez-vous ?", a: "À Douala (Bonabéri compris) et à Yaoundé, à l'intérieur de chaque ville. D'autres villes du Cameroun, puis les pays voisins, ouvriront progressivement." },
-        { q: "Combien coûte une livraison ?", a: "Le prix dépend de la distance par la route : 1 000 FCFA jusqu'à 3 km, 1 500 FCFA jusqu'à 7 km, 2 000 FCFA jusqu'à 12 km, + 500 FCFA pour une course express. Il s'affiche avant que vous confirmiez." },
+        { q: "Combien coûte une livraison ?", a: "Le prix dépend de la distance par la route : 1 000 FCFA jusqu'à 3 km, 1 500 FCFA jusqu'à 7 km, 2 000 FCFA jusqu'à 12 km, + 500 FCFA pour une livraison express. Il s'affiche avant que vous confirmiez." },
         { q: "Comment fonctionne le paiement à la livraison ?", a: "Le livreur encaisse le montant de l'article auprès de votre client au moment de la remise. Izimboa vous reverse cet argent le jour même." },
         { q: "Puis-je brancher ma boutique en ligne sur Izimboa ?", a: "Oui. Avec l'API Izimboa Delivery, votre site (WooCommerce, Shopify, site sur mesure, application) calcule le prix, crée la livraison avec le montant à encaisser et reçoit chaque étape automatiquement. Créez votre clé d'API depuis votre espace vendeur : la documentation est sur delivery.izimboa.com/developpeurs." },
         { q: "J'envoie beaucoup de colis : avez-vous une offre entreprise ?", a: "Oui. Remplissez le formulaire « Entreprises » de cette page : nous vous rappelons sous un jour ouvré avec une offre adaptée à votre volume." },
@@ -120,6 +128,12 @@ const fr: Dict = {
         subject: "Izimboa Delivery - vendeur partenaire",
       },
       app: { button: "Créer mon compte vendeur", team: "Offre entreprise" },
+      sibling: {
+        product: "course",
+        title: "Vous voulez vous déplacer, pas envoyer un colis ?",
+        text: "Izimboa Delivery transporte vos colis. Pour vous déplacer en moto ou en voiture, ou louer une voiture, c'est Izimboa Course.",
+        button: "Voir Izimboa Course",
+      },
       join: {
         title: "Rejoignez Izimboa Delivery",
         lead: "Deux façons de travailler avec nous, et chacun crée son compte seul, en quelques minutes.",
@@ -136,7 +150,7 @@ const fr: Dict = {
           {
             target: "courier",
             title: "Je veux devenir livreur",
-            text: "Vous avez une moto et un smartphone Android ? Recevez des courses près de vous, quand vous le voulez, et gardez 65 % de chaque course.",
+            text: "Vous avez une moto et un smartphone Android ? Recevez des livraisons près de vous, quand vous le voulez, et gardez 65 % de chaque livraison.",
             points: ["Inscription gratuite dans l'application", "Vous choisissez vos heures", "Votre gain s'affiche avant d'accepter"],
             button: "Devenir livreur",
           },
@@ -192,6 +206,7 @@ const fr: Dict = {
         privacyLink: "Politique de confidentialité",
       },
     },
+    course: COURSE.fr,
     go: {
       name: "Izimboa Go",
       navLabel: "Accompagnement immigration",
@@ -244,7 +259,7 @@ const fr: Dict = {
       meta: {
         title: "Billets d'avion au départ de Douala et Yaoundé | Izimboa Fly",
         description:
-          "Réservez vos billets d'avion au départ du Cameroun et payez par Orange Money ou MTN Mobile Money. Un service pensé pour les voyageurs et les clients en procédure d'immigration.",
+          "Réservez vos billets d'avion au départ du Cameroun et payez par Orange Money ou MTN Mobile Money.",
       },
       h1: "Billets d'avion au départ du Cameroun, payables par Mobile Money",
       intro:
@@ -261,7 +276,6 @@ const fr: Dict = {
       featuresTitle: "Pourquoi réserver avec Izimboa Fly",
       features: [
         { title: "Le paiement que vous utilisez déjà", text: "Payez votre vol avec le Mobile Money de votre téléphone." },
-        { title: "Le lien avec votre procédure", text: "Clients d'Izimboa Go : votre billet s'ajoute naturellement à la fin de votre parcours." },
         { title: "Une aide humaine", text: "Un changement, une question sur les bagages ? Une équipe vous répond." },
       ],
       faqTitle: "Questions fréquentes sur les billets",
@@ -325,7 +339,7 @@ const fr: Dict = {
     },
     h1: "Rendre le mouvement simple et fiable",
     lead:
-      "Envoyer un colis, préparer un départ, acheter à l'étranger : au Cameroun, ces démarches demandent souvent trop d'appels, d'attente et d'incertitude. Izimboa est né pour changer cela.",
+      "Envoyer un colis, se déplacer, livrer un client : au Cameroun, ces démarches demandent souvent trop d'appels, d'attente et d'incertitude. Izimboa est né pour changer cela.",
     sections: [
       {
         title: "Notre mission",
@@ -342,7 +356,7 @@ const fr: Dict = {
     ],
     valuesTitle: "Nos valeurs",
     values: [
-      { title: "Confiance", text: "Chaque colis, chaque dossier et chaque franc est tracé." },
+      { title: "Confiance", text: "Chaque colis, chaque commande et chaque franc est tracé." },
       { title: "Transparence", text: "Les prix et les étapes sont connus avant que vous vous engagiez." },
       { title: "Proximité", text: "Une équipe locale, joignable, en français et en anglais." },
     ],
@@ -357,7 +371,7 @@ const fr: Dict = {
     channels: [
       { title: "Vendeurs et commerçants", text: "Faites livrer vos clients à Douala et Yaoundé, avec paiement à la livraison reversé le jour même.", subject: "Vendeur partenaire", button: "Écrire à l'équipe vendeurs" },
       { title: "Devenir livreur", text: "Vous avez une moto et vous connaissez Douala ou Yaoundé ? Rejoignez l'équipe des livreurs Izimboa.", subject: "Candidature livreur", button: "Proposer ma candidature" },
-      { title: "Immigration et voyages", text: "Une question sur Izimboa Go ou Izimboa Fly ? Nous vous répondons.", subject: "Question immigration ou voyage", button: "Poser ma question" },
+      { title: "Billets d'avion", text: "Une question sur Izimboa Fly ? Nous vous répondons.", subject: "Question billets d'avion", button: "Poser ma question" },
       { title: "Partenaires et presse", text: "Agences, entreprises, journalistes : parlons-en.", subject: "Partenariat ou presse", button: "Nous écrire" },
     ],
     directTitle: "Nous joindre directement",
@@ -394,11 +408,11 @@ const fr: Dict = {
       { title: "Sécurité", text: "Les échanges sont chiffrés (HTTPS). Sur le téléphone du livreur, les données en attente d'envoi sont gardées dans une base chiffrée dont la clé est protégée par le téléphone. L'accès aux données côté serveur est limité aux personnes qui en ont besoin." },
       { title: "Durée de conservation", text: "Positions détaillées des livreurs : 90 jours au plus, sauf litige en cours. Historique des livraisons : la durée exigée par les obligations comptables et légales. Rapports de diagnostic : 90 jours. Compte : tant qu'il est actif, puis supprimé sur demande." },
       { id: "suppression-compte", title: "Supprimer votre compte et vos données", text: "Vous pouvez demander la suppression de votre compte Izimboa (y compris votre compte livreur) et des données associées en écrivant à contact@izimboa.com depuis l'adresse ou le numéro lié au compte, avec l'objet « Suppression de compte ». Nous confirmons la suppression sous 30 jours. Les données que la loi nous oblige à conserver (factures, par exemple) sont gardées pour la durée légale puis supprimées.\n\nDans les applications Izimboa et Izimboa Pro, « Se déconnecter » efface aussi la session gardée sur le téléphone." },
-      { title: "Formulaires du site", text: "Quand vous remplissez un formulaire (offre entreprise, test d'éligibilité d'Izimboa Go), nous enregistrons les informations saisies (nom, téléphone, ville, e-mail facultatif, réponses) pour vous recontacter. Elles sont conservées 2 ans au plus sans suite donnée, et ne sont jamais vendues." },
+      { title: "Formulaires du site", text: "Quand vous remplissez un formulaire (offre entreprise, demande de location de voiture, test d'éligibilité d'Izimboa Go), nous enregistrons les informations saisies (nom, téléphone, ville, e-mail facultatif, réponses) pour vous recontacter. Elles sont conservées 2 ans au plus sans suite donnée, et ne sont jamais vendues." },
       { title: "Mesure d'audience et cookies", text: "Nous utilisons Google Analytics uniquement si vous l'acceptez dans le bandeau affiché à votre première visite, pour savoir quelles pages sont utiles. Aucune publicité ciblée. Votre choix est gardé dans votre navigateur ; pour le modifier, effacez les données du site izimboa.com dans votre navigateur." },
       { title: "Vos droits", text: "Conformément à la législation camerounaise sur la protection des données personnelles, vous pouvez demander l'accès, la rectification, la suppression de vos données ou vous opposer à leur traitement en écrivant à contact@izimboa.com. Le livreur peut à tout moment arrêter la collecte de sa position en passant hors ligne." },
       { title: "Mineurs", text: "Les services Izimboa et les applications Izimboa et Izimboa Pro ne sont pas destinés aux personnes de moins de 18 ans." },
-      { title: "Modifications", text: "Cette politique peut évoluer. La version en vigueur est toujours publiée sur cette page. Dernière mise à jour : 28 octobre 2026." },
+      { title: "Modifications", text: "Cette politique peut évoluer. La version en vigueur est toujours publiée sur cette page. Dernière mise à jour : 27 décembre 2026." },
     ],
   },
 };

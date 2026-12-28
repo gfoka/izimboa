@@ -4,7 +4,7 @@ import type { CourierPage } from "../types";
 /**
  * Page « Devenir livreur » au Cameroun (sous-page de la livraison de colis).
  * Recherches visées : « devenir livreur Douala », « recrutement livreur moto Yaoundé », « job livreur Cameroun ».
- * Chiffres repris des règles réelles : 65 % de la course au livreur (décision 57), tarifs de 1 000 à 2 000 FCFA (+ 500 express),
+ * Chiffres repris des règles réelles : 65 % de la livraison au livreur (décision 57), tarifs de 1 000 à 2 000 FCFA (+ 500 express),
  * dossier CNI + selfie vérifié par l'équipe (décision 74), alerte qui sonne même téléphone verrouillé (décision 76).
  */
 export const COURIER_PAGE: Record<Lang, CourierPage> = {
@@ -14,21 +14,21 @@ export const COURIER_PAGE: Record<Lang, CourierPage> = {
     meta: {
       title: "Devenir livreur moto à Douala et Yaoundé | Izimboa Delivery",
       description:
-        "Devenez livreur Izimboa à Douala ou Yaoundé : inscription gratuite dans l'application Android, vous choisissez vos heures, votre gain s'affiche avant d'accepter et vous gardez 65 % de chaque course.",
+        "Devenez livreur Izimboa à Douala ou Yaoundé : inscription gratuite dans l'application Android, vous choisissez vos heures, votre gain s'affiche avant d'accepter et vous gardez 65 % de chaque livraison.",
     },
     h1: "Devenez livreur Izimboa à Douala et Yaoundé",
-    lead: "Vous avez une moto et un smartphone Android ? Inscrivez-vous gratuitement dans l'application Izimboa Pro, faites vérifier votre identité, puis recevez des courses près de vous quand vous le voulez.",
-    heroPoints: ["Inscription gratuite", "65 % de chaque course pour vous", "Vous choisissez vos heures"],
+    lead: "Vous avez une moto et un smartphone Android ? Inscrivez-vous gratuitement dans l'application Izimboa Pro, faites vérifier votre identité, puis recevez des livraisons près de vous quand vous le voulez.",
+    heroPoints: ["Inscription gratuite", "65 % de chaque livraison pour vous", "Vous choisissez vos heures"],
     playButton: "Télécharger sur Google Play",
     playNote: "Application Android gratuite « Izimboa Pro » (anciennement Izimboa Livreur). Version iPhone en préparation.",
     whyTitle: "Pourquoi livrer avec Izimboa",
     why: [
-      { title: "Vous gardez 65 % de chaque course", text: "Le montant que vous gagnerez s'affiche avant que vous acceptiez la course. Pas de surprise, pas de négociation." },
+      { title: "Vous gardez 65 % de chaque livraison", text: "Le montant que vous gagnerez s'affiche avant que vous acceptiez la livraison. Pas de surprise, pas de négociation." },
       { title: "Vous travaillez quand vous voulez", text: "Passez « En ligne » quand vous êtes disponible, « Hors ligne » quand vous arrêtez. Aucun horaire imposé." },
-      { title: "Des courses près de vous", text: "Chaque course est proposée au livreur libre le plus proche du point de ramassage : moins de route à vide, plus de courses dans la journée." },
+      { title: "Des livraisons près de vous", text: "Chaque livraison est proposée au livreur libre le plus proche du point de ramassage : moins de route à vide, plus de livraisons dans la journée." },
       { title: "Une remise sans discussion", text: "Le destinataire donne un code au moment de la remise : la livraison est prouvée, pour vous comme pour le vendeur." },
       { title: "Des adresses faciles à trouver", text: "Le lieu de livraison est une épingle sur la carte, avec un repère du quartier. Un bouton ouvre l'itinéraire dans Google Maps." },
-      { title: "Vous ne ratez aucune course", text: "Quand vous êtes en ligne, le téléphone sonne pour chaque nouvelle course, même verrouillé, comme un appel." },
+      { title: "Vous ne ratez aucune livraison", text: "Quand vous êtes en ligne, le téléphone sonne pour chaque nouvelle livraison, même verrouillé, comme un appel." },
     ],
     needsTitle: "Ce qu'il vous faut",
     needs: [
@@ -42,13 +42,13 @@ export const COURIER_PAGE: Record<Lang, CourierPage> = {
       { title: "Installez l'application", text: "Téléchargez « Izimboa Pro » sur Google Play. C'est gratuit." },
       { title: "Connectez-vous avec WhatsApp", text: "Entrez votre numéro, recevez un code sur WhatsApp. Pas de mot de passe à retenir." },
       { title: "Complétez votre dossier", text: "Votre nom, puis les photos de votre CNI (recto et verso) et un selfie, pris directement avec l'appareil photo." },
-      { title: "Validation, puis vos premières courses", text: "Notre équipe vérifie votre dossier. Dès qu'il est validé, passez « En ligne » et recevez vos premières courses." },
+      { title: "Validation, puis vos premières livraisons", text: "Notre équipe vérifie votre dossier. Dès qu'il est validé, passez « En ligne » et recevez vos premières livraisons." },
     ],
     faqTitle: "Questions fréquentes des livreurs",
     faq: [
       {
         q: "Combien gagne un livreur Izimboa ?",
-        a: "Vous gardez 65 % du prix de chaque course. Une course coûte de 1 000 à 2 000 FCFA selon la distance, plus 500 FCFA en express : vous gagnez donc de 650 à 1 625 FCFA par course. Le montant s'affiche avant que vous acceptiez.",
+        a: "Vous gardez 65 % du prix de chaque livraison. Une livraison coûte de 1 000 à 2 000 FCFA selon la distance, plus 500 FCFA en express : vous gagnez donc de 650 à 1 625 FCFA par livraison. Le montant s'affiche avant que vous acceptiez.",
       },
       { q: "L'inscription est-elle payante ?", a: "Non. L'application et l'inscription sont gratuites." },
       {
@@ -62,12 +62,12 @@ export const COURIER_PAGE: Record<Lang, CourierPage> = {
       { q: "Dois-je avoir ma propre moto ?", a: "Pour l'instant, oui : vous livrez avec votre propre moyen de transport, le plus souvent une moto." },
       {
         q: "L'application vide-t-elle la batterie ?",
-        a: "Non. Hors course, la localisation est économe ; elle devient précise seulement pendant une livraison. Hors ligne, l'application ne suit plus votre position.",
+        a: "Non. Hors livraison, la localisation est économe ; elle devient précise seulement pendant une livraison. Hors ligne, l'application ne suit plus votre position.",
       },
       { q: "Comment joindre Izimboa ?", a: "Écrivez à contact@izimboa.com ou passez par le formulaire de la page Contact." },
     ],
     ctaTitle: "Prêt à rouler avec Izimboa ?",
-    ctaText: "Installez l'application, complétez votre dossier en quelques minutes, et recevez vos premières courses dès sa validation.",
+    ctaText: "Installez l'application, complétez votre dossier en quelques minutes, et recevez vos premières livraisons dès sa validation.",
     sellerTitle: "Vous avez plutôt des colis à envoyer ?",
     sellerText: "Créez votre compte vendeur sur delivery.izimboa.com et commandez votre première livraison.",
     sellerButton: "Créer mon compte vendeur",

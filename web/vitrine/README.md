@@ -16,6 +16,7 @@ npm start        # sert out/ en local
 | Choix du pays (x-default) | `/` | `/` |
 | Accueil | `/cm/fr/` | `/cm/en/` |
 | Delivery | `/cm/fr/livraison-colis/` | `/cm/en/parcel-delivery/` |
+| Course | `/cm/fr/course-location-voiture/` | `/cm/en/rides-car-rental/` |
 | Go | `/cm/fr/accompagnement-immigration/` | `/cm/en/immigration-support/` |
 | Fly | `/cm/fr/billets-avion/` | `/cm/en/flight-tickets/` |
 | Buy | `/cm/fr/achat-international/` | `/cm/en/international-shopping/` |
@@ -25,11 +26,17 @@ npm start        # sert out/ en local
 
 ## Où modifier quoi
 
-- `src/config/site.ts` : pays (ouvrir un pays), e-mail, WhatsApp, couleurs, liens vers les applications produits.
+- `src/config/site.ts` : services affichés, en pied de page ou masqués (`VISIBILITY`), ouverture de Course (`COURSE_OPEN`), pays (ouvrir un pays), e-mail, WhatsApp, couleurs, liens vers les applications produits.
 - `src/config/routes.ts` : pages et adresses traduites. **Changer une adresse publiée impose une redirection 301.**
 - `src/content/<pays>/<langue>.ts` : tous les textes. Chaque pays a ses propres textes.
 - `src/config/photos.ts` : photos (Unsplash) et leurs crédits.
 - `src/styles/globals.css` : design (couleurs, typographies Outfit et Inter).
+
+## Catalogue des voitures à louer
+
+La page Course lit `GET /v1/rentals/vehicles` de l'API dans le navigateur (`src/lib/rentals.ts`). Sans réponse ou sans voiture,
+elle annonce que les voitures arrivent et garde le formulaire. Pour la relire avec des voitures d'exemple, sans rien envoyer :
+`PREVIEW_COURSE=1 npm run build && npm start`.
 
 ## Référencement intégré
 
