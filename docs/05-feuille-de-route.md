@@ -14,10 +14,11 @@ On livre et on déploie au fur et à mesure.
    - ⬜ Lot 5 — cartes OpenStreetMap hébergées (Valhalla, tuiles), PostGIS + TimescaleDB pour les tracés.
    - ⬜ Lot 6 — confiance : plafond de liquide par livreur, retenue sur gains, niveaux de confiance, stock confié au livreur.
    - ⬜ Lot 7 — API publique (clés, webhooks, bac à sable, developers.izimboa.com), modules WooCommerce, PrestaShop, Shopify.
-6. ⬜ **Izimboa Go** : moteur de procédures paramétrables.
-7. ⬜ **Izimboa Fly** : site de billetterie en partenariat IATA.
-8. ⬜ **Izimboa Buy** : portail web d'achat à l'international.
-9. ⬜ **SaaS de gestion commerciale** (nom à définir) : après Delivery, sur lequel il s'appuie.
-10. ⬜ Migration progressive vers AWS.
+6. 🟡 **Izimboa Course** (décision 83) — ✅ trajets, location, chauffeurs vérifiés, administration, applications ; ⬜ tarifs moto et voiture, part du chauffeur ; ⬜ premières voitures du partenaire.
+7. ⬜ **Izimboa Go** : moteur de procédures paramétrables.
+8. ⬜ **Izimboa Fly** : site de billetterie en partenariat IATA.
+9. ⬜ **Izimboa Buy** : portail web d'achat à l'international.
+10. ⬜ **SaaS de gestion commerciale** (nom à définir) : après Delivery, sur lequel il s'appuie.
+11. ⬜ Migration progressive vers AWS.
 
 Délai visé pour une première version visible : 2 à 3 mois.

@@ -65,7 +65,7 @@ fun HomeScreen(
         Gap(20)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ServiceCard("Colis", "Dès 1 000 F", Icons.Filled.Inventory2, Services.Parcel, true, onParcel, Modifier.weight(1f))
-            val rideSub = when { course?.ridesOpen == true -> "Trajet, location"; course?.rentalsOpen == true -> "Location"; else -> "Bientôt" }
+            val rideSub = when { course?.ridesOpen == true -> "Moto, voiture"; course?.rentalsOpen == true -> "Location"; else -> "Bientôt" }
             ServiceCard("Course", rideSub, Icons.Filled.DirectionsCar, Services.Ride, course?.open == true, onRide, Modifier.weight(1f))
             ServiceCard("Manger", "Bientôt", Icons.Filled.Restaurant, Services.Eat, false, onEat, Modifier.weight(1f))
         }

@@ -71,7 +71,7 @@ struct HomeView: View {
     }
 
     private var rideSub: String {
-        if model.course?.ridesOpen == true { return "Trajet, location" }
+        if model.course?.ridesOpen == true { return "Moto, voiture" }
         return model.course?.rentalsOpen == true ? "Location" : "Bientôt"
     }
 

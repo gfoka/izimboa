@@ -8,10 +8,15 @@ on:
     paths:
       - "mobile/livreur-android/**"
       - ".github/workflows/android-livreur.yml"
+  # Pull request : compilation et tests seulement, rien n'est publié.
+  pull_request:
+    paths:
+      - "mobile/livreur-android/**"
+      - ".github/workflows/android-livreur.yml"
   workflow_dispatch:
 
 concurrency:
-  group: android-livreur
+  group: android-livreur-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -41,6 +46,7 @@ jobs:
 
       - name: Version signée pour Google Play (si les secrets sont configurés)
         id: release
+        if: github.event_name != 'pull_request'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}

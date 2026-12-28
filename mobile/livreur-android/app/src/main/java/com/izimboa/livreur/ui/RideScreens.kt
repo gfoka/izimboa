@@ -161,7 +161,7 @@ private fun RideStep(r: Ride, busy: Boolean, message: String?, actions: RideActi
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             when (r.status) {
                 "ACCEPTED" -> BigButton("JE SUIS ARRIVÉ", actions.arrived, icon = Icons.Filled.Place, loading = busy)
-                "ARRIVED" -> BigButton("LE CLIENT EST LÀ : SAISIR LE CODE", onCode, icon = Icons.Filled.Person, enabled = !busy)
+                "ARRIVED" -> BigButton("CODE DU CLIENT", onCode, icon = Icons.Filled.Person, enabled = !busy)
                 else -> BigButton("TRAJET TERMINÉ", actions.complete, color = Brand.Go, contentColor = Color.White, icon = Icons.Filled.CheckCircle, loading = busy)
             }
             if (toClient) TextButton(onClick = onProblem, modifier = Modifier.fillMaxWidth().height(52.dp)) {

@@ -2,7 +2,8 @@
 
 Application grand public Izimboa sur iPhone : la même que la version Android (`mobile/izimboa-android`).
 Service Colis complet (lieu de ramassage et de livraison, prix avant de commander, commande, suivi du livreur
-en direct, code de remise, annulation). Course et Manger s'affichent « Bientôt » (Course : licence VTC).
+en direct, code de remise, annulation). Course (décision 83 : trajets, location de voiture, proposer sa voiture) s'ouvre ou se
+ferme depuis le serveur ; Manger s'affiche « Bientôt ».
 Izimboa Pro (livreurs) reste uniquement sur Android.
 
 - iOS 16 et plus, iPhone, français. Identifiant `com.izimboa.app`.
@@ -20,7 +21,7 @@ brew install xcodegen
 cd mobile/izimboa-ios && xcodegen generate && open Izimboa.xcodeproj
 ```
 
-Mode démonstration (sans réseau, pour les captures) : argument de lancement `-demoScreen home|parcel|delivery|deliveries|course|account|login`.
+Mode démonstration (sans réseau, pour les captures) : argument de lancement `-demoScreen home|parcel|delivery|deliveries|course|newRide|ride|catalog|car|rentCar|rental|myCars|account|login`.
 
 ## Intégration continue
 

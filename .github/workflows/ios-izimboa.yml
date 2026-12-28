@@ -9,6 +9,11 @@ on:
     paths:
       - "mobile/izimboa-ios/**"
       - ".github/workflows/ios-izimboa.yml"
+  # Pull request : compilation et tests seulement, rien n'est publié.
+  pull_request:
+    paths:
+      - "mobile/izimboa-ios/**"
+      - ".github/workflows/ios-izimboa.yml"
   workflow_dispatch:
     inputs:
       upload:
@@ -17,7 +22,7 @@ on:
         default: false
 
 concurrency:
-  group: ios-izimboa
+  group: ios-izimboa-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -62,6 +67,7 @@ jobs:
           path: ${{ runner.temp }}/screens
           retention-days: 30
       - name: Déposer les captures dans play-uploads
+        if: github.event_name != 'pull_request'
         working-directory: .
         run: |
           set -e

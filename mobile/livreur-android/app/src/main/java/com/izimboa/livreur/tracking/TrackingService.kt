@@ -101,7 +101,9 @@ class TrackingService : LifecycleService() {
                 val s = app.courier.state.value
                 when {
                     s.ride?.active == true -> { delay(10_000); app.courier.refreshRide() } // annulation par le client
-                    !s.canDrive || s.working -> delay(15_000)
+                    s.working -> delay(15_000)
+                    // Autorisé par l'équipe pendant qu'il est en ligne, ou service relancé par Android sans ouvrir l'écran.
+                    !s.canDrive -> { app.driver.refresh(); if (!app.courier.state.value.canDrive) delay(300_000) }
                     else -> app.courier.waitForRide(seconds = 20)?.let { Notifications.rideOffer(this, it) }
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {

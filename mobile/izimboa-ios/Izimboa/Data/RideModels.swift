@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 /// Course (décision 83) : trajets immédiats et location de véhicules. C'est le serveur qui ouvre ou ferme chaque service.
 struct RideConfig: Codable, Equatable {
@@ -79,7 +79,8 @@ struct Ride: Codable, Identifiable, Equatable {
 struct RatingBody: Codable { var stars: Int; var comment: String? }
 
 func categoryName(_ category: String) -> String { category == "MOTO" ? "Moto" : "Voiture" }
-func categoryIcon(_ category: String) -> String { category == "MOTO" ? "bicycle" : "car.fill" }
+/// Le dessin de moto n'existe pas sur les anciens iOS.
+func categoryIcon(_ category: String) -> String { category == "MOTO" ? (UIImage(systemName: "motorcycle") != nil ? "motorcycle" : "bicycle") : "car.fill" }
 
 /// « 6,2 km » ou « 450 m ».
 func distanceText(_ meters: Int) -> String { meters < 1000 ? "\(meters) m" : "\(km(Double(meters) / 1000)) km" }

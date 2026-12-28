@@ -1,8 +1,8 @@
 # Izimboa — application grand public (Android, Kotlin natif)
 
 Application des clients d'Izimboa (décision 80) : **Colis** (livraison en ville, Douala et Yaoundé) dès la version 1,
-**Course** (VTC) construite mais fermée tant que la licence du ministère des Transports n'est pas obtenue
-(`RIDES_ENABLED`), **Manger** plus tard. Les livreurs utilisent **Izimboa Pro** (`mobile/livreur-android`).
+**Course** (décision 83 : trajets, location de voiture, proposer sa voiture), ouverte ou fermée par le serveur
+(`GET /v1/rides/config`), **Manger** plus tard. Les livreurs utilisent **Izimboa Pro** (`mobile/livreur-android`).
 
 | Sujet | Choix |
 |---|---|

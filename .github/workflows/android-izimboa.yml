@@ -8,10 +8,15 @@ on:
     paths:
       - "mobile/izimboa-android/**"
       - ".github/workflows/android-izimboa.yml"
+  # Pull request : compilation et tests seulement, rien n'est publié.
+  pull_request:
+    paths:
+      - "mobile/izimboa-android/**"
+      - ".github/workflows/android-izimboa.yml"
   workflow_dispatch:
 
 concurrency:
-  group: android-izimboa
+  group: android-izimboa-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -43,6 +48,7 @@ jobs:
           retention-days: 30
 
       - name: Déposer les captures dans play-uploads
+        if: github.event_name != 'pull_request'
         working-directory: .
         run: |
           set -e
