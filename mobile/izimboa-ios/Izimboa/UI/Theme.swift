@@ -405,7 +405,7 @@ struct Field: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label).font(Typo.label).foregroundStyle(Brand.slate)
-            TextField(placeholder, text: $text)
+            TextField(label, text: $text, prompt: Text(placeholder).foregroundColor(Brand.slate.opacity(0.75)))
                 .font(Typo.body)
                 .keyboardType(keyboard)
                 .focused($focused)
