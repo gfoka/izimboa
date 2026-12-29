@@ -65,6 +65,19 @@ jobs:
               tail -n 60 "$RUNNER_TEMP/test.log"; exit 1; }
           grep -E "Test Case .*(passed|failed)|Executed" "$RUNNER_TEMP/test.log" | tail -n 40
           ls -la "$RUNNER_TEMP/screens"
+      - name: Parcours sur un petit iPhone (SE)
+        run: |
+          set -o pipefail
+          RUNTIME=$(xcrun simctl list runtimes available | grep -oE "com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+" | sort -V | tail -1)
+          DEVICE=$(xcrun simctl create "Petit iPhone" com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation "$RUNTIME")
+          mkdir -p "$RUNNER_TEMP/petit"
+          TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/petit" xcodebuild test \
+            -project IzimboaPro.xcodeproj -scheme IzimboaPro -destination "platform=iOS Simulator,id=$DEVICE" \
+            -only-testing:IzimboaProUITests/FlowTests/testLivraisonDuDebutALaFin \
+            -only-testing:IzimboaProUITests/FlowTests/testRefuserUneCourse \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/petit.log" 2>&1 || {
+              grep -E "error: |Test Case .* failed" "$RUNNER_TEMP/petit.log" | sort -u | head -40; tail -n 40 "$RUNNER_TEMP/petit.log"; exit 1; }
+          grep -E "Test Case .*(passed|failed)" "$RUNNER_TEMP/petit.log"
       - name: Publier les captures
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,8 +89,9 @@ jobs:
       - name: Captures dans le journal
         if: always() && github.event_name == 'pull_request'
         run: |
-          cd "$RUNNER_TEMP/screens"
-          for f in *.png; do
+          cd "$RUNNER_TEMP"
+          for f in screens/*.png petit/*.png; do
+            [ -f "$f" ] || continue
             sips -s format jpeg -s formatOptions 70 --resampleWidth 560 "$f" --out "$RUNNER_TEMP/small.jpg" > /dev/null
             echo "CAPTURE $f $(base64 -i "$RUNNER_TEMP/small.jpg" | tr -d '\n')"
           done

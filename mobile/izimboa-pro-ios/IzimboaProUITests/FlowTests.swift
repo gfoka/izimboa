@@ -52,8 +52,10 @@ final class FlowTests: XCTestCase {
         open("flow-delivery")
         tap("Passer en ligne")
         see("Nouvelle course")
+        shot("4b-course-proposee")
         tap("Accepter")
         see("Allez ramasser le colis")
+        shot("5b-ramassage")
         tap("J'ai ramassé le colis")
         tap("Je pars livrer")
         tap("Signaler un problème")
@@ -95,6 +97,8 @@ final class FlowTests: XCTestCase {
 
     func testRefuserUneCourse() {
         open("flow-delivery")
+        _ = button("Passer en ligne").waitForExistence(timeout: 15)
+        shot("2b-accueil")
         tap("Passer en ligne")
         tap("Refuser")
         see("Une course qui arrive sonne")
