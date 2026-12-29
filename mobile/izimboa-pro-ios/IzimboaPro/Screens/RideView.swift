@@ -13,12 +13,13 @@ struct RideView: View {
     var body: some View {
         Group {
             if !ride.active {
-                DoneScreen(ok: ride.status == "COMPLETED", title: ride.status == "COMPLETED" ? "Trajet terminé !" : "Trajet annulé",
-                           detail: ride.status == "COMPLETED" ? "Encaissez \(fcfa(ride.priceXaf)) auprès du client.\nVotre gain : \(fcfa(ride.driverEarningXaf))." : nil) {
+                let ok = ride.status == "COMPLETED"
+                ResultScreen(ok: ok, title: ok ? "Trajet terminé !" : "Trajet annulé",
+                             lines: ok ? [("Encaissez auprès du client", ride.priceXaf), ("Votre gain", ride.driverEarningXaf)] : []) {
                     courier.closeFinishedRide()
                 }
             } else if mode == .code {
-                CodeView(hint: "Demandez au client le code à 4 chiffres affiché dans son application Izimboa.", button: "DÉMARRER LE TRAJET",
+                CodeView(hint: "Demandez au client le code à 4 chiffres affiché dans son application Izimboa.", button: "Démarrer le trajet",
                          busy: busy, message: courier.state.message, onSubmit: { code in await courier.startRide(code) },
                          onBack: { mode = .main; courier.clearMessage() })
             } else if mode == .problem {
@@ -34,22 +35,19 @@ struct RideView: View {
         let toClient = ride.status != "ONGOING"
         let place = toClient ? ride.pickup : ride.dropoff
         return StepPage(reference: ride.reference, badge: nil, first: "Client", second: "Arrivée", onSecond: !toClient) {
-            Card {
-                Text(ride.status == "ACCEPTED" ? "ALLEZ CHERCHER LE CLIENT" : ride.status == "ARRIVED" ? "ATTENDEZ LE CLIENT" : "CONDUISEZ LE CLIENT")
-                    .font(Typo.bodySmall).foregroundStyle(Brand.slate)
-                Text(place.address).font(Typo.headline2).foregroundStyle(Brand.navy)
-                if toClient, let note = ride.note { Text(note).font(Typo.titleSmall).foregroundStyle(Brand.ink) }
-                Text(ride.clientName ?? "Client").font(Typo.body).foregroundStyle(Brand.slate)
-                ContactRow(phone: ride.clientPhone, lat: place.lat, lng: place.lng)
-            }
-            CashBox(label: "À ENCAISSER À L'ARRIVÉE", amount: ride.priceXaf, detail: "dont \(fcfa(ride.driverEarningXaf)) pour vous")
+            DestinationCard(icon: toClient ? "person.fill" : "flag.fill",
+                            action: ride.status == "ACCEPTED" ? "Allez chercher le client" : ride.status == "ARRIVED" ? "Attendez le client" : "Conduisez le client",
+                            who: ride.clientName ?? "Client", address: place.address, landmark: toClient ? ride.note : nil, phone: ride.clientPhone,
+                            lat: place.lat, lng: place.lng)
+            CashCard(label: "À encaisser à l'arrivée", amount: ride.priceXaf, detail: "dont \(fcfa(ride.driverEarningXaf)) pour vous")
+            if toClient { InfoCard(icon: "flag.fill", label: "Ensuite, arrivée à", text: ride.dropoff.address) }
             if let m = courier.state.message { Banner(text: m, onClose: { courier.clearMessage() }) }
         } bottom: {
             switch ride.status {
-            case "ACCEPTED": BigButton(title: "JE SUIS ARRIVÉ", icon: "mappin.circle.fill", loading: busy) { Task { await courier.rideArrived() } }
-            case "ARRIVED": BigButton(title: "CODE DU CLIENT", icon: "person.fill", enabled: !busy) { mode = .code }
+            case "ACCEPTED": BigButton(title: "Je suis arrivé", icon: "mappin.circle.fill", loading: busy) { Task { await courier.rideArrived() } }
+            case "ARRIVED": BigButton(title: "Saisir le code du client", icon: "circle.grid.3x3.fill", enabled: !busy) { mode = .code }
             default:
-                BigButton(title: "TRAJET TERMINÉ", icon: "checkmark.circle.fill", color: Brand.go, textColor: .white, loading: busy) {
+                BigButton(title: "Trajet terminé", icon: "checkmark.circle.fill", color: Brand.go, textColor: .white, loading: busy) {
                     Task { await courier.completeRide() }
                 }
             }
@@ -61,10 +59,10 @@ struct RideView: View {
         ProblemPage(onBack: { mode = .main }) {
             if ride.status == "ARRIVED" {
                 Text("Appelez d'abord le client. S'il ne vient pas, le trajet est annulé.").font(Typo.body).foregroundStyle(Brand.slate)
-                SecondaryButton(title: "Le client est absent", color: Brand.stop, enabled: !busy) { cancel(clientAbsent: true) }
+                ReasonRow(icon: "person.fill.xmark", text: "Le client est absent", enabled: !busy) { cancel(clientAbsent: true) }
             }
             Text("Si vous ne pouvez pas faire ce trajet, un autre chauffeur est cherché tout de suite.").font(Typo.body).foregroundStyle(Brand.slate)
-            SecondaryButton(title: "Je ne peux pas faire ce trajet", color: Brand.stop, enabled: !busy) { cancel(clientAbsent: false) }
+            ReasonRow(icon: "nosign", text: "Je ne peux pas faire ce trajet", enabled: !busy) { cancel(clientAbsent: false) }
         }
     }
 

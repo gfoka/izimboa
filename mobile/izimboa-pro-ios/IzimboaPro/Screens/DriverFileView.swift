@@ -44,13 +44,13 @@ struct DriverFileView: View {
 
     private var vehiclePage: some View {
         Page(title: "Votre véhicule", onBack: { step = .hub }) {
-            HStack(spacing: 12) { choice("MOTO", "Moto", "bicycle"); choice("CAR", "Voiture", "car.fill") }
+            HStack(spacing: 12) { choice("MOTO", "Moto", Icon.moto); choice("CAR", "Voiture", "car.fill") }
             Field(label: "Marque et modèle", text: $vehicle, limit: 80)
             Field(label: "Couleur", text: $color, caps: .sentences, limit: 30)
             Field(label: "Plaque", text: $plate, keyboard: .asciiCapable, caps: .characters, limit: 20)
-            Text("Le client voit ces informations pour reconnaître votre véhicule.").font(Typo.bodySmall).foregroundStyle(Brand.slate)
+            Text("Le client voit ces informations pour reconnaître votre véhicule.").font(Typo.bodyMedium).foregroundStyle(Brand.slate)
         } bottom: {
-            BigButton(title: "CONTINUER", enabled: vehicleDone) { step = .hub }
+            BigButton(title: "Continuer", enabled: vehicleDone) { step = .hub }
         }
     }
 
@@ -58,12 +58,12 @@ struct DriverFileView: View {
         let on = category == value
         return Button { category = value } label: {
             VStack(spacing: 8) {
-                Image(systemName: icon).font(.system(size: 38)).frame(height: 44)
+                Icon(icon, 36).frame(height: 48)
                 Text(label).font(Typo.title)
             }
             .foregroundStyle(Brand.navy).frame(maxWidth: .infinity).padding(20)
-            .background(on ? Brand.sunSoft : .white, in: RoundedRectangle(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(on ? Brand.sun : Brand.line, lineWidth: 3))
+            .background(on ? Brand.sunSoft : Color.white, in: RoundedRectangle(cornerRadius: 24))
+            .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(on ? Brand.sun : Brand.line, lineWidth: on ? 3 : 1))
         }
         .buttonStyle(PressStyle())
         .accessibilityLabel(label)
@@ -75,21 +75,27 @@ struct DriverFileView: View {
         return Page(title: "Transporter des passagers", onBack: close) {
             statusLine
             if let m = state.message { Banner(text: m, onClose: { state.message = nil }) }
-            if !fileComplete { FileRow(title: "Votre identité", detail: "À compléter d'abord", done: false) { model.showDriver = false; model.showFile = true } }
-            FileRow(title: "Votre véhicule", detail: vehicleDone ? "\(vehicle) · \(plate)" : "Moto ou voiture, plaque", done: vehicleDone) { step = .vehicle }
+            let required = state.documents.filter { $0.type.mandatory }
+            StepsDone(done: required.filter { $0.summary.done }.count + (vehicleDone ? 1 : 0) + (fileComplete ? 1 : 0), total: required.count + 2)
+            TaskRow(icon: "person.fill", title: "Votre identité", detail: fileComplete ? "Fournie" : "À compléter d'abord", done: fileComplete) {
+                model.showDriver = false
+                model.showFile = true
+            }
+            TaskRow(icon: category == "CAR" ? "car.fill" : Icon.moto, title: "Votre véhicule",
+                    detail: vehicleDone ? "\(vehicle) · \(plate)" : "Moto ou voiture, plaque", done: vehicleDone) { step = .vehicle }
             ForEach(state.documents) { doc in
-                FileRow(title: doc.type.name, detail: doc.summary.text, done: doc.summary.done) { step = .document(doc.type.code) }
+                TaskRow(icon: documentIcon(doc.type.code), title: doc.type.name, detail: doc.summary.text, done: doc.summary.done) { step = .document(doc.type.code) }
             }
         } bottom: {
             if profile.status == "SUSPENDED" || sent { SecondaryButton(title: "Retour à l'accueil", action: close) } else {
                 let ready = vehicleDone && profile.documentsReady
-                BigButton(title: "ENVOYER MA DEMANDE", enabled: ready, loading: state.busy) {
+                BigButton(title: "Envoyer ma demande", enabled: ready, loading: state.busy) {
                     guard let category else { return }
                     let body = DriverBody(category: category, vehicle: vehicle.trimmed, color: color.trimmed, plate: plate.trimmed)
                     Task { _ = await state.submit(body) }
                 }
                 if !ready {
-                    Text("Complétez les lignes marquées « À fournir » pour envoyer votre demande.").font(Typo.bodySmall).foregroundStyle(Brand.slate)
+                    Text("Complétez les lignes marquées « À fournir » pour envoyer votre demande.").font(Typo.bodyMedium).foregroundStyle(Brand.slate)
                 }
             }
         }

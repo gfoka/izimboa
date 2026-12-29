@@ -14,9 +14,10 @@ struct CourierFileView: View {
     var body: some View {
         let current = step ?? (file.hasName ? .hub : .profile)
         if file.status == "SUSPENDED" {
-            status("Compte suspendu", (file.reason.map { "Motif : \($0)\n\n" } ?? "") + "Contactez Izimboa pour en savoir plus.", edit: false)
+            status("Compte suspendu", (file.reason.map { "Motif : \($0)\n\n" } ?? "") + "Contactez Izimboa pour en savoir plus.", icon: "lock.fill", error: true, edit: false)
         } else if file.status == "PENDING", current == .hub {
-            status("Dossier envoyé ✓", "Izimboa vérifie vos documents. Dès que votre compte est validé, vous pourrez passer en ligne et recevoir des courses.", edit: true)
+            status("Dossier envoyé", "Izimboa vérifie vos documents. Dès que votre compte est validé, vous pourrez passer en ligne et recevoir des courses.",
+                   icon: "hourglass", error: false, edit: true)
         } else if current == .profile {
             ProfileStep(file: file, state: state, onBack: file.hasName || onClose != nil ? { step = .hub } : nil) { step = .hub }
         } else if case let .document(code) = current, let doc = file.documents.first(where: { $0.type.code == code }) {
@@ -28,15 +29,24 @@ struct CourierFileView: View {
         }
     }
 
-    private func status(_ title: String, _ text: String, edit: Bool) -> some View {
-        Page(title: title, onBack: nil) {
-            Text(text).font(Typo.body).foregroundStyle(Brand.ink).padding(.top, 12)
-            if let m = state.message { Banner(text: m, onClose: { state.message = nil }) }
-        } bottom: {
-            BigButton(title: "ACTUALISER", loading: state.busy) { Task { await state.refresh(silent: false) } }
-            if edit { SecondaryButton(title: "Voir ou corriger mes documents") { step = .documents } }
-            SecondaryButton(title: "Se déconnecter", color: Brand.slate) { Task { await model.signOut() } }
+    private func status(_ title: String, _ text: String, icon: String, error: Bool, edit: Bool) -> some View {
+        VStack(spacing: 0) {
+            CenteredScroll {
+                IconTile(icon: icon, tint: error ? Brand.stop : Brand.sunText, background: error ? Brand.stopSoft : Brand.sunSoft, size: 104)
+                Text(title).font(Typo.headline).foregroundStyle(Brand.navy).padding(.top, 24)
+                Text(text).font(Typo.body).foregroundStyle(Brand.slate).padding(.top, 10)
+                if let m = state.message { Banner(text: m, onClose: { state.message = nil }).padding(.top, 24) }
+            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 24)
+            BottomBar {
+                BigButton(title: "Actualiser", loading: state.busy) { Task { await state.refresh(silent: false) } }
+                if edit { SecondaryButton(title: "Voir ou corriger mes documents") { step = .documents } }
+                SecondaryButton(title: "Se déconnecter", color: Brand.slate) { Task { await model.signOut() } }
+            }
         }
+        .background(Brand.cloud.ignoresSafeArea())
+        .statusBar(onDark: false)
     }
 
     private var hubBack: (() -> Void)? {
@@ -50,44 +60,62 @@ struct CourierFileView: View {
             if file.status == "REJECTED" { Banner(text: "Dossier à corriger" + (file.reason.map { " : \($0)" } ?? ".")) }
             if let d = file.deadline { Banner(text: "À compléter avant le \(frenchDay(d)) pour continuer à recevoir des courses.") }
             if let m = state.message { Banner(text: m, onClose: { state.message = nil }) }
-            FileRow(title: "Votre identité", detail: file.hasName ? "\(file.firstName ?? "") \(file.lastName ?? "")" : "Prénom et nom", done: file.hasName) { step = .profile }
+            let required = file.documents.filter { $0.type.mandatory }
+            StepsDone(done: required.filter { $0.summary.done }.count + (file.hasName ? 1 : 0), total: required.count + 1)
+            TaskRow(icon: "person.fill", title: "Votre identité", detail: file.hasName ? "\(file.firstName ?? "") \(file.lastName ?? "")" : "Prénom et nom", done: file.hasName) { step = .profile }
             ForEach(file.documents) { doc in
-                FileRow(title: doc.type.name, detail: doc.summary.text, done: doc.summary.done) { step = .document(doc.type.code) }
+                TaskRow(icon: documentIcon(doc.type.code), title: doc.type.name, detail: doc.summary.text, done: doc.summary.done) { step = .document(doc.type.code) }
             }
         } bottom: {
-            BigButton(title: file.status == "ACTIVE" ? "TERMINER" : "ENVOYER MON DOSSIER", enabled: file.complete, loading: state.busy) {
+            BigButton(title: file.status == "ACTIVE" ? "Terminer" : "Envoyer mon dossier", enabled: file.complete, loading: state.busy) {
                 Task { if await state.submit() { step = .hub; if file.status == "ACTIVE" { onClose?() } } }
             }
             if !file.complete {
-                Text("Complétez les lignes marquées « À fournir » pour envoyer votre dossier.").font(Typo.bodySmall).foregroundStyle(Brand.slate)
+                Text("Complétez les lignes marquées « À fournir » pour envoyer votre dossier.").font(Typo.bodyMedium).foregroundStyle(Brand.slate)
             }
             if onClose == nil { SecondaryButton(title: "Se déconnecter", color: Brand.slate) { Task { await model.signOut() } } }
         }
     }
 }
 
-struct FileRow: View {
+struct TaskRow: View {
+    var icon: String
     var title: String
     var detail: String
     var done: Bool
     var action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(Typo.title).foregroundStyle(Brand.navy)
-                    Text(detail).font(Typo.body).foregroundStyle(done ? Brand.go : Brand.sunText)
-                }
-                .multilineTextAlignment(.leading)
-                Spacer()
-                Image(systemName: done ? "checkmark.circle.fill" : "camera.fill").font(.system(size: 28)).foregroundStyle(done ? Brand.go : Brand.sun)
-                    .accessibilityHidden(true)
-            }
-            .padding(20).background(Color.white, in: RoundedRectangle(cornerRadius: 20))
-        }
-        .buttonStyle(PressStyle())
+        RowCard(icon: icon, tint: done ? Brand.go : Brand.sunText, tile: done ? Brand.goSoft : Brand.sunSoft, title: title, detail: detail,
+                detailColor: done ? Brand.go : Brand.sunText, done: done, action: action)
     }
+}
+
+/// « 3 sur 5 » et une barre : le livreur voit ce qu'il lui reste à faire.
+struct StepsDone: View {
+    var done: Int
+    var total: Int
+
+    var body: some View {
+        Card {
+            HStack {
+                Text(done == total ? "Tout est prêt" : "\(done) sur \(total) complétés").font(Typo.titleMedium).foregroundStyle(Brand.navy)
+                Spacer()
+                if done == total { Icon("checkmark.circle.fill", 21).foregroundStyle(Brand.go) }
+            }
+            HStack(spacing: 6) {
+                ForEach(0..<total, id: \.self) { i in Capsule().fill(i < done ? Brand.go : Brand.line).frame(height: 8) }
+            }
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+func documentIcon(_ code: String) -> String {
+    if code.contains("GRISE") { return "doc.text.fill" }
+    if code.contains("ASSURANCE") { return "shield.fill" }
+    if code.contains("VEHICULE") || code.contains("SELFIE") { return "camera.fill" }
+    return "person.text.rectangle.fill"
 }
 
 private struct ProfileStep: View {
@@ -115,7 +143,7 @@ private struct ProfileStep: View {
             Field(label: "E-mail (facultatif)", text: $email, keyboard: .emailAddress, caps: .never)
             if let m = state.message { Banner(text: m, onClose: { state.message = nil }) }
         } bottom: {
-            BigButton(title: "CONTINUER", enabled: !first.isBlank && !last.isBlank, loading: state.busy) {
+            BigButton(title: "Continuer", enabled: !first.isBlank && !last.isBlank, loading: state.busy) {
                 Task { if await state.saveProfile(first, last, email) { onDone() } }
             }
         }
@@ -142,7 +170,7 @@ struct DocumentStep: View {
     var body: some View {
         Page(title: type.name, onBack: onBack) {
             Text(type.help ?? "Photographiez le document en entier, bien lisible, sans reflet.").font(Typo.body).foregroundStyle(Brand.slate)
-            if doc.submitted != nil { Text("Déjà envoyé. Reprenez les photos pour le remplacer.").font(Typo.bodySmall).foregroundStyle(Brand.go) }
+            if doc.submitted != nil { Text("Déjà envoyé. Reprenez les photos pour le remplacer.").font(Typo.bodyMedium).foregroundStyle(Brand.go) }
             ForEach(type.pages) { page in pageButton(page) }
             if type.numberRequirement != "NONE" {
                 Field(label: type.numberRequirement == "REQUIRED" ? "Numéro du document" : "Numéro (facultatif)", text: $number, keyboard: .asciiCapable, caps: .characters)
@@ -153,7 +181,7 @@ struct DocumentStep: View {
             if let e = photoError { Banner(text: e, onClose: { photoError = nil }) }
             if let m = message { Banner(text: m, onClose: { message = nil }) }
         } bottom: {
-            BigButton(title: "ENVOYER CE DOCUMENT", enabled: ready, loading: busy) {
+            BigButton(title: "Envoyer ce document", enabled: ready, loading: busy) {
                 let upload = DocUpload(code: type.code, number: number.isBlank ? nil : number.trimmed, expiresOn: expires.map(isoDay), pages: photos)
                 Task { await onSend(upload) }
             }
@@ -179,17 +207,23 @@ struct DocumentStep: View {
         let shot = photos[page.id]
         return Button { shoot(page) } label: {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 12) {
-                    Image(systemName: shot != nil ? "checkmark.circle.fill" : "camera.fill").font(.system(size: 28)).foregroundStyle(shot != nil ? Brand.go : Brand.sun)
-                    Text(shot != nil ? "\(page.name) : reprendre" : "Photographier : \(page.name)").font(Typo.title).foregroundStyle(Brand.navy).multilineTextAlignment(.leading)
+                HStack(spacing: 14) {
+                    IconTile(icon: shot != nil ? "checkmark.circle.fill" : "camera.fill", tint: shot != nil ? Brand.go : Brand.sunText,
+                             background: shot != nil ? Brand.goSoft : Brand.sunSoft)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(page.name).font(Typo.titleMedium).foregroundStyle(Brand.navy)
+                        Text(shot != nil ? "Toucher pour reprendre la photo" : "Toucher pour photographier").font(Typo.bodyMedium).foregroundStyle(Brand.slate)
+                    }
+                    .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                 }
                 if let shot, let image = UIImage(data: shot) {
-                    Image(uiImage: image).resizable().scaledToFit().frame(maxWidth: .infinity).frame(height: 180).accessibilityHidden(true)
+                    Image(uiImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12))
+                        .frame(maxWidth: .infinity).frame(height: 180).accessibilityHidden(true)
                 }
             }
-            .padding(16).background(Color.white, in: RoundedRectangle(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(shot != nil ? Brand.go : Brand.line, lineWidth: 2))
+            .padding(16).background(Color.white, in: RoundedRectangle(cornerRadius: 24))
+            .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(shot != nil ? Brand.go : Brand.line, lineWidth: shot != nil ? 2 : 1))
         }
         .buttonStyle(PressStyle())
     }
@@ -218,7 +252,7 @@ private struct ExpirySheet: View {
             DatePicker("Date d'expiration", selection: $chosen, displayedComponents: .date).datePickerStyle(.wheel).labelsHidden()
                 .environment(\.locale, Locale(identifier: "fr_FR"))
                 .environment(\.timeZone, TimeZone(identifier: "Africa/Douala") ?? .current)
-            BigButton(title: "VALIDER LA DATE") { date = chosen; dismiss() }
+            BigButton(title: "Valider la date") { date = chosen; dismiss() }
         }
         .padding(24)
         .presentationDetents([.height(420)])

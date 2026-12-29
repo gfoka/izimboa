@@ -40,6 +40,8 @@ targets:
         UIBackgroundModes: [location, fetch]
         BGTaskSchedulerPermittedIdentifiers: [com.izimboa.pro.sync]
         LSApplicationQueriesSchemes: [comgooglemaps]
+        # Outfit : titres, montants et boutons. Inter : textes. Licences dans mobile/licences.
+        UIAppFonts: [Outfit-SemiBold.ttf, Outfit-Bold.ttf, Outfit-ExtraBold.ttf, Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf]
     entitlements:
       path: IzimboaPro/IzimboaPro.entitlements
       properties:

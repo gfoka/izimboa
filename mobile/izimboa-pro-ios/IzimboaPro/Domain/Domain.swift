@@ -23,10 +23,10 @@ enum Status: String, Codable {
 
 /// L'unique action principale proposée au livreur à chaque étape (« une seule action à la fois »).
 enum NextAction: String {
-    case pickUp = "J'AI RAMASSÉ LE COLIS"
-    case depart = "JE PARS LIVRER"
-    case enterCode = "ARRIVÉ : SAISIR LE CODE"
-    case afterFailure = "NOUVELLE TENTATIVE"
+    case pickUp = "J'ai ramassé le colis"
+    case depart = "Je pars livrer"
+    case enterCode = "Arrivé : saisir le code"
+    case afterFailure = "Nouvelle tentative"
     case none = ""
 }
 

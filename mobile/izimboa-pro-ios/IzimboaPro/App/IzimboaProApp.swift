@@ -13,7 +13,7 @@ struct IzimboaProApp: App {
             RootView(model: .shared, auth: AppModel.shared.auth, courier: AppModel.shared.courier,
                      file: AppModel.shared.file, driver: AppModel.shared.driver)
                 .tint(Brand.navy)
-                .preferredColorScheme(.light)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge) // au-delà, les gros boutons ne tiendraient plus à l'écran
         }
         .onChange(of: phase) { phase in
             if phase == .background { AppModel.shared.scheduleSync() }
