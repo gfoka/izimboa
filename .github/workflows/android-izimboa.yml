@@ -1,6 +1,7 @@
 name: Application Izimboa (Android)
 
 # À chaque modification : compilation, tests, captures des écrans et APK de test.
+# Quand les secrets Google Play existent : version signée envoyée sur la piste de test interne.
 # Les captures sont aussi déposées dans la branche temporaire play-uploads (dossier izimboa-app/), pour la fiche Google Play.
 on:
   push:
@@ -46,6 +47,52 @@ jobs:
           name: izimboa-debug-${{ github.run_number }}
           path: mobile/izimboa-android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+      # Publication : seulement depuis main. Les clés sont dans les secrets GitHub, jamais dans le dépôt
+      # (mobile/livreur-android/scripts/secrets-play.sh les y range).
+      - name: Version signée pour Google Play (si la clé de signature est en place)
+        id: release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::warning::Rien n'est parti sur Google Play : la clé de signature manque (docs/09-configurations.md, section 11)."
+            echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks" ./gradlew :app:bundleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/upload.jks"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "play=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Version signée prête, mais pas envoyée : le compte de service Google Play manque. Téléchargez-la dans les artefacts et déposez-la dans la console Play."
+          fi
+
+      - name: Garder la version signée (dépôt à la main possible)
+        if: steps.release.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: izimboa-play-${{ github.run_number }}
+          path: mobile/izimboa-android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Envoyer sur Google Play (test interne)
+        if: steps.release.outputs.play == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.izimboa.app
+          releaseFiles: mobile/izimboa-android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          # Google n'accepte que des brouillons tant que l'application n'a jamais été publiée. Ensuite, créer la
+          # variable GitHub IZIMBOA_PLAY_STATUS = completed pour que les testeurs reçoivent chaque version.
+          status: ${{ vars.IZIMBOA_PLAY_STATUS || 'draft' }}
 
       - name: Déposer les captures dans play-uploads
         if: github.event_name != 'pull_request'

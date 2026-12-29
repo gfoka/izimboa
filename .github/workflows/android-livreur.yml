@@ -44,25 +44,42 @@ jobs:
           path: mobile/livreur-android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
-      - name: Version signée pour Google Play (si les secrets sont configurés)
+      # Publication : seulement depuis main. Les clés sont dans les secrets GitHub, jamais dans le dépôt
+      # (mobile/livreur-android/scripts/secrets-play.sh les y range).
+      - name: Version signée pour Google Play (si la clé de signature est en place)
         id: release
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "Pas encore de clé de signature : étape ignorée (voir docs/09-configurations.md, section Google Play)."
+            echo "::warning::Rien n'est parti sur Google Play : la clé de signature manque (docs/09-configurations.md, section 11)."
             echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks" ./gradlew :app:bundleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/upload.jks"
           echo "signed=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "play=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Version signée prête, mais pas envoyée : le compte de service Google Play manque. Téléchargez-la dans les artefacts et déposez-la dans la console Play."
+          fi
+
+      - name: Garder la version signée (dépôt à la main possible)
+        if: steps.release.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: izimboa-pro-play-${{ github.run_number }}
+          path: mobile/livreur-android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
 
       - name: Envoyer sur Google Play (test interne)
-        if: steps.release.outputs.signed == 'true'
+        if: steps.release.outputs.play == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}

@@ -131,6 +131,26 @@
 - [ ] Déclarations restantes : informations de connexion (compte de test livreur pour Google), classification, cible et contenu, sécurité des données, applis gouvernementales, fonctionnalités financières, santé, service de premier plan (localisation, vidéo), intent plein écran
 - [ ] Projet Firebase (Cloud Messaging) pour l'alerte de course qui sonne sur le téléphone du livreur
 
+### Publier Course sur Google Play et l'App Store (préparé le 29/12/2026)
+
+La clé de signature (`upload.jks`, `password.txt`) est attendue dans le dossier `.secrets/` du projet, sur le Mac de Gilles.
+La même clé signe Izimboa et Izimboa Pro. Aucune clé dans une conversation ni dans le dépôt.
+
+1. **Compte de service Google Play** (une seule fois)
+   - Google Cloud Console, projet `izimboa` : activer « Google Play Android Developer API », puis IAM et administration › Comptes de service › créer `play-publication` (aucun rôle à donner) › Clés › Ajouter une clé › JSON.
+   - Ranger le fichier dans `.secrets/play-service-account.json`.
+   - Console Play › Utilisateurs et autorisations › Inviter : l'adresse e-mail du compte de service, pour Izimboa et Izimboa Pro, avec le droit de publier sur les pistes de test.
+2. **Clé App Store Connect** (iPhone) : voir `mobile/izimboa-ios/README.md`, puis ranger `AuthKey_….p8` dans `.secrets/`.
+3. **Ranger les clés dans GitHub**, depuis le Mac, dans le dossier du projet : `git pull`, puis
+   `bash mobile/livreur-android/scripts/secrets-play.sh`. Ce qui manque est signalé, le reste est envoyé.
+4. **Lancer** : GitHub › Actions › « Application livreur (Android) », puis « Application Izimboa (Android) » › Run workflow (branche main). Pour l'iPhone : « Application Izimboa (iPhone) », case « upload » cochée.
+   - Izimboa Pro arrive en test interne pour les testeurs.
+   - Izimboa arrive en **brouillon** de test interne : la console Play doit déjà contenir l'application `com.izimboa.app` avec une première version déposée à la main. Ouvrir le brouillon et le diffuser. Après la première publication, créer la variable GitHub `IZIMBOA_PLAY_STATUS` = `completed`.
+   - Sans compte de service, la version signée est dans les artefacts de la tâche (`izimboa-play-…`, `izimboa-pro-play-…`) : la télécharger et la déposer dans la console.
+5. **Fiches et déclarations**
+   - Izimboa : `mobile/izimboa-android/store/fiche-google-play.md` (textes, images, sécurité des données).
+   - Izimboa Pro : compléter « Sécurité des données » avec les photos et les pièces des chauffeurs (permis, carte grise, assurance, photos du véhicule), collectées seulement quand un livreur demande à transporter des passagers, pour vérifier son identité et son véhicule.
+
 ## 12. Référencement : domaines de préversion Cloudflare
 
 - [x] Les préversions de branche (`*.izimboa.pages.dev`) reçoivent automatiquement l'en-tête `X-Robots-Tag: noindex` (comportement par défaut de Cloudflare Pages) et toutes nos pages déclarent `izimboa.com` comme adresse canonique.
