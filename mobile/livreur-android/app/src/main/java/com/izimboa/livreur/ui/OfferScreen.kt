@@ -57,11 +57,11 @@ import kotlinx.coroutines.delay
  */
 @Composable
 fun OfferScreen(offer: Offer, receivedAt: Long, busy: Boolean, onAccept: () -> Unit, onDecline: () -> Unit, onExpired: () -> Unit) {
-    var left by remember(offer.offerId) { mutableIntStateOf(remaining(offer, receivedAt)) }
+    var left by remember(offer.offerId) { mutableIntStateOf(remaining(offer.secondsLeft, receivedAt)) }
     LaunchedEffect(offer.offerId) {
         while (left > 0) {
             delay(1000)
-            left = remaining(offer, receivedAt)
+            left = remaining(offer.secondsLeft, receivedAt)
         }
         onExpired()
     }
@@ -111,11 +111,11 @@ fun OfferScreen(offer: Offer, receivedAt: Long, busy: Boolean, onAccept: () -> U
     }
 }
 
-private fun remaining(offer: Offer, receivedAt: Long): Int =
-    (offer.secondsLeft - ((System.currentTimeMillis() - receivedAt) / 1000).toInt()).coerceAtLeast(0)
+internal fun remaining(secondsLeft: Int, receivedAt: Long): Int =
+    (secondsLeft - ((System.currentTimeMillis() - receivedAt) / 1000).toInt()).coerceAtLeast(0)
 
 @Composable
-private fun Countdown(left: Int, total: Int) {
+internal fun Countdown(left: Int, total: Int) {
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(76.dp)) {
         CircularProgressIndicator(
             progress = { left / total.toFloat() },
@@ -127,7 +127,7 @@ private fun Countdown(left: Int, total: Int) {
 }
 
 @Composable
-private fun Fact(icon: ImageVector, text: String) {
+internal fun Fact(icon: ImageVector, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = Brand.Sun, modifier = Modifier.size(26.dp))
         Spacer(Modifier.width(8.dp))
@@ -136,7 +136,7 @@ private fun Fact(icon: ImageVector, text: String) {
 }
 
 @Composable
-private fun Stop(label: String, address: String, landmark: String?, dot: Color) {
+internal fun Stop(label: String, address: String, landmark: String?, dot: Color) {
     Row {
         Box(Modifier.padding(top = 6.dp).size(14.dp).background(dot, androidx.compose.foundation.shape.CircleShape))
         Spacer(Modifier.width(12.dp))
@@ -150,7 +150,7 @@ private fun Stop(label: String, address: String, landmark: String?, dot: Color) 
 
 /** Sonnerie + vibration en boucle tant que l'écran de proposition est affiché. */
 @Composable
-private fun Ring(key: String) {
+internal fun Ring(key: String) {
     if (LocalInspectionMode.current) return
     val context = LocalContext.current
     DisposableEffect(key) {

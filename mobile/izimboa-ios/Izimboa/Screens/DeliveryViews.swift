@@ -199,7 +199,7 @@ private struct StepBar: View {
     }
 }
 
-private struct StopLine: View {
+struct StopLine: View {
     var label: String
     var address: String?
     var landmark: String?

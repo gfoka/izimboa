@@ -23,6 +23,12 @@ l'accepter en 30 secondes, ramasser, livrer avec le code du client. Pensée pour
 4. Course en cours : adresse et repère en gros, **Appeler / WhatsApp / Itinéraire** (Google Maps en mode deux-roues), une seule grande action : *J'ai ramassé* → *Je pars livrer* → *Saisir le code*.
 5. Code du client : 4 grandes cases et pavé numérique géant. Problème : motifs en un appui. Fin : écran « Livraison réussie ».
 
+## Passagers (décision 83)
+Depuis l'accueil, un livreur actif peut demander à **transporter des passagers** : moto ou voiture, plaque, permis, carte grise,
+assurance, photos du véhicule. Une fois autorisé par l'équipe, il reçoit les trajets comme les colis (même alerte, mêmes écrans) :
+*Je suis arrivé* → code à 4 chiffres du client → *Trajet terminé*, montant à encaisser en espèces. Ces étapes demandent le réseau,
+car le client suit le trajet en direct. Un trajet et un colis ne se font jamais en même temps.
+
 ## Sans réseau
 Le livreur peut couper ses données mobiles pour économiser sa batterie : « J'ai ramassé », « Je pars », un échec,
 une nouvelle tentative ou un retour s'enregistrent sur le téléphone et l'écran avance tout de suite ; tout part

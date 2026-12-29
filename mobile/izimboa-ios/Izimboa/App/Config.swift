@@ -8,8 +8,6 @@ enum Config {
     /// Autorisé dans Keycloak pour le client izimboa-mobile (com.izimboa.app:/*).
     static let redirectURI = "com.izimboa.app:/callback"
     static let callbackScheme = "com.izimboa.app"
-    /// Course (VTC) reste fermée tant que la licence n'est pas obtenue.
-    static let ridesEnabled = false
     static let supportEmail = "contact@izimboa.com"
 
     static var version: String {

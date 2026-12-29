@@ -81,7 +81,10 @@ fun DeliveryScreen(
     var mode by remember(d.id, d.status) { mutableStateOf(Mode.MAIN) }
     when {
         d.status == Status.DELIVERED || d.status == Status.RETURNED || d.status == Status.CANCELLED -> DoneScreen(d, onClose)
-        mode == Mode.CODE -> CodeScreen(d, busy, message, onSubmit = onDeliver, onBack = { mode = Mode.MAIN; onDismiss() })
+        mode == Mode.CODE -> CodeScreen(
+            hint = if (d.pricing.codAmount > 0) "Encaissez ${fcfa(d.pricing.codAmount)}, puis demandez le code reçu sur WhatsApp."
+            else "Demandez au client le code reçu sur WhatsApp.",
+            button = "VALIDER LA LIVRAISON", busy = busy, message = message, onSubmit = onDeliver, onBack = { mode = Mode.MAIN; onDismiss() })
         mode == Mode.PROBLEM -> ProblemScreen(busy, onReason = { onFail(it); mode = Mode.MAIN }, onBack = { mode = Mode.MAIN })
         else -> MainStep(d, busy, message, onPickUp, onDepart, { mode = Mode.CODE }, { mode = Mode.PROBLEM }, onRetry, onReturn, onDismiss, info, pendingActions)
     }
@@ -103,7 +106,7 @@ private fun MainStep(
     val who = if (toPickup) "Vendeur" else d.recipientName
 
     Column(Modifier.fillMaxSize().background(Brand.Cloud).statusBarsPadding().navigationBarsPadding()) {
-        StepHeader(d)
+        StepHeader(d.reference, badge = if (d.express) "EXPRESS" else null, first = "Ramassage", second = "Livraison", onSecond = !toPickup)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -173,20 +176,19 @@ private fun MainStep(
     }
 }
 
-/** En-tête : référence et les deux étapes (ramassage → livraison). */
+/** En-tête : référence et les deux étapes (ramassage → livraison, ou client → arrivée). */
 @Composable
-private fun StepHeader(d: Delivery) {
-    val toPickup = headingToPickup(d.status)
+internal fun StepHeader(reference: String, badge: String?, first: String, second: String, onSecond: Boolean) {
     Column(Modifier.fillMaxWidth().background(Brand.Navy).padding(horizontal = 20.dp, vertical = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(d.reference, style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.8f), modifier = Modifier.weight(1f))
-            if (d.express) Pill("EXPRESS", Brand.Sun, Brand.Navy)
+            Text(reference, style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.8f), modifier = Modifier.weight(1f))
+            if (badge != null) Pill(badge, Brand.Sun, Brand.Navy)
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            StepDot("1", "Ramassage", active = toPickup, done = !toPickup)
-            Box(Modifier.weight(1f).padding(horizontal = 8.dp).height(3.dp).background(if (toPickup) Color.White.copy(alpha = 0.25f) else Brand.Sun))
-            StepDot("2", "Livraison", active = !toPickup, done = false)
+            StepDot("1", first, active = !onSecond, done = onSecond)
+            Box(Modifier.weight(1f).padding(horizontal = 8.dp).height(3.dp).background(if (onSecond) Brand.Sun else Color.White.copy(alpha = 0.25f)))
+            StepDot("2", second, active = onSecond, done = false)
         }
     }
 }
@@ -203,16 +205,15 @@ private fun StepDot(n: String, label: String, active: Boolean, done: Boolean) {
     }
 }
 
-/** Saisie du code du destinataire : 4 grandes cases et un pavé numérique géant (utilisable avec un gant). */
+/** Saisie du code du client (remise d'un colis, départ d'un passager) : 4 grandes cases et un pavé numérique géant (utilisable avec un gant). */
 @Composable
-private fun CodeScreen(d: Delivery, busy: Boolean, message: String?, onSubmit: (String) -> Unit, onBack: () -> Unit) {
+internal fun CodeScreen(hint: String, button: String, busy: Boolean, message: String?, onSubmit: (String) -> Unit, onBack: () -> Unit) {
     var code by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().background(Brand.Cloud).statusBarsPadding().navigationBarsPadding().padding(16.dp)) {
         TextButton(onClick = onBack) { Text("← Retour", style = MaterialTheme.typography.titleMedium, color = Brand.Navy) }
         Text("Code du client", style = MaterialTheme.typography.headlineLarge, color = Brand.Navy)
         Text(
-            if (d.pricing.codAmount > 0) "Encaissez ${fcfa(d.pricing.codAmount)}, puis demandez le code reçu sur WhatsApp."
-            else "Demandez au client le code reçu sur WhatsApp.",
+            hint,
             style = MaterialTheme.typography.bodyLarge, color = Brand.Slate,
         )
         Spacer(Modifier.height(18.dp))
@@ -236,7 +237,7 @@ private fun CodeScreen(d: Delivery, busy: Boolean, message: String?, onSubmit: (
             onDelete = { code = code.dropLast(1) },
         )
         Spacer(Modifier.height(12.dp))
-        BigButton("VALIDER LA LIVRAISON", { onSubmit(code) }, color = Brand.Go, contentColor = Color.White,
+        BigButton(button, { onSubmit(code) }, color = Brand.Go, contentColor = Color.White,
             enabled = code.length == 4, loading = busy)
     }
 }
@@ -311,15 +312,15 @@ private fun DoneScreen(d: Delivery, onClose: () -> Unit) {
 
 // ---- Applications du téléphone ----
 
-private fun dial(context: Context, phone: String) =
+internal fun dial(context: Context, phone: String) =
     runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))) }
 
-private fun whatsapp(context: Context, phone: String) =
+internal fun whatsapp(context: Context, phone: String) =
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/${digits(phone)}"))) }
 
-/** Itinéraire en mode deux-roues dans Google Maps, sinon n'importe quelle application de carte. */
-private fun navigate(context: Context, lat: Double, lng: Double) {
-    val maps = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$lat,$lng&mode=l")).setPackage("com.google.android.apps.maps")
+/** Itinéraire (deux-roues par défaut) dans Google Maps, sinon n'importe quelle application de carte. */
+internal fun navigate(context: Context, lat: Double, lng: Double, mode: Char = 'l') {
+    val maps = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$lat,$lng&mode=$mode")).setPackage("com.google.android.apps.maps")
     if (runCatching { context.startActivity(maps) }.isFailure) {
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$lat,$lng?q=$lat,$lng"))) }
     }

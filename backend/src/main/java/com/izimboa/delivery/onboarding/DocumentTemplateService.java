@@ -30,7 +30,7 @@ class DocumentTemplateService {
     record PageInput(Integer id, String name, String camera) {}
 
     record TypeInput(String code, String name, String help, Boolean mandatory, String numberRequirement,
-                     Boolean expiryRequired, Boolean active, Integer position, List<PageInput> pages) {}
+                     Boolean expiryRequired, Boolean active, Integer position, List<PageInput> pages, String scope) {}
 
     @Transactional(readOnly = true)
     List<OnboardingViews.DocumentTypeView> list() {
@@ -44,7 +44,8 @@ class DocumentTemplateService {
             throw invalid("Code invalide : lettres majuscules, chiffres et _ (ex. PERMIS_CONDUIRE).");
         }
         if (types.findByCode(code).isPresent()) throw invalid("Ce code existe déjà.");
-        var t = new DocumentType(code, clock.instant());
+        var t = new DocumentType(code,
+                "RIDE".equals(in.scope()) ? DocumentType.Scope.RIDE : DocumentType.Scope.BASE, clock.instant());
         apply(t, in);
         return OnboardingViews.type(types.save(t));
     }

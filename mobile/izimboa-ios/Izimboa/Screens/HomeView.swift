@@ -12,11 +12,23 @@ struct HomeView: View {
                 Text("Que voulez-vous faire aujourd'hui ?").font(Typo.body).foregroundStyle(Brand.slate)
                 HStack(spacing: 12) {
                     ServiceCard(title: "Colis", sub: "Dès 1 000 F", icon: "shippingbox.fill", color: ServiceColor.parcel, open: true) { model.startParcel() }
-                    ServiceCard(title: "Course", sub: Config.ridesEnabled ? "Moto, voiture" : "Bientôt", icon: "car.fill", color: ServiceColor.ride,
-                                open: Config.ridesEnabled) { model.homePath = [.soon("Course")] }
+                    ServiceCard(title: "Course", sub: rideSub, icon: "car.fill", color: ServiceColor.ride,
+                                open: model.course?.open == true) { model.openCourse() }
                     ServiceCard(title: "Manger", sub: "Bientôt", icon: "fork.knife", color: ServiceColor.eat, open: false) { model.homePath = [.soon("Manger")] }
                 }
                 .padding(.top, 20)
+
+                if let ride = model.rides.first(where: { $0.active }) {
+                    Button { model.homePath = [.ride(ride.id)] } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(ride.label).font(Typo.titleSmall)
+                            Text("Vers \(ride.dropoff.address). Toucher pour suivre.").font(Typo.bodySmall).multilineTextAlignment(.leading)
+                        }
+                        .foregroundStyle(.white).padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(ServiceColor.ride, in: RoundedRectangle(cornerRadius: 20))
+                    }
+                    .padding(.top, 16)
+                }
 
                 Button { model.startParcel() } label: {
                     VStack(alignment: .leading, spacing: 4) {
@@ -54,7 +66,13 @@ struct HomeView: View {
         }
         .background(Brand.cloud)
         .toolbar(.hidden, for: .navigationBar)
-        .refreshable { await model.refreshRecent() }
+        .refreshable { await model.refreshRecent(); await model.refreshCourse() }
+        .onAppear { Task { await model.refreshCourse() } }
+    }
+
+    private var rideSub: String {
+        if model.course?.ridesOpen == true { return "Moto, voiture" }
+        return model.course?.rentalsOpen == true ? "Location" : "Bientôt"
     }
 
     private var greeting: String {

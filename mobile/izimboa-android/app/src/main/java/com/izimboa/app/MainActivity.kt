@@ -32,15 +32,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.izimboa.app.data.DeliverySummary
+import com.izimboa.app.data.Rental
+import com.izimboa.app.data.RentalCar
+import com.izimboa.app.data.RentalPeriod
+import com.izimboa.app.data.Ride
+import com.izimboa.app.data.RideConfig
 import com.izimboa.app.ui.AccountScreen
 import com.izimboa.app.ui.Brand
+import com.izimboa.app.ui.CarScreen
+import com.izimboa.app.ui.CatalogScreen
 import com.izimboa.app.ui.ComingSoonScreen
+import com.izimboa.app.ui.CourseScreen
 import com.izimboa.app.ui.DeliveriesScreen
 import com.izimboa.app.ui.DeliveryScreen
 import com.izimboa.app.ui.HomeScreen
 import com.izimboa.app.ui.IzimboaTheme
 import com.izimboa.app.ui.LoginScreen
+import com.izimboa.app.ui.MyCarsScreen
+import com.izimboa.app.ui.NewRideScreen
 import com.izimboa.app.ui.ParcelScreen
+import com.izimboa.app.ui.RentalRequestScreen
+import com.izimboa.app.ui.RentalScreen
+import com.izimboa.app.ui.RideScreen
 import kotlinx.coroutines.launch
 
 /** Écrans de l'application ; la pile garde le chemin pour le bouton Retour. */
@@ -50,6 +63,15 @@ sealed interface Route {
     data object Account : Route
     data object NewParcel : Route
     data class Delivery(val id: String, val justCreated: Boolean = false) : Route
+    data object Course : Route
+    data object NewRide : Route
+    data class Ride(val id: String) : Route
+    data object Catalog : Route
+    data class Car(val car: RentalCar) : Route
+    /** [car] null : le client décrit la voiture qu'il cherche. */
+    data class RentCar(val car: RentalCar?) : Route
+    data class Rental(val id: String) : Route
+    data object MyCars : Route
     data class Soon(val service: String) : Route
     data class Login(val reason: String, val then: Route) : Route
 }
@@ -71,6 +93,11 @@ private fun Root(app: App) {
     val stack = remember { mutableStateListOf<Route>(Route.Home) }
     var loginError by remember { mutableStateOf<String?>(null) }
     var recent by remember { mutableStateOf<List<DeliverySummary>?>(null) }
+    var course by remember { mutableStateOf<RideConfig?>(null) }
+    var rides by remember { mutableStateOf<List<Ride>>(emptyList()) }
+    var rentals by remember { mutableStateOf<List<Rental>>(emptyList()) }
+    var period by remember { mutableStateOf(RentalPeriod()) }
+    var city by remember { mutableStateOf<String?>(null) }
     val route = stack.last()
 
     fun go(r: Route) { stack.add(r) }
@@ -95,6 +122,16 @@ private fun Root(app: App) {
     LaunchedEffect(session, route) {
         if (route == Route.Home) recent = if (session == null) null else runCatching { app.api.mine() }.getOrNull() ?: recent
     }
+    // Course : ouverte ou fermée par le serveur ; trajets et locations relus à chaque retour sur l'accueil ou sur Course.
+    LaunchedEffect(session, route) {
+        if (route != Route.Home && route != Route.Course) return@LaunchedEffect
+        course = runCatching { app.api.rideConfig() }.getOrNull() ?: course
+        if (session == null) { rides = emptyList(); rentals = emptyList() }
+        else if (course?.open == true) {
+            rides = runCatching { app.api.rides() }.getOrNull() ?: rides
+            if (route == Route.Course) rentals = runCatching { app.api.rentals() }.getOrNull() ?: rentals
+        }
+    }
     BackHandler(enabled = stack.size > 1) { back() }
 
     val tabs = route == Route.Home || route == Route.Deliveries || route == Route.Account
@@ -102,10 +139,11 @@ private fun Root(app: App) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (val r = route) {
                 Route.Home -> HomeScreen(
-                    name = session?.name, recent = recent, ridesOpen = BuildConfig.RIDES_ENABLED,
+                    name = session?.name, recent = recent, course = course, activeRide = rides.firstOrNull { it.active },
                     onParcel = { needsLogin(Route.NewParcel, "Pour envoyer un colis, connectez-vous une seule fois.") },
-                    onRide = { go(Route.Soon("Course")) },
+                    onRide = { go(if (course?.open == true) Route.Course else Route.Soon("Course")) },
                     onEat = { go(Route.Soon("Manger")) },
+                    onOpenRide = { go(Route.Ride(it)) },
                     onOpenDelivery = { go(Route.Delivery(it)) },
                     onAllDeliveries = { tab(Route.Deliveries) },
                 )
@@ -120,6 +158,24 @@ private fun Root(app: App) {
                 Route.NewParcel -> ParcelScreen(app.api, session?.phone, onBack = ::back,
                     onCreated = { d -> back(); go(Route.Delivery(d.id, justCreated = true)) })
                 is Route.Delivery -> DeliveryScreen(app.api, r.id, r.justCreated, onBack = ::back)
+                Route.Course -> CourseScreen(
+                    config = course ?: RideConfig(), rides = rides, rentals = rentals, signedIn = session != null,
+                    onRide = { needsLogin(Route.NewRide, "Pour commander un trajet, connectez-vous une seule fois.") },
+                    onCatalog = { go(Route.Catalog) },
+                    onMyCars = { needsLogin(Route.MyCars, "Pour proposer votre voiture, connectez-vous une seule fois.") },
+                    onOpenRide = { go(Route.Ride(it)) }, onOpenRental = { go(Route.Rental(it)) }, onBack = ::back,
+                )
+                Route.NewRide -> NewRideScreen(app.api, session?.name, session?.phone, onBack = ::back,
+                    onCreated = { ride -> back(); go(Route.Ride(ride.id)) }, onOpenRides = { back() })
+                is Route.Ride -> RideScreen(app.api, r.id, onBack = ::back, onAgain = { back(); go(Route.NewRide) })
+                Route.Catalog -> CatalogScreen(app.api, period, { period = it }, city, { city = it }, onOpen = { go(Route.Car(it)) },
+                    onDescribe = { needsLogin(Route.RentCar(null), "Pour envoyer votre demande, connectez-vous une seule fois.") }, onBack = ::back)
+                is Route.Car -> CarScreen(app.api, r.car, period, onBack = ::back,
+                    onRequest = { needsLogin(Route.RentCar(r.car), "Pour louer cette voiture, connectez-vous une seule fois.") })
+                is Route.RentCar -> RentalRequestScreen(app.api, r.car, period, session?.name, session?.phone, onBack = ::back,
+                    onCreated = { rental -> stack.clear(); stack.add(Route.Home); stack.add(Route.Course); go(Route.Rental(rental.id)) })
+                is Route.Rental -> RentalScreen(app.api, r.id, onBack = ::back)
+                Route.MyCars -> MyCarsScreen(app.api, session?.name, session?.phone, onBack = ::back)
                 is Route.Soon -> ComingSoonScreen(r.service, onBack = ::back)
                 is Route.Login -> LoginScreen(r.reason, loginError, onLogin = { login.launch(app.auth.loginIntent()) }, onBack = ::back)
             }

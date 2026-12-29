@@ -16,12 +16,13 @@ export default function DocumentsPage() {
 type Draft = {
   id?: number; code: string; name: string; help: string; mandatory: boolean;
   numberRequirement: DocumentType["numberRequirement"]; expiryRequired: boolean; active: boolean; position: number;
+  scope: DocumentType["scope"];
   pages: { id?: number; name: string; camera: "BACK" | "FRONT" }[];
 };
 
 const EMPTY: Draft = {
   code: "", name: "", help: "", mandatory: true, numberRequirement: "OPTIONAL", expiryRequired: false, active: true,
-  position: 10, pages: [{ name: "Recto", camera: "BACK" }, { name: "Verso", camera: "BACK" }],
+  position: 10, scope: "BASE", pages: [{ name: "Recto", camera: "BACK" }, { name: "Verso", camera: "BACK" }],
 };
 
 const NUMBER: Record<Draft["numberRequirement"], string> = {
@@ -108,6 +109,13 @@ function Template() {
               <input type="number" value={draft.position} onChange={(e) => set({ position: Number(e.target.value) })} />
             </label>
           </div>
+          <label className="field">
+            <span className="field-label">Demandé à</span>
+            <select className="select" value={draft.scope} disabled={!!draft.id} onChange={(e) => set({ scope: e.target.value as Draft["scope"] })}>
+              <option value="BASE">Tous les livreurs</option>
+              <option value="RIDE">Seulement aux chauffeurs (Course)</option>
+            </select>
+          </label>
           <label className="check"><input type="checkbox" checked={draft.mandatory} onChange={(e) => set({ mandatory: e.target.checked })} /> Obligatoire</label>
           <label className="check"><input type="checkbox" checked={draft.expiryRequired} onChange={(e) => set({ expiryRequired: e.target.checked })} /> Demander la date d&apos;expiration (le livreur est prévenu 30 jours avant, bloqué à l&apos;expiration)</label>
           <label className="check"><input type="checkbox" checked={draft.active} onChange={(e) => set({ active: e.target.checked })} /> Actif (décocher pour ne plus le demander)</label>
@@ -144,7 +152,7 @@ function Template() {
                 <p className="row-title">{t.name} <span className="muted small">{t.code}</span></p>
                 <p className="row-sub">{t.pages.map((p) => p.name).join(" · ")}</p>
                 <p className="row-meta">
-                  {NUMBER[t.numberRequirement]}{t.expiryRequired ? " · date d'expiration" : ""}
+                  {t.scope === "RIDE" ? "Chauffeurs · " : ""}{NUMBER[t.numberRequirement]}{t.expiryRequired ? " · date d'expiration" : ""}
                 </p>
               </div>
               <div className="row-side">

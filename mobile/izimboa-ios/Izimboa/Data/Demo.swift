@@ -21,6 +21,28 @@ enum Demo {
         DeliverySummary(id: "demo-2", reference: "IZ-48107", status: "DELIVERED", dropoffAddress: "Bastos, Yaoundé", recipientName: "Clarisse", createdAt: "2026-12-21T15:40:00Z"),
         DeliverySummary(id: "demo-3", reference: "IZ-47995", status: "DELIVERED", dropoffAddress: "Makepe, Douala", recipientName: "Boutique Mama Rose", createdAt: "2026-12-19T11:05:00Z"),
     ]
+
+    // Course
+    static let config = RideConfig(ridesOpen: true, rentalsOpen: true, testing: false)
+    static let ride = Ride(
+        id: "demo-r1", reference: "CO-7K3P9Q", category: "CAR", status: "ACCEPTED", pickup: RidePlace(lat: 4.0511, lng: 9.7679, address: "Akwa, Douala"),
+        dropoff: RidePlace(lat: 4.0735, lng: 9.7438, address: "Bonamoussadi, Douala"), note: "Devant la pharmacie", distanceMeters: 4200, priceXaf: 2000,
+        startCode: "4821", driver: RideDriver(name: "Jean M.", phone: "+237677123456", vehicle: "Toyota Corolla", color: "Jaune", plate: "CE 123 AB", rating: 4.8),
+        canCancel: true, createdAt: "2026-12-23T09:12:00Z")
+    static let cars = [
+        RentalCar(id: "demo-v1", name: "Toyota Prado", description: "Idéale pour la route de Kribi.", city: "Douala", seats: 7, category: "suv", year: 2019,
+                  transmission: "automatic", airConditioning: true, driverOption: "OPTIONAL", dayPriceXaf: 60000, monthPriceXaf: 1_200_000,
+                  driverDayXaf: 10000, driverMonthXaf: 200_000, availableFrom: "2026-12-01", availableTo: "2027-02-28", hasPhoto: false),
+        RentalCar(id: "demo-v2", name: "Toyota Corolla", city: "Yaoundé", seats: 5, category: "berline", year: 2016, transmission: "manual",
+                  airConditioning: true, driverOption: "REQUIRED", hourPriceXaf: 5000, dayPriceXaf: 30000, driverHourXaf: 0, driverDayXaf: 0, hasPhoto: false),
+    ]
+    static let rental = Rental(
+        id: "demo-l1", reference: "LO-7K3P9Q", vehicleId: "demo-v1", vehicleName: "Toyota Prado", unit: "DAY", quantity: 3, startAt: "2027-01-04T07:00:00Z",
+        endAt: "2027-01-07T07:00:00Z", withDriver: true, drivenBy: DrivenBy(name: "Jean Mbarga", permit: "LT-12345"), pickupAddress: "Akwa, Douala",
+        estimateXaf: 210_000, status: "PROPOSED", priceXaf: 200_000, depositXaf: 100_000, conditions: "Carburant à votre charge.")
+    static let owned = OwnedCar(
+        id: "demo-o1", name: "Toyota Prado", city: "Douala", plate: "LT 123 AB", driverOption: "OPTIONAL", dayPriceXaf: 60000, availableFrom: "2026-12-01",
+        availableTo: "2027-02-28", status: "DRAFT", active: true, photos: ["VEHICLE"], missingPhotos: ["REGISTRATION", "OWNER_ID"])
 }
 
 final class DemoService: IzimboaService {
@@ -37,4 +59,25 @@ final class DemoService: IzimboaService {
     func delivery(_ id: String) async throws -> Delivery { Demo.delivery }
     func courierPosition(_ id: String) async throws -> LivePosition? { LivePosition(lat: 4.064, lng: 9.752) }
     func cancel(_ id: String) async throws -> Delivery { Demo.delivery }
+
+    func rideConfig() async throws -> RideConfig { Demo.config }
+    func rideQuote(_ body: RideQuoteBody) async throws -> RideQuote {
+        RideQuote(distanceMeters: 4200, options: [RideOption(category: "MOTO", priceXaf: 1000), RideOption(category: "CAR", priceXaf: 2000)])
+    }
+    func createRide(_ body: NewRide, idempotencyKey: String) async throws -> Ride { Demo.ride }
+    func rides() async throws -> [Ride] { [Demo.ride] }
+    func ride(_ id: String) async throws -> Ride { Demo.ride }
+    func driverPosition(_ id: String) async throws -> LivePosition? { LivePosition(lat: 4.056, lng: 9.772) }
+    func cancelRide(_ id: String) async throws -> Ride { Demo.ride }
+    func rateRide(_ id: String, _ body: RatingBody) async throws -> Ride { Demo.ride }
+    func cars(_ period: RentalPeriod, city: String?) async throws -> [RentalCar] { Demo.cars.filter { city == nil || $0.city == city } }
+    func createRental(_ body: NewRental, idempotencyKey: String) async throws -> Rental { Demo.rental }
+    func rentals() async throws -> [Rental] { [Demo.rental] }
+    func rental(_ id: String) async throws -> Rental { Demo.rental }
+    func acceptRental(_ id: String) async throws -> Rental { Demo.rental }
+    func cancelRental(_ id: String) async throws -> Rental { Demo.rental }
+    func myCars() async throws -> [OwnedCar] { [Demo.owned] }
+    func saveCar(_ id: String?, _ body: CarBody) async throws -> OwnedCar { Demo.owned }
+    func uploadCarPhoto(_ id: String, kind: String, jpeg: Data) async throws -> OwnedCar { Demo.owned }
+    func submitCar(_ id: String) async throws -> OwnedCar { Demo.owned }
 }

@@ -93,6 +93,12 @@ public class CourierService {
                 .toList();
     }
 
+    /** Verrouille le livreur jusqu'à la fin de la transaction en cours : une seule mission acceptée à la fois. */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void lock(UUID courierId) {
+        presences.findLocked(courierId);
+    }
+
     /** Position récente d'un livreur en ligne (suivi en direct), sinon rien. */
     @Transactional(readOnly = true)
     public Optional<Position> livePosition(UUID courierId) {

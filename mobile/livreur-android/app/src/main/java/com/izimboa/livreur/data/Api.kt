@@ -89,6 +89,24 @@ class Api(private val token: suspend () -> String?) : com.izimboa.livreur.offlin
         return call("POST", "/v1/delivery/onboarding/documents/$code", client = slow, raw = form.build())!!
     }
 
+    // ---- Course : transporter des passagers (décision 83) ----
+
+    suspend fun driverProfile(): DriverProfile = call("GET", "/v1/rides/driver/profile")!!
+    suspend fun driverDocuments(): DriverDocuments = call("GET", "/v1/delivery/onboarding/ride")!!
+    suspend fun submitDriver(body: DriverBody): DriverProfile = call("PUT", "/v1/rides/driver/profile", json.encodeToString(body))!!
+
+    suspend fun currentRideOffer(waitSeconds: Int = 0): RideOffer? =
+        call("GET", "/v1/rides/driver/offers/current?wait=$waitSeconds", client = if (waitSeconds > 0) longPoll else http)
+    suspend fun acceptRide(offerId: String): Ride = call("POST", "/v1/rides/driver/offers/$offerId/accept", "{}")!!
+    suspend fun declineRide(offerId: String) { call<Unit>("POST", "/v1/rides/driver/offers/$offerId/decline", "{}", parse = false) }
+    suspend fun currentRide(): Ride? = call("GET", "/v1/rides/driver/current")
+    suspend fun rideArrived(id: String): Ride = call("POST", "/v1/rides/driver/rides/$id/arrived", "{}")!!
+    suspend fun startRide(id: String, code: String): Ride = call("POST", "/v1/rides/driver/rides/$id/start", json.encodeToString(RideStartBody(code)))!!
+    suspend fun completeRide(id: String): Ride = call("POST", "/v1/rides/driver/rides/$id/complete", "{}")!!
+    suspend fun cancelRide(id: String, clientAbsent: Boolean) {
+        call<Unit>("POST", "/v1/rides/driver/rides/$id/cancel", json.encodeToString(RideCancelBody(clientAbsent)), parse = false)
+    }
+
     /** Retourne null pour une réponse 204 (rien à montrer). */
     private suspend inline fun <reified T> call(
         method: String, path: String, body: String? = null, parse: Boolean = true, client: OkHttpClient = http,

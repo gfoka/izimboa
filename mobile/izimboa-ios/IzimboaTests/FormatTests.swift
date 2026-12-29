@@ -49,4 +49,24 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(s.name, "Awa")
         XCTAssertNil(s.phone)
     }
+
+    func testRentalEstimate() {
+        let car = Demo.cars[0]
+        XCTAssertEqual(car.estimate(.day, 3, withDriver: false), 180_000)
+        XCTAssertEqual(car.estimate(.day, 3, withDriver: true), 210_000)
+        XCTAssertNil(car.estimate(.hour, 3, withDriver: false))
+        XCTAssertEqual(RentalUnit.month.duration(2), "2 mois")
+        XCTAssertEqual(isoDay(parseDay("2027-01-04")!), "2027-01-04")
+    }
+
+    func testDecodeRide() throws {
+        let json = """
+        {"id":"a","reference":"CO-1","category":"MOTO","status":"NO_DRIVER","pickup":{"lat":4.0,"lng":9.7,"address":"Akwa"},
+         "dropoff":{"lat":4.1,"lng":9.8,"address":"Kotto"},"distanceMeters":4200,"priceXaf":1000,"canCancel":false,"unknownField":true}
+        """
+        let r = try JSONDecoder().decode(Ride.self, from: Data(json.utf8))
+        XCTAssertFalse(r.active)
+        XCTAssertEqual(r.label, "Aucun chauffeur disponible")
+        XCTAssertEqual(distanceText(r.distanceMeters), "4,2 km")
+    }
 }

@@ -69,6 +69,14 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/v1/me
 | POST | `/v1/delivery/courier/offers/{id}/accept`, `/decline` | `livreur` : accepter / refuser |
 | GET | `/v1/delivery/deliveries/{id}/courier-position` | expéditeur, opérateur : livreur en direct (dès l'attribution) |
 | GET | `/v1/delivery/track/{jeton}/courier-position` | public : livreur en direct, quand le colis est en route |
+| GET | `/v1/rides/config` | public : services Course ouverts |
+| POST | `/v1/rides/quotes` | public : prix d'un trajet, moto et voiture |
+| GET, POST | `/v1/rides`, `/v1/rides/{id}`, `/cancel`, `/rating`, `/driver-position` | connecté : ses trajets |
+| GET, PUT, POST | `/v1/rides/driver/...` | `livreur` : dossier de chauffeur, propositions, étapes du trajet |
+| GET | `/v1/rentals/vehicles`, `/{id}/photo` | public : catalogue de location |
+| GET, POST | `/v1/rentals`, `/{id}`, `/accept`, `/cancel` | connecté : ses demandes de location |
+| GET, POST, PUT | `/v1/rentals/mine...` | connecté : ses voitures proposées |
+| | `/v1/rides/admin/...`, `/v1/rentals/admin/...` | équipe : prix, chauffeurs, voitures, demandes |
 | GET | `/v3/api-docs`, `/swagger-ui.html` | public |
 
 **Attribution automatique** (`delivery.dispatch`) : toutes les 3 s, chaque livraison en attente (express d'abord)

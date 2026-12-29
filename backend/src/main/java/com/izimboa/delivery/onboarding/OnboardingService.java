@@ -126,6 +126,51 @@ public class OnboardingService {
                 "Complétez votre dossier (identité et documents) pour recevoir des courses.");
     }
 
+    /** Nom et numéro d'un livreur, pour les autres modules ; {@code active} : dossier validé. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<com.izimboa.delivery.CourierFleet.Identity> identity(UUID userId) {
+        return profiles.findById(userId).map(p -> new com.izimboa.delivery.CourierFleet.Identity(userId, p.displayName(),
+                p.getPhone(), p.getStatus() == CourierProfile.Status.ACTIVE));
+    }
+
+    /** Documents propres à Course (permis, carte grise, assurance…), demandés à part du dossier de livreur. */
+    @Transactional
+    OnboardingViews.RideFileView rideFile(CurrentUser user) {
+        profileOf(user);
+        return new OnboardingViews.RideFileView(documents(user.id(), DocumentType.Scope.RIDE));
+    }
+
+    /**
+     * Le livreur a-t-il fourni tout ce qu'il faut pour transporter des personnes : identité complète et validée,
+     * documents de Course présents et valables ? {@code reviewed} : et tous vérifiés par l'équipe.
+     * Pas de délai de grâce ici, contrairement aux colis : on doit savoir qui conduit.
+     */
+    @Transactional(readOnly = true)
+    public boolean canCarryPeople(UUID userId, boolean reviewed) {
+        var p = profiles.findById(userId).orElse(null);
+        if (p == null || p.getStatus() != CourierProfile.Status.ACTIVE || !p.hasName()) return false;
+        var all = new java.util.ArrayList<>(documents(userId, DocumentType.Scope.BASE));
+        all.addAll(documents(userId, DocumentType.Scope.RIDE));
+        return all.stream().filter(d -> d.type().mandatory()).allMatch(d ->
+                (d.state().equals("OK") || d.state().equals("EXPIRING_SOON")) && (!reviewed || d.submitted().reviewed()));
+    }
+
+    /** L'équipe autorise le livreur à transporter des personnes : ses documents de Course sont vérifiés. */
+    @Transactional
+    public void markRideDocumentsReviewed(UUID userId) {
+        markReviewed(userId, DocumentType.Scope.RIDE);
+    }
+
+    private List<OnboardingViews.RequirementView> documents(UUID userId, DocumentType.Scope scope) {
+        return profiles.findById(userId).map(p -> assess(p, types.findByScopeOrderByPositionAscIdAsc(scope)).documents())
+                .orElse(List.of());
+    }
+
+    private void markReviewed(UUID userId, DocumentType.Scope scope) {
+        var ids = types.findByScopeOrderByPositionAscIdAsc(scope).stream().map(DocumentType::getId).toList();
+        documents.findByUserId(userId).stream().filter(d -> ids.contains(d.getTypeId())).forEach(CourierDocument::markReviewed);
+    }
+
     // ---- Côté équipe (validateurs) ----
 
     @Transactional(readOnly = true)
@@ -141,13 +186,13 @@ public class OnboardingService {
         } else {
             rows = profiles.findTop200ByStatusOrderByUpdatedAtDesc(parseStatus(status));
         }
-        var allTypes = types.findAllByOrderByPositionAscIdAsc();
+        var allTypes = types.findByScopeOrderByPositionAscIdAsc(DocumentType.Scope.BASE);
         var stats = deliveries.ratingsByCourier(rows.stream().map(CourierProfile::getUserId).toList());
         return rows.stream().map(p -> {
             var a = assess(p, allTypes);
             var r = stats.get(p.getUserId());
             return new OnboardingViews.ProfileSummary(p.getUserId(), p.displayName(), p.getPhone(), p.getStatus().name(),
-                    p.getSubmittedAt(), p.getUpdatedAt(), documents.existsByUserIdAndReviewedFalse(p.getUserId()), a.missing(),
+                    p.getSubmittedAt(), p.getUpdatedAt(), documents.toReview(p.getUserId()), a.missing(),
                     r == null ? null : r.average(), r == null ? 0 : r.count());
         }).toList();
     }
@@ -171,7 +216,7 @@ public class OnboardingService {
         return new OnboardingViews.ProfileDetail(p.getUserId(), p.getFirstName(), p.getLastName(), p.getEmail(), p.getPhone(),
                 p.getStatus().name(), p.getStatusReason(), p.getSubmittedAt(), p.getReviewedAt(), p.getCreatedAt(),
                 a.documents(), warnings, a.complete(), a.canWork(),
-                rating == null ? null : rating.average(), rating == null ? 0 : rating.count());
+                rating == null ? null : rating.average(), rating == null ? 0 : rating.count(), documents(userId, DocumentType.Scope.RIDE));
     }
 
     @Transactional(readOnly = true)
@@ -187,7 +232,7 @@ public class OnboardingService {
         var p = profiles.findById(userId).orElseThrow(OnboardingService::notFound);
         if (!assess(p).complete()) throw invalid("Dossier incomplet : impossible de valider.");
         identity(() -> identity.addRole(userId, Roles.LIVREUR));
-        documents.findByUserId(userId).forEach(CourierDocument::markReviewed);
+        markReviewed(userId, DocumentType.Scope.BASE);
         p.decide(CourierProfile.Status.ACTIVE, null, staff.id(), clock.instant());
         return detail(userId);
     }
@@ -230,7 +275,7 @@ public class OnboardingService {
     }
 
     private OnboardingViews.Assessment assess(CourierProfile p) {
-        return assess(p, types.findAllByOrderByPositionAscIdAsc());
+        return assess(p, types.findByScopeOrderByPositionAscIdAsc(DocumentType.Scope.BASE));
     }
 
     private OnboardingViews.Assessment assess(CourierProfile p, List<DocumentType> allTypes) {

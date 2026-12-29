@@ -12,6 +12,8 @@ import com.izimboa.livreur.data.LatLngBody
 import com.izimboa.livreur.data.Offer
 import com.izimboa.livreur.data.PointBody
 import com.izimboa.livreur.data.ReasonBody
+import com.izimboa.livreur.data.Ride
+import com.izimboa.livreur.data.RideOffer
 import com.izimboa.livreur.domain.Status
 import com.izimboa.livreur.domain.isActive
 import com.izimboa.livreur.offline.LocalStore
@@ -37,6 +39,11 @@ class Courier(private val context: Context, private val api: Api, private val st
         val offer: Offer? = null,
         val offerReceivedAt: Long = 0,      // horloge du téléphone, pour le compte à rebours
         val delivery: Delivery? = null,
+        // Course (décision 83) : passager à transporter. canDrive : chauffeur autorisé, il reçoit aussi des trajets.
+        val canDrive: Boolean = false,
+        val rideOffer: RideOffer? = null,
+        val rideOfferReceivedAt: Long = 0,
+        val ride: Ride? = null,
         val message: String? = null,
         val info: String? = null,           // message positif (ex. « enregistré, envoi au retour du réseau »)
         val lastLocation: Location? = null,
@@ -46,7 +53,10 @@ class Courier(private val context: Context, private val api: Api, private val st
         val sentAt: Long? = null,           // dernier envoi de positions réussi
         val sendError: String? = null,
         val locationEnabled: Boolean = true,
-    )
+    ) {
+        /** En mission (colis ou passager) : GPS précis et position envoyée souvent. */
+        val working get() = delivery != null || ride?.active == true
+    }
 
     private val json = api.json
     private val prefs = context.getSharedPreferences("courier", Context.MODE_PRIVATE)
@@ -54,6 +64,7 @@ class Courier(private val context: Context, private val api: Api, private val st
         State(
             online = prefs.getBoolean(KEY_ONLINE, false),
             delivery = store.get(KEY_DELIVERY)?.let { runCatching { json.decodeFromString<Delivery>(it) }.getOrNull() },
+            ride = store.get(KEY_RIDE)?.let { runCatching { json.decodeFromString<Ride>(it) }.getOrNull() },
             pendingActions = store.pendingActions(),
         ),
     )
@@ -115,7 +126,7 @@ class Courier(private val context: Context, private val api: Api, private val st
     suspend fun goOffline() {
         runCatching { context.stopService(Intent(context, TrackingService::class.java)) }
         setOnline(false)
-        _state.update { it.copy(offer = null) }
+        _state.update { it.copy(offer = null, rideOffer = null) }
         store.enqueue(Sync.OFFLINE, null, "{}")
         sendNow()
     }
@@ -129,6 +140,7 @@ class Courier(private val context: Context, private val api: Api, private val st
             if (_state.value.online) startService()
             refreshDelivery()
         }
+        refreshRide()
     }
 
     private fun setOnline(online: Boolean) {
@@ -140,7 +152,7 @@ class Courier(private val context: Context, private val api: Api, private val st
 
     /** Appelé par le service (attente longue). Retourne la proposition si elle est nouvelle (pour faire sonner). */
     suspend fun waitForOffer(seconds: Int): Offer? {
-        if (_state.value.delivery != null) return null
+        if (_state.value.working) return null
         val offer = api.currentOffer(seconds)
         val previous = _state.value.offer
         _state.update {
@@ -170,6 +182,82 @@ class Courier(private val context: Context, private val api: Api, private val st
     fun offerExpired() {
         _state.update { it.copy(offer = null, message = "Course partie chez un autre livreur.") }
         Notifications.cancelOffer(context)
+    }
+
+    // ---- Passagers (décision 83) : chaque étape demande le serveur, le client la suit en direct ----
+
+    fun onDriverStatus(canDrive: Boolean) = _state.update { it.copy(canDrive = canDrive) }
+
+    /** Trajet proposé (attente longue). Retourne la proposition si elle est nouvelle (pour faire sonner). */
+    suspend fun waitForRide(seconds: Int): RideOffer? {
+        if (_state.value.working) return null
+        val offer = api.currentRideOffer(seconds)
+        val previous = _state.value.rideOffer
+        _state.update {
+            if (offer == null) it.copy(rideOffer = null)
+            else if (previous?.offerId == offer.offerId) it
+            else it.copy(rideOffer = offer, rideOfferReceivedAt = System.currentTimeMillis())
+        }
+        return offer.takeIf { it != null && it.offerId != previous?.offerId }
+    }
+
+    suspend fun acceptRide() = act {
+        val offer = _state.value.rideOffer ?: return@act
+        _state.update { it.copy(rideOffer = null) }
+        Notifications.cancelOffer(context)
+        setRide(api.acceptRide(offer.offerId))
+    }
+
+    suspend fun declineRide() = act {
+        val offer = _state.value.rideOffer ?: return@act
+        _state.update { it.copy(rideOffer = null) }
+        Notifications.cancelOffer(context)
+        api.declineRide(offer.offerId)
+    }
+
+    fun rideOfferExpired() {
+        _state.update { it.copy(rideOffer = null, message = "Trajet parti chez un autre chauffeur.") }
+        Notifications.cancelOffer(context)
+    }
+
+    suspend fun rideArrived() = rideStep { setRide(api.rideArrived(it.id)) }
+    suspend fun startRide(code: String) = rideStep { setRide(api.startRide(it.id, code)) }
+    suspend fun completeRide() = rideStep { setRide(api.completeRide(it.id)) }
+
+    /** Client absent : trajet annulé. Sinon un autre chauffeur est cherché. */
+    suspend fun cancelRide(clientAbsent: Boolean) = rideStep {
+        api.cancelRide(it.id, clientAbsent)
+        setRide(null)
+        _state.update { s -> s.copy(info = if (clientAbsent) "Trajet annulé : client absent." else "Trajet rendu : un autre chauffeur est cherché.") }
+    }
+
+    private suspend fun rideStep(step: suspend (Ride) -> Unit) = act {
+        val r = _state.value.ride ?: return@act
+        try {
+            step(r)
+        } catch (e: ApiException) {
+            if (e.status == 404 || e.code == "ride-invalid-step") refreshRide()
+            throw e
+        }
+    }
+
+    /** Se recale sur le serveur : le client ou l'équipe a pu annuler. Un trajet terminé reste affiché jusqu'à sa fermeture. */
+    suspend fun refreshRide() {
+        val local = _state.value.ride
+        if (local != null && !local.active) return
+        runCatching { api.currentRide() }.onSuccess { fresh ->
+            when {
+                fresh != null -> setRide(fresh)
+                local != null && _state.value.ride?.id == local.id && !_state.value.busy -> setRide(local.copy(status = "CANCELLED"))
+            }
+        }
+    }
+
+    fun closeFinishedRide() = setRide(null)
+
+    private fun setRide(r: Ride?) {
+        store.put(KEY_RIDE, r?.let { json.encodeToString(it) })
+        _state.update { it.copy(ride = r) }
     }
 
     // ---- Course en cours : actions enregistrées sur le téléphone puis envoyées ----
@@ -268,6 +356,7 @@ class Courier(private val context: Context, private val api: Api, private val st
     companion object {
         private const val KEY_ONLINE = "online"
         private const val KEY_DELIVERY = "delivery"
+        private const val KEY_RIDE = "ride"
         const val NEED_NETWORK = "Pas de réseau : le code du client doit être vérifié en ligne. Activez vos données quelques secondes, puis validez."
 
         fun point(l: Location) = PointBody(

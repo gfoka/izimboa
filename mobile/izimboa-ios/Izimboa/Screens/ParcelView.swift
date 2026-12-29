@@ -183,7 +183,7 @@ struct ParcelView: View {
     }
 }
 
-private struct PlaceButton: View {
+struct PlaceButton: View {
     var value: Picked?
     var empty: String
     var color: Color
@@ -208,10 +208,11 @@ private struct PlaceButton: View {
     }
 }
 
-private struct ToggleRow: View {
+struct ToggleRow: View {
     var title: String
     var sub: String
     @Binding var isOn: Bool
+    var color: Color = ServiceColor.parcel
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 2) {
@@ -219,6 +220,6 @@ private struct ToggleRow: View {
                 Text(sub).font(Typo.bodySmall).foregroundStyle(Brand.slate)
             }
         }
-        .tint(ServiceColor.parcel)
+        .tint(color)
     }
 }

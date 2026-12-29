@@ -89,7 +89,7 @@ private fun LinkLine(text: String, onClick: () -> Unit) {
         modifier = Modifier.clickableNoRipple(onClick).padding(vertical = 6.dp))
 }
 
-/** Service pas encore ouvert (Course tant que la licence VTC n'est pas obtenue, Manger plus tard). */
+/** Service pas encore ouvert (décidé par le serveur pour Course ; Manger plus tard). */
 @Composable
 fun ComingSoonScreen(service: String, onBack: () -> Unit) {
     val ride = service == "Course"
@@ -105,7 +105,7 @@ fun ComingSoonScreen(service: String, onBack: () -> Unit) {
             Text("$service arrive bientôt", style = MaterialTheme.typography.headlineMedium, color = Brand.Navy, textAlign = TextAlign.Center)
             Gap(10)
             Text(
-                if (ride) "Commander une moto ou une voiture avec un prix fixe, un chauffeur vérifié et le trajet suivi en direct. Nous ouvrirons ce service dès que toutes les autorisations seront obtenues."
+                if (ride) "Commander une moto ou une voiture avec un prix fixe, un chauffeur vérifié et le trajet suivi en direct."
                 else "Commander auprès des restaurants de votre quartier et suivre votre repas jusqu'à votre porte.",
                 style = MaterialTheme.typography.bodyLarge, color = Brand.Slate, textAlign = TextAlign.Center,
             )

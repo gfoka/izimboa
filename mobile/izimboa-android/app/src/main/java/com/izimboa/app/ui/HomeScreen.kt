@@ -35,6 +35,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.izimboa.app.data.DeliverySummary
+import com.izimboa.app.data.Ride
+import com.izimboa.app.data.RideConfig
 
 object Services {
     val Ride = Color(0xFF2F6FED)
@@ -47,10 +49,12 @@ object Services {
 fun HomeScreen(
     name: String?,
     recent: List<DeliverySummary>?,
-    ridesOpen: Boolean,
+    course: RideConfig?,
+    activeRide: Ride?,
     onParcel: () -> Unit,
     onRide: () -> Unit,
     onEat: () -> Unit,
+    onOpenRide: (String) -> Unit,
     onOpenDelivery: (String) -> Unit,
     onAllDeliveries: () -> Unit,
 ) {
@@ -61,8 +65,18 @@ fun HomeScreen(
         Gap(20)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ServiceCard("Colis", "Dès 1 000 F", Icons.Filled.Inventory2, Services.Parcel, true, onParcel, Modifier.weight(1f))
-            ServiceCard("Course", if (ridesOpen) "Moto, voiture" else "Bientôt", Icons.Filled.DirectionsCar, Services.Ride, ridesOpen, onRide, Modifier.weight(1f))
+            val rideSub = when { course?.ridesOpen == true -> "Moto, voiture"; course?.rentalsOpen == true -> "Location"; else -> "Bientôt" }
+            ServiceCard("Course", rideSub, Icons.Filled.DirectionsCar, Services.Ride, course?.open == true, onRide, Modifier.weight(1f))
             ServiceCard("Manger", "Bientôt", Icons.Filled.Restaurant, Services.Eat, false, onEat, Modifier.weight(1f))
+        }
+        if (activeRide != null) {
+            Gap(16)
+            Surface(shape = RoundedCornerShape(20.dp), color = Services.Ride, modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpenRide(activeRide.id) }) {
+                Column(Modifier.padding(18.dp)) {
+                    Text(activeRide.label, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Text("Vers ${activeRide.dropoff.address}. Toucher pour suivre.", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
+                }
+            }
         }
         Gap(20)
         Surface(shape = RoundedCornerShape(20.dp), color = Brand.Navy, modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onParcel)) {

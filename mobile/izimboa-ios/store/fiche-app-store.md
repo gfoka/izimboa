@@ -29,7 +29,11 @@ Simple et sûr
 • Connexion par un code reçu sur WhatsApp : aucun mot de passe à retenir.
 • Livreurs vérifiés (pièce d'identité et photo).
 
-Bientôt dans Izimboa : Course (moto et voiture) et Manger.
+Louer une voiture
+• À l'heure, au jour ou au mois, avec ou sans chauffeur : choisissez dans le catalogue, avec photo et prix.
+• Vous avez une voiture ? Proposez-la pour la période de votre choix.
+
+Bientôt dans Izimboa : Manger.
 
 Une question ? contact@izimboa.com
 
@@ -46,6 +50,7 @@ Une question ? contact@izimboa.com
 Données collectées, toutes **liées à l'identité**, **sans pistage**, pour le **fonctionnement de l'app** :
 - Coordonnées : nom, numéro de téléphone (connexion, contact du livreur), e-mail facultatif.
 - Localisation : position précise, seulement quand on touche « Ma position » pour placer un lieu.
+- Photos : seulement si l'on propose une voiture en location (voiture, carte grise, pièce d'identité du propriétaire).
 - Contenu utilisateur : adresses de ramassage et de livraison, nom et téléphone du destinataire, description du colis.
 - Identifiants : identifiant de compte.
 Aucune publicité, aucun partage avec des courtiers de données.
@@ -56,8 +61,8 @@ Apple doit pouvoir se connecter. La connexion passe par un code WhatsApp : prév
 (e-mail + mot de passe, l'option « autre méthode » de la page de connexion) et l'indiquer dans « Informations de
 connexion ». Notes à l'examinateur :
 « Izimboa est un service de livraison de colis au Cameroun (Douala, Yaoundé). Connexion : sur la page Izimboa, choisir
-“Autre méthode”, puis l'e-mail et le mot de passe ci-dessus. Course et Manger sont annoncés “Bientôt” et ne sont pas
-encore commandables. »
+“Autre méthode”, puis l'e-mail et le mot de passe ci-dessus. Course permet de louer une voiture ; les trajets
+immédiats apparaissent quand leurs tarifs sont fixés. Manger est annoncé “Bientôt” et n'est pas encore commandable. »
 
 ## Captures
 
