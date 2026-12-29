@@ -1,38 +1,32 @@
 package com.izimboa.livreur.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.TwoWheeler
-import androidx.compose.material.icons.filled.Undo
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PersonOff
+import androidx.compose.material.icons.rounded.Pin
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.TwoWheeler
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,11 +34,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.izimboa.livreur.data.Ride
 import com.izimboa.livreur.data.RideOffer
@@ -64,32 +56,19 @@ fun RideOfferScreen(offer: RideOffer, receivedAt: Long, busy: Boolean, onAccept:
         onExpired()
     }
     Ring(offer.offerId)
-    Column(Modifier.fillMaxSize().background(Brand.Navy).statusBarsPadding().navigationBarsPadding().padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("NOUVEAU PASSAGER", style = MaterialTheme.typography.titleMedium, color = Brand.Sun)
-                Spacer(Modifier.height(6.dp))
-                Pill(if (offer.category == "MOTO") "MOTO" else "VOITURE", Brand.Sun, Brand.Navy)
-            }
-            Countdown(left, offer.secondsLeft.coerceAtLeast(1))
-        }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Spacer(Modifier.height(8.dp))
-            Text("Vous gagnez", style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.8f))
-            Text(fcfa(offer.driverEarningXaf), style = MaterialTheme.typography.displayLarge, color = Color.White)
-            Fact(vehicleIcon(offer.category), "${distance(offer.distanceToPickupMeters)} jusqu'au client")
-            Fact(Icons.Filled.Place, "Trajet de ${distance(offer.distanceMeters)}")
-            Stop("DÉPART", offer.pickup.address, offer.note, Brand.Sun)
-            Stop("ARRIVÉE", offer.dropoff.address, null, Color.White)
-        }
-        Spacer(Modifier.height(12.dp))
-        BigButton("ACCEPTER", onAccept, color = Brand.Go, contentColor = Color.White, icon = Icons.Filled.Check, loading = busy)
-        Spacer(Modifier.height(10.dp))
-        SecondaryButton("Refuser", onDecline, color = Color.White, enabled = !busy)
-    }
+    OfferLayout(
+        title = "Nouveau passager", badge = if (offer.category == "MOTO") "Moto" else "Voiture", left = left, total = offer.secondsLeft,
+        earning = offer.driverEarningXaf, vehicle = vehicleIcon(offer.category),
+        toPickup = distance(offer.distanceToPickupMeters) to "jusqu'au client", trip = distance(offer.distanceMeters) to "de trajet",
+        stops = listOf(
+            RouteStop("Départ", offer.pickup.address, offer.note, Brand.Sun),
+            RouteStop("Arrivée", offer.dropoff.address, null, Color.White),
+        ),
+        cash = 0, busy = busy, onAccept = onAccept, onDecline = onDecline,
+    )
 }
 
-private fun vehicleIcon(category: String) = if (category == "MOTO") Icons.Filled.TwoWheeler else Icons.Filled.DirectionsCar
+private fun vehicleIcon(category: String) = if (category == "MOTO") Icons.Rounded.TwoWheeler else Icons.Rounded.DirectionsCar
 
 class RideActions(
     val arrived: () -> Unit, val start: (String) -> Unit, val complete: () -> Unit,
@@ -106,7 +85,7 @@ fun RideScreen(r: Ride, busy: Boolean, message: String?, actions: RideActions) {
         !r.active -> RideDone(r, actions.close)
         mode == RideMode.CODE -> CodeScreen(
             hint = "Demandez au client le code à 4 chiffres affiché dans son application Izimboa.",
-            button = "DÉMARRER LE TRAJET", busy = busy, message = message, onSubmit = actions.start,
+            button = "Démarrer le trajet", busy = busy, message = message, onSubmit = actions.start,
             onBack = { mode = RideMode.MAIN; actions.dismiss() },
         )
         mode == RideMode.PROBLEM -> RideProblem(r, busy, onCancel = { actions.cancel(it) }, onBack = { mode = RideMode.MAIN })
@@ -119,94 +98,66 @@ private fun RideStep(r: Ride, busy: Boolean, message: String?, actions: RideActi
     val context = LocalContext.current
     val toClient = r.status != "ONGOING"
     val place = if (toClient) r.pickup else r.dropoff
-    Column(Modifier.fillMaxSize().background(Brand.Cloud).statusBarsPadding().navigationBarsPadding()) {
+    SystemBars(darkTop = true, darkBottom = false)
+    Column(Modifier.fillMaxSize().background(Brand.Cloud)) {
         StepHeader(r.reference, badge = null, first = "Client", second = "Arrivée", onSecond = !toClient)
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Card {
-                Text(
-                    when (r.status) { "ACCEPTED" -> "ALLEZ CHERCHER LE CLIENT"; "ARRIVED" -> "ATTENDEZ LE CLIENT"; else -> "CONDUISEZ LE CLIENT" },
-                    style = MaterialTheme.typography.bodyMedium, color = Brand.Slate,
-                )
-                Text(place.address, style = MaterialTheme.typography.headlineMedium, color = Brand.Navy)
-                if (toClient && r.note != null) Text(r.note, style = MaterialTheme.typography.titleMedium, color = Brand.Ink)
-                Text(r.clientName ?: "Client", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
-                Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    r.clientPhone?.let { phone ->
-                        RoundAction(Icons.Filled.Call, "Appeler", Brand.Navy) { dial(context, phone) }
-                        RoundAction(Icons.Filled.Chat, "WhatsApp", Brand.WhatsApp) { whatsapp(context, phone) }
-                    }
-                    RoundAction(Icons.Filled.Navigation, "Itinéraire", Brand.Sun) {
-                        navigate(context, place.lat, place.lng, mode = if (r.category == "MOTO") 'l' else 'd')
-                    }
-                }
-            }
-            Row(
-                Modifier.fillMaxWidth().background(Brand.SunSoft, RoundedCornerShape(20.dp)).padding(18.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            DestinationCard(
+                icon = if (toClient) Icons.Rounded.Person else Icons.Rounded.Flag,
+                action = when (r.status) { "ACCEPTED" -> "Allez chercher le client"; "ARRIVED" -> "Attendez le client"; else -> "Conduisez le client" },
+                address = place.address, landmark = if (toClient) r.note else null, who = r.clientName ?: "Client",
             ) {
-                Icon(Icons.Filled.Payments, contentDescription = null, tint = Brand.Navy, modifier = Modifier.size(34.dp))
-                Spacer(Modifier.width(12.dp))
-                Column {
-                    Text("À ENCAISSER À L'ARRIVÉE", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
-                    Text(fcfa(r.priceXaf), style = MaterialTheme.typography.headlineLarge, color = Brand.Navy)
-                    Text("dont ${fcfa(r.driverEarningXaf)} pour vous", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
+                r.clientPhone?.let { phone ->
+                    RoundAction(Icons.Rounded.Call, "Appeler", Brand.Navy, Modifier.weight(1f)) { dial(context, phone) }
+                    RoundAction(Icons.AutoMirrored.Rounded.Chat, "WhatsApp", Brand.WhatsApp, Modifier.weight(1f)) { whatsapp(context, phone) }
+                }
+                RoundAction(Icons.Rounded.Navigation, "Itinéraire", Brand.Sun, Modifier.weight(1f), contentColor = Brand.Navy) {
+                    navigate(context, place.lat, place.lng, mode = if (r.category == "MOTO") 'l' else 'd')
                 }
             }
+            CashCard("À encaisser à l'arrivée", r.priceXaf, "dont ${fcfa(r.driverEarningXaf)} pour vous")
+            if (toClient) InfoCard(Icons.Rounded.Flag, "Ensuite, arrivée à", r.dropoff.address)
             if (message != null) Banner(message, onClose = actions.dismiss)
         }
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        BottomBar {
             when (r.status) {
-                "ACCEPTED" -> BigButton("JE SUIS ARRIVÉ", actions.arrived, icon = Icons.Filled.Place, loading = busy)
-                "ARRIVED" -> BigButton("CODE DU CLIENT", onCode, icon = Icons.Filled.Person, enabled = !busy)
-                else -> BigButton("TRAJET TERMINÉ", actions.complete, color = Brand.Go, contentColor = Color.White, icon = Icons.Filled.CheckCircle, loading = busy)
+                "ACCEPTED" -> BigButton("Je suis arrivé", actions.arrived, icon = Icons.Rounded.Place, loading = busy)
+                "ARRIVED" -> BigButton("Saisir le code du client", onCode, icon = Icons.Rounded.Pin, enabled = !busy)
+                else -> BigButton("Trajet terminé", actions.complete, color = Brand.Go, contentColor = Color.White, icon = Icons.Rounded.CheckCircle, loading = busy)
             }
-            if (toClient) TextButton(onClick = onProblem, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Icon(Icons.Filled.Warning, contentDescription = null, tint = Brand.Stop)
-                Spacer(Modifier.width(8.dp))
-                Text("Signaler un problème", style = MaterialTheme.typography.titleMedium, color = Brand.Stop)
-            }
+            if (toClient) ProblemButton(onProblem)
         }
     }
 }
 
 @Composable
 private fun RideProblem(r: Ride, busy: Boolean, onCancel: (Boolean) -> Unit, onBack: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().background(Brand.Cloud).statusBarsPadding().navigationBarsPadding().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        TextButton(onClick = onBack) { Text("← Retour", style = MaterialTheme.typography.titleMedium, color = Brand.Navy) }
-        Text("Que se passe-t-il ?", style = MaterialTheme.typography.headlineLarge, color = Brand.Navy)
-        if (r.status == "ARRIVED") {
-            Text("Appelez d'abord le client. S'il ne vient pas, le trajet est annulé.", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
-            SecondaryButton("Le client est absent", { onCancel(true) }, color = Brand.Stop, enabled = !busy)
+    BackHandler(onBack = onBack)
+    SystemBars(darkTop = false)
+    Column(Modifier.fillMaxSize().background(Brand.Cloud).statusBarsPadding()) {
+        BackTitle("Que se passe-t-il ?", onBack)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (r.status == "ARRIVED") {
+                Text("Appelez d'abord le client. S'il ne vient pas, le trajet est annulé.", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
+                ReasonRow(Icons.Rounded.PersonOff, "Le client est absent", enabled = !busy) { onCancel(true) }
+                Spacer(Modifier.height(8.dp))
+            }
+            Text("Si vous ne pouvez pas faire ce trajet, un autre chauffeur est cherché tout de suite.", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
+            ReasonRow(Icons.Rounded.Block, "Je ne peux pas faire ce trajet", enabled = !busy) { onCancel(false) }
         }
-        Text("Si vous ne pouvez pas faire ce trajet, un autre chauffeur est cherché tout de suite.", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
-        SecondaryButton("Je ne peux pas faire ce trajet", { onCancel(false) }, color = Brand.Stop, enabled = !busy)
     }
 }
 
 @Composable
 private fun RideDone(r: Ride, onClose: () -> Unit) {
     val ok = r.status == "COMPLETED"
-    Column(
-        Modifier.fillMaxSize().background(if (ok) Brand.Go else Brand.Navy).statusBarsPadding().navigationBarsPadding().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(Modifier.weight(1f))
-        Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.Undo, contentDescription = null, tint = Color.White, modifier = Modifier.size(120.dp))
-        Spacer(Modifier.height(16.dp))
-        Text(if (ok) "Trajet terminé !" else "Trajet annulé", style = MaterialTheme.typography.displayMedium, color = Color.White, textAlign = TextAlign.Center)
-        if (ok) {
-            Spacer(Modifier.height(12.dp))
-            Text("Encaissez ${fcfa(r.priceXaf)} auprès du client.\nVotre gain : ${fcfa(r.driverEarningXaf)}.",
-                style = MaterialTheme.typography.titleMedium, color = Color.White, textAlign = TextAlign.Center)
-        }
-        Spacer(Modifier.weight(1f))
-        BigButton("TERMINER", onClose, color = Color.White, contentColor = if (ok) Brand.Go else Brand.Navy)
-    }
+    ResultScreen(
+        ok = ok, title = if (ok) "Trajet terminé !" else "Trajet annulé",
+        lines = if (ok) listOf("Encaissez auprès du client" to fcfa(r.priceXaf), "Votre gain" to fcfa(r.driverEarningXaf)) else emptyList(),
+        note = null, onClose = onClose,
+    )
 }
