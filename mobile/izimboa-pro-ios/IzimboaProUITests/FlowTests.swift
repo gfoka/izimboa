@@ -112,7 +112,7 @@ final class FlowTests: XCTestCase {
         fill("Numéro du document", "100200300")
         tap("Date d'expiration")
         tap("Valider la date")
-        see("Expire le")
+        XCTAssertTrue(button("Expire le").waitForExistence(timeout: 15), "date non reprise")
         shot("12b-document")
         tap("Envoyer ce document")
         tap("Selfie")

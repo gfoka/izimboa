@@ -41,7 +41,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Outils
         run: |
-          brew install xcodegen
+          # Téléchargement direct : Homebrew met dix minutes sur ces Mac.
+          curl -sSfL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          echo "a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
           xcodebuild -version
           xcrun simctl list devices available | grep -E "iPhone 1[6-9]" | head -5
       - name: Projet Xcode
@@ -68,6 +72,15 @@ jobs:
           name: izimboa-pro-ios-screens-${{ github.run_number }}
           path: ${{ runner.temp }}/screens
           retention-days: 30
+      # Relecture d'une pull request sans télécharger l'archive : les captures réduites, en base64.
+      - name: Captures dans le journal
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          cd "$RUNNER_TEMP/screens"
+          for f in *.png; do
+            sips -s format jpeg -s formatOptions 70 --resampleWidth 560 "$f" --out "$RUNNER_TEMP/small.jpg" > /dev/null
+            echo "CAPTURE $f $(base64 -i "$RUNNER_TEMP/small.jpg" | tr -d '\n')"
+          done
       - name: Déposer les captures dans play-uploads
         if: github.event_name != 'pull_request'
         working-directory: .
