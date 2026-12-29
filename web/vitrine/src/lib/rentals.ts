@@ -32,10 +32,16 @@ export const allowsDriver = (c: RentalCar) => c.driverOption !== "NEVER";
 export const allowsNoDriver = (c: RentalCar) => c.driverOption !== "REQUIRED";
 export const carPhotoUrl = (c: RentalCar) => `${API_URL}/v1/rentals/vehicles/${encodeURIComponent(c.id)}/photo`;
 
+/** L'API refuse un début déjà passé : une location qui commence aujourd'hui part de maintenant, sinon de 8 h (heure de Douala). */
+export function rentalStart(day: string, now = new Date()): string {
+  const morning = new Date(`${day}T08:00:00+01:00`);
+  return (morning < now ? now : morning).toISOString();
+}
+
 /** Voitures vérifiées, et libres sur la période si une date est choisie. Liste vide tant que la location est fermée. */
 export async function fetchRentalCars(period: RentalPeriod, signal: AbortSignal): Promise<RentalCar[]> {
   const query = period.start
-    ? `?${new URLSearchParams({ startAt: `${period.start}T08:00:00+01:00`, unit: period.unit, quantity: String(period.quantity) })}`
+    ? `?${new URLSearchParams({ startAt: rentalStart(period.start), unit: period.unit, quantity: String(period.quantity) })}`
     : "";
   const res = await fetch(`${API_URL}/v1/rentals/vehicles${query}`, { signal });
   if (!res.ok) throw new Error(`catalogue : ${res.status}`);

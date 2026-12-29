@@ -10,7 +10,10 @@ type DriverChoice = "any" | "with" | "without";
 type Mode = "with" | "without";
 const UNITS: RentalUnit[] = ["HOUR", "DAY", "MONTH"];
 
-const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Douala" }).format(new Date());
+/** Limites de l'API : début dans l'année, 12 mois au plus. */
+const maxQuantity = (unit: RentalUnit) => (unit === "MONTH" ? 12 : 31);
+const dayIn = (days: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Douala" }).format(Date.now() + days * 86_400_000);
+type DateRange = { min: string; max: string };
 const carName = (c: RentalCar) => [c.name, c.year].filter(Boolean).join(" ");
 
 /**
@@ -26,7 +29,7 @@ export function RentalCatalog({ t, lang, privacyHref, samples }: { t: RentalBloc
   const [mode, setMode] = useState<Mode>("with");
   const [category, setCategory] = useState("");
   const [seats, setSeats] = useState(0);
-  const [minDate, setMinDate] = useState<string>();
+  const [range, setRange] = useState<DateRange>();
   const [selected, setSelected] = useState<RentalCar | null>(null);
   const [released, setReleased] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
@@ -34,13 +37,15 @@ export function RentalCatalog({ t, lang, privacyHref, samples }: { t: RentalBloc
   selectedRef.current = selected;
 
   // La date du jour est lue dans le navigateur : la page est générée longtemps avant la visite.
-  useEffect(() => setMinDate(today()), []);
+  useEffect(() => setRange({ min: dayIn(0), max: dayIn(365) }), []);
 
   useEffect(() => {
     if (samples) return;
     const abort = new AbortController();
     setStatus("loading");
-    fetchRentalCars(period, abort.signal)
+    // Date en cours de frappe, passée ou trop lointaine : on garde tout le catalogue au lieu d'une erreur.
+    const valid = period.start >= dayIn(0) && period.start <= dayIn(365);
+    fetchRentalCars(valid ? period : { ...period, start: "" }, abort.signal)
       .then((found) => {
         if (abort.signal.aborted) return;
         setCars(found);
@@ -83,7 +88,7 @@ export function RentalCatalog({ t, lang, privacyHref, samples }: { t: RentalBloc
         {samples && <p className="sample-notice">{t.sampleNotice}</p>}
 
         <div className="car-filters" role="group" aria-label={t.filtersLabel}>
-          <PeriodFields id="rc" t={t} period={period} onChange={setPeriod} minDate={minDate} />
+          <PeriodFields id="rc" t={t} period={period} onChange={setPeriod} range={range} />
           <div className="field">
             <label htmlFor="rc-driver">{t.driver.label}</label>
             <select id="rc-driver" value={driver} onChange={(e) => {
@@ -144,7 +149,7 @@ export function RentalCatalog({ t, lang, privacyHref, samples }: { t: RentalBloc
             onMode={setMode}
             period={period}
             onPeriod={setPeriod}
-            minDate={minDate}
+            range={range}
             preview={samples !== undefined}
           />
         </div>
@@ -154,12 +159,12 @@ export function RentalCatalog({ t, lang, privacyHref, samples }: { t: RentalBloc
 }
 
 /** Début et durée : les mêmes champs filtrent le catalogue et remplissent la demande. */
-function PeriodFields({ id, t, period, onChange, minDate, required = false }: {
+function PeriodFields({ id, t, period, onChange, range, required = false }: {
   id: string;
   t: RentalBlock;
   period: RentalPeriod;
   onChange: (p: RentalPeriod) => void;
-  minDate?: string;
+  range?: DateRange;
   required?: boolean;
 }) {
   const f = t.form;
@@ -167,15 +172,18 @@ function PeriodFields({ id, t, period, onChange, minDate, required = false }: {
     <>
       <div className="field">
         <label htmlFor={`${id}-start`}>{f.start}</label>
-        <input id={`${id}-start`} type="date" required={required} min={minDate} value={period.start} onChange={(e) => onChange({ ...period, start: e.target.value })} />
+        <input id={`${id}-start`} type="date" required={required} min={range?.min} max={range?.max} value={period.start} onChange={(e) => onChange({ ...period, start: e.target.value })} />
       </div>
       <div className="field">
         <label htmlFor={`${id}-quantity`}>{f.duration}</label>
         <span className="duration">
           <select id={`${id}-quantity`} value={period.quantity} onChange={(e) => onChange({ ...period, quantity: Number(e.target.value) })}>
-            {Array.from({ length: 31 }, (_, i) => i + 1).map((n) => <option key={n}>{n}</option>)}
+            {Array.from({ length: maxQuantity(period.unit) }, (_, i) => i + 1).map((n) => <option key={n}>{n}</option>)}
           </select>
-          <select aria-label={f.unit} value={period.unit} onChange={(e) => onChange({ ...period, unit: e.target.value as RentalUnit })}>
+          <select aria-label={f.unit} value={period.unit} onChange={(e) => {
+            const unit = e.target.value as RentalUnit;
+            onChange({ ...period, unit, quantity: Math.min(period.quantity, maxQuantity(unit)) });
+          }}>
             {UNITS.map((u) => <option key={u} value={u}>{f.units[u]}</option>)}
           </select>
         </span>
@@ -242,7 +250,7 @@ function CarCard({ car, t, lang, chosen, onChoose }: { car: RentalCar; t: Rental
   );
 }
 
-function RequestForm({ t, lang, privacyHref, car, onClear, mode: wanted, onMode, period, onPeriod, minDate, preview }: {
+function RequestForm({ t, lang, privacyHref, car, onClear, mode: wanted, onMode, period, onPeriod, range, preview }: {
   t: RentalBlock;
   lang: Lang;
   privacyHref: string;
@@ -252,7 +260,7 @@ function RequestForm({ t, lang, privacyHref, car, onClear, mode: wanted, onMode,
   onMode: (m: Mode) => void;
   period: RentalPeriod;
   onPeriod: (p: RentalPeriod) => void;
-  minDate?: string;
+  range?: DateRange;
   preview: boolean;
 }) {
   const f = t.form;
@@ -319,7 +327,7 @@ function RequestForm({ t, lang, privacyHref, car, onClear, mode: wanted, onMode,
         {mode === "without" && <small>{f.withoutNote}</small>}
       </div>
       <div className="field-row">
-        <PeriodFields id="rf" t={t} period={period} onChange={onPeriod} minDate={minDate} required />
+        <PeriodFields id="rf" t={t} period={period} onChange={onPeriod} range={range} required />
       </div>
       <div className="field-row">
         <div className="field">
