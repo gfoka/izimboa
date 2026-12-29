@@ -1,0 +1,6 @@
+IzimboaPro.xcodeproj/
+IzimboaPro/Info.plist
+IzimboaPro/IzimboaPro.entitlements
+build/
+DerivedData/
+*.xcresult

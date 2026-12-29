@@ -39,7 +39,7 @@ final class Auth: NSObject, ObservableObject {
     }
 
     /// Session de démonstration (captures d'écran), sans réseau.
-    init(demo: Session) {
+    init(demo: Session?) {
         super.init()
         session = demo
     }
@@ -106,6 +106,12 @@ final class Auth: NSObject, ObservableObject {
         let value = await task.value
         refreshing = nil
         return value
+    }
+
+    /// Force un nouveau jeton : un rôle vient d'être donné ou retiré (Izimboa Pro, après la validation du dossier).
+    func reloadRoles() async {
+        tokens?.expiresAt = .distantPast
+        _ = await accessToken()
     }
 
     // ---- Interne ----
