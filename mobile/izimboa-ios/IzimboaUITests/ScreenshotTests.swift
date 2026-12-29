@@ -11,7 +11,7 @@ final class ScreenshotTests: XCTestCase {
         if largeText { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"] }
         app.launch()
         // Sur une machine lente, l'application met parfois plus de temps à s'afficher que le délai ci-dessous.
-        XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 60), "Écran vide : \(screen)")
+        XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 180), "Écran vide : \(screen)")
         sleep(UInt32(wait))
         let image = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: image)
