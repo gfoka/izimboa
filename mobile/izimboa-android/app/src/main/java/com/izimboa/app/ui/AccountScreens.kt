@@ -3,19 +3,30 @@ package com.izimboa.app.ui
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Mail
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,11 +34,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.izimboa.app.BuildConfig
+import com.izimboa.app.R
 
 const val SUPPORT_EMAIL = "contact@izimboa.com"
 
@@ -36,14 +48,28 @@ const val SUPPORT_EMAIL = "contact@izimboa.com"
 fun LoginScreen(reason: String, error: String?, onLogin: () -> Unit, onBack: (() -> Unit)?) {
     Column(Modifier.fillMaxSize().background(Brand.Cloud)) {
         ScreenHeader("Connexion", onBack)
-        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Connectez-vous avec votre numéro", style = MaterialTheme.typography.headlineMedium, color = Brand.Navy)
-            Text("$reason Vous recevez un code sur WhatsApp : pas de mot de passe à retenir.", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
-            error?.let { Banner(it) }
-            Gap(8)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Box(Modifier.size(104.dp).background(Color.White, RoundedCornerShape(32.dp)).border(1.dp, Brand.Line, RoundedCornerShape(32.dp)), contentAlignment = Alignment.Center) {
+                Image(painterResource(R.drawable.ic_symbol), contentDescription = "Izimboa", modifier = Modifier.size(72.dp))
+            }
+            Gap(24)
+            Text("Connectez-vous avec votre numéro", style = MaterialTheme.typography.headlineLarge, color = Brand.Navy, textAlign = TextAlign.Center)
+            Gap(10)
+            Text(reason, style = MaterialTheme.typography.bodyLarge, color = Brand.Slate, textAlign = TextAlign.Center)
+            Gap(24)
+            Card {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(Icons.AutoMirrored.Rounded.Chat, Brand.Go, Brand.GoSoft)
+                    Text("Vous recevez un code sur WhatsApp. Aucun mot de passe à retenir.", style = MaterialTheme.typography.bodyMedium, color = Brand.Ink, modifier = Modifier.padding(start = 14.dp))
+                }
+            }
+            error?.let { Gap(14); Banner(it) }
+            Gap(16)
+        }
+        BottomBar {
             BigButton("Recevoir mon code WhatsApp", onClick = onLogin, color = Brand.WhatsApp, contentColor = Color.White)
             Text("En continuant, vous acceptez les conditions d'utilisation et la politique de confidentialité d'Izimboa.",
-                style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
+                style = MaterialTheme.typography.bodySmall, color = Brand.Slate, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -54,63 +80,52 @@ fun AccountScreen(name: String?, phone: String?, signedIn: Boolean, onLogin: () 
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().background(Brand.Cloud)) {
         ScreenHeader("Mon compte", onBack = null)
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Card {
-                if (signedIn) {
-                    Text(name ?: "Client Izimboa", style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
-                    phone?.let { Text(formatPhone(it), style = MaterialTheme.typography.bodyLarge, color = Brand.Slate) }
-                } else {
-                    Text("Vous n'êtes pas connecté", style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
-                    BigButton("Se connecter", onClick = onLogin)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (signedIn) Card {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Avatar(name)
+                    Column(Modifier.padding(start = 16.dp)) {
+                        Text(name ?: "Client Izimboa", style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
+                        phone?.let { Text(formatPhone(it), style = MaterialTheme.typography.bodyLarge, color = Brand.Slate) }
+                    }
                 }
+            } else Card(color = Brand.Navy, spacing = 14.dp) {
+                Text("Vous n'êtes pas connecté", style = MaterialTheme.typography.titleLarge, color = Color.White)
+                Text("Votre numéro WhatsApp suffit pour commander et retrouver vos envois.", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
+                BigButton("Se connecter", onClick = onLogin)
             }
-            Card {
+            Card(spacing = 4.dp) {
                 SectionTitle("Besoin d'aide ?")
-                Text("Écrivez-nous à $SUPPORT_EMAIL ou par le formulaire de contact du site.", style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
-                SecondaryButton("Écrire un e-mail", { open(context, "mailto:$SUPPORT_EMAIL", Intent.ACTION_SENDTO) })
-                SecondaryButton("Formulaire de contact", { open(context, "https://izimboa.com/cm/fr/contact/") })
+                LinkRow(Icons.Rounded.Mail, "Écrire un e-mail", SUPPORT_EMAIL) { open(context, "mailto:$SUPPORT_EMAIL", Intent.ACTION_SENDTO) }
+                LinkRow(Icons.Rounded.SupportAgent, "Formulaire de contact", "Sur izimboa.com") { open(context, "https://izimboa.com/cm/fr/contact/") }
             }
-            Card {
+            Card(spacing = 4.dp) {
                 SectionTitle("À propos")
-                LinkLine("Politique de confidentialité") { open(context, "https://izimboa.com/cm/fr/confidentialite/") }
-                LinkLine("Supprimer mon compte et mes données") { open(context, "https://izimboa.com/cm/fr/confidentialite/#suppression-compte") }
-                LinkLine("Site izimboa.com") { open(context, "https://izimboa.com/cm/fr/") }
-                Text("Izimboa ${BuildConfig.VERSION_NAME} · Data Engineering Consulting, Douala", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
+                LinkRow(Icons.Rounded.Language, "Site izimboa.com") { open(context, "https://izimboa.com/cm/fr/") }
+                LinkRow(Icons.Rounded.Shield, "Politique de confidentialité") { open(context, "https://izimboa.com/cm/fr/confidentialite/") }
+                LinkRow(Icons.Rounded.Delete, "Supprimer mon compte et mes données", tint = Brand.Stop, background = Brand.StopSoft) { open(context, "https://izimboa.com/cm/fr/confidentialite/#suppression-compte") }
             }
-            if (signedIn) SecondaryButton("Se déconnecter", onLogout, color = Brand.Stop)
+            if (signedIn) SecondaryButton("Se déconnecter", onLogout, icon = Icons.AutoMirrored.Rounded.Logout)
+            Text("Izimboa ${BuildConfig.VERSION_NAME} · Data Engineering Consulting, Douala", style = MaterialTheme.typography.bodySmall, color = Brand.Slate,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Gap(8)
         }
     }
-}
-
-@Composable
-private fun LinkLine(text: String, onClick: () -> Unit) {
-    Text(text, style = MaterialTheme.typography.bodyLarge, color = Brand.Navy,
-        modifier = Modifier.clickableNoRipple(onClick).padding(vertical = 6.dp))
 }
 
 /** Service pas encore ouvert (décidé par le serveur pour Course ; Manger plus tard). */
 @Composable
 fun ComingSoonScreen(service: String, onBack: () -> Unit) {
     val ride = service == "Course"
-    val icon: ImageVector = if (ride) Icons.Filled.DirectionsCar else Icons.Filled.Restaurant
-    val color = if (ride) Services.Ride else Services.Eat
     Column(Modifier.fillMaxSize().background(Brand.Cloud)) {
         ScreenHeader(service, onBack)
-        Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Box(Modifier.size(84.dp).background(color.copy(alpha = 0.12f), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(44.dp))
-            }
-            Gap(20)
-            Text("$service arrive bientôt", style = MaterialTheme.typography.headlineMedium, color = Brand.Navy, textAlign = TextAlign.Center)
-            Gap(10)
-            Text(
-                if (ride) "Commander une moto ou une voiture avec un prix fixe, un chauffeur vérifié et le trajet suivi en direct."
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+            EmptyState(
+                icon = if (ride) Icons.Rounded.DirectionsCar else Icons.Rounded.Restaurant, title = "$service arrive bientôt",
+                text = if (ride) "Commander une moto ou une voiture avec un prix fixe, un chauffeur vérifié et le trajet suivi en direct."
                 else "Commander auprès des restaurants de votre quartier et suivre votre repas jusqu'à votre porte.",
-                style = MaterialTheme.typography.bodyLarge, color = Brand.Slate, textAlign = TextAlign.Center,
-            )
-            Gap(24)
-            SecondaryButton("Retour à l'accueil", onBack)
+                tint = if (ride) Services.Ride else Services.Eat, background = if (ride) Color(0xFFDFE9FF) else Color(0xFFFDE7EB),
+            ) { SecondaryButton("Retour à l'accueil", onBack) }
         }
     }
 }

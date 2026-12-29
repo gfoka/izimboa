@@ -1,34 +1,44 @@
 package com.izimboa.app.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -46,9 +56,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.izimboa.app.data.Api
 import com.izimboa.app.data.ApiException
@@ -94,9 +105,8 @@ fun CatalogList(
     api: Api, cars: List<RentalCar>?, error: String?, period: RentalPeriod, onPeriod: (RentalPeriod) -> Unit, city: String?, onCity: (String?) -> Unit,
     onOpen: (RentalCar) -> Unit, onDescribe: () -> Unit,
 ) {
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
-            Gap(8)
             Card {
                 PeriodPicker(period, onPeriod)
                 Chips(listOf<Pair<String?, String>>(null to "Toutes les villes") + CarTypes.cities.map { it to it }, city, onCity)
@@ -104,7 +114,7 @@ fun CatalogList(
         }
         error?.let { item { Banner(it) } }
         when {
-            cars == null -> item { Text("Recherche des voitures libres…", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate) }
+            cars == null -> item { Loading("Recherche des voitures libres…") }
             cars.isEmpty() && error == null -> item { Text("Aucune voiture libre sur cette période. Changez les dates, ou décrivez-nous votre besoin.", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate) }
             else -> items(cars, key = { it.id }) { CarCard(api, it, period) { onOpen(it) } }
         }
@@ -121,17 +131,27 @@ fun CatalogList(
 
 @Composable
 private fun CarCard(api: Api, c: RentalCar, period: RentalPeriod, onClick: () -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = Color.White, shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
+    val shape = RoundedCornerShape(24.dp)
+    Surface(onClick = onClick, shape = shape, color = Color.White, border = BorderStroke(1.dp, Brand.Line), modifier = Modifier.fillMaxWidth()) {
         Column {
-            CarPhoto(api, c.id, c.hasPhoto, c.name, Modifier.fillMaxWidth().height(180.dp))
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(c.name, style = MaterialTheme.typography.titleLarge, color = Brand.Navy, modifier = Modifier.weight(1f))
-                    Pill(CarTypes.driverOptions[c.driverOption]?.let { if (c.driverOption == "OPTIONAL") "Chauffeur au choix" else it } ?: "", Brand.SunSoft, Brand.Navy)
+            Box {
+                CarPhoto(api, c.id, c.hasPhoto, c.name, Modifier.fillMaxWidth().height(180.dp))
+                Box(Modifier.padding(12.dp)) {
+                    Pill(CarTypes.driverOptions[c.driverOption]?.let { if (c.driverOption == "OPTIONAL") "Chauffeur au choix" else it } ?: "", Color.White, Brand.Navy)
                 }
+            }
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(c.name, style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
                 Text(listOf(c.city, c.features).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
+                Gap(6)
                 val total = c.estimate(period.unit, period.quantity, c.driverOption == "REQUIRED")
-                Text(if (total != null) "${fcfa(total)} pour ${period.unit.duration(period.quantity)}" else "Prix sur demande", style = MaterialTheme.typography.titleMedium, color = Services.Ride)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(if (total != null) fcfa(total) else "Prix sur demande", style = MaterialTheme.typography.headlineSmall, color = Brand.Navy)
+                        if (total != null) Text("pour ${period.unit.duration(period.quantity)}", style = MaterialTheme.typography.bodySmall, color = Brand.Slate)
+                    }
+                    IconTile(Icons.AutoMirrored.Rounded.ArrowForward, Color.White, Services.Ride, 44.dp)
+                }
             }
         }
     }
@@ -153,8 +173,9 @@ fun <T> Chips(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit
         options.forEach { (value, label) ->
             FilterChip(
                 selected = value == selected, onClick = { onSelect(value) },
-                label = { Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp)) },
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Brand.Navy, selectedLabelColor = Color.White),
+                label = { Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 4.dp, vertical = 11.dp)) },
+                shape = CircleShape, border = FilterChipDefaults.filterChipBorder(enabled = true, selected = value == selected, borderColor = Brand.Line),
+                colors = FilterChipDefaults.filterChipColors(containerColor = Color.White, labelColor = Brand.Ink, selectedContainerColor = Brand.Navy, selectedLabelColor = Color.White),
             )
         }
     }
@@ -164,9 +185,17 @@ fun <T> Chips(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit
 fun Stepper(label: String, value: String, canLess: Boolean, canMore: Boolean, onLess: () -> Unit, onMore: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, color = Brand.Slate, modifier = Modifier.weight(1f))
-        IconButton(onLess, enabled = canLess) { Icon(Icons.Filled.Remove, contentDescription = "$label : moins", tint = if (canLess) Brand.Navy else Brand.Line) }
-        Text(value, style = MaterialTheme.typography.titleMedium, color = Brand.Navy)
-        IconButton(onMore, enabled = canMore) { Icon(Icons.Filled.Add, contentDescription = "$label : plus", tint = if (canMore) Brand.Navy else Brand.Line) }
+        StepButton(Icons.Rounded.Remove, "$label : moins", canLess, onLess)
+        Text(value, style = MaterialTheme.typography.titleMedium, color = Brand.Navy, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 92.dp))
+        StepButton(Icons.Rounded.Add, "$label : plus", canMore, onMore)
+    }
+}
+
+@Composable
+private fun StepButton(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    FilledIconButton(onClick, enabled = enabled, modifier = Modifier.size(44.dp),
+        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Brand.BlueSoft, contentColor = Brand.Navy, disabledContainerColor = Brand.Cloud, disabledContentColor = Color(0xFFA9B4C2))) {
+        Icon(icon, contentDescription = label)
     }
 }
 
@@ -176,7 +205,9 @@ fun DateField(label: String, value: LocalDate?, onChange: (LocalDate) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, color = Brand.Slate, modifier = Modifier.weight(1f))
-        OutlinedButton(onClick = { open = true }, shape = RoundedCornerShape(14.dp)) {
+        OutlinedButton(onClick = { open = true }, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Brand.Line), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
+            Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Brand.Slate, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
             Text(value?.let { formatDay(it) } ?: "Choisir", style = MaterialTheme.typography.titleMedium, color = Brand.Navy)
         }
     }
@@ -216,7 +247,7 @@ fun CarScreen(api: Api, car: RentalCar, period: RentalPeriod, onRequest: () -> U
                         style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
                 }
                 Card {
-                    SectionTitle("Prix")
+                    SectionTitle("Prix", icon = Icons.Rounded.Payments)
                     RentalUnit.entries.forEach { u -> car.price(u)?.let { PriceLine("Par ${u.one}", fcfa(it)) } }
                     if (RentalUnit.entries.all { car.price(it) == null }) Text("Sur demande : nous vous répondons avec un prix.", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
                     if (car.driverOption != "NEVER") RentalUnit.entries.forEach { u -> car.driverPrice(u)?.takeIf { it > 0 }?.let { PriceLine("Chauffeur, par ${u.one}", "+ ${fcfa(it)}") } }
@@ -224,7 +255,7 @@ fun CarScreen(api: Api, car: RentalCar, period: RentalPeriod, onRequest: () -> U
                 }
             }
         }
-        Column(Modifier.background(Color.White).navigationBarsPadding().padding(16.dp)) { BigButton("Louer cette voiture", onRequest) }
+        BottomBar { BigButton("Louer cette voiture", onRequest) }
     }
 }
 
@@ -261,11 +292,11 @@ fun RentalRequestScreen(api: Api, car: RentalCar?, initial: RentalPeriod, name: 
                 Field(note, { note = it.take(500) }, "Quelle voiture, pour quoi faire ?", placeholder = "Ex. 4x4 pour 5 personnes, voyage à Kribi", singleLine = false)
             }
             Card {
-                SectionTitle("Période")
+                SectionTitle("Période", icon = Icons.Rounded.CalendarMonth)
                 PeriodPicker(period) { period = it }
             }
             Card {
-                SectionTitle("Qui conduit ?")
+                SectionTitle("Qui conduit ?", icon = Icons.Rounded.Person)
                 when (car?.driverOption) {
                     "REQUIRED" -> Text("Le chauffeur vient avec la voiture. Son nom vous est donné avec l'offre.", style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
                     "NEVER" -> Text("Cette voiture se loue sans chauffeur.", style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
@@ -289,7 +320,7 @@ fun RentalRequestScreen(api: Api, car: RentalCar?, initial: RentalPeriod, name: 
             }
             error?.let { Banner(it) { error = null } }
         }
-        Column(Modifier.background(Color.White).navigationBarsPadding().padding(16.dp)) {
+        BottomBar {
             BigButton("Envoyer ma demande", loading = busy, onClick = {
                 error = problem()
                 if (error != null) return@BigButton
@@ -325,7 +356,7 @@ fun RentalScreen(api: Api, id: String, onBack: () -> Unit) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             val r = rental
             if (r != null) RentalDetails(r, busy, error, onAccept = { act { api.acceptRental(r.id) } }, onCancel = { act { api.cancelRental(r.id) } })
-            else Box(Modifier.padding(16.dp)) { if (error != null) Banner(error!!) else Text("Chargement…", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate) }
+            else Box(Modifier.padding(16.dp)) { if (error != null) Banner(error!!) else Loading() }
         }
     }
 }
@@ -336,8 +367,8 @@ fun RentalDetails(r: Rental, busy: Boolean, error: String?, onAccept: () -> Unit
     var confirmCancel by remember { mutableStateOf(false) }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         error?.let { Banner(it) }
-        Card {
-            Text(r.label, style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
+        Card(color = when (r.status) { "PROPOSED" -> Brand.SunSoft; "ACCEPTED" -> Brand.GoSoft; else -> Color.White }) {
+            Text(r.label, style = MaterialTheme.typography.headlineSmall, color = Brand.Navy)
             Text(when (r.status) {
                 "REQUESTED" -> "Izimboa vérifie la voiture et prépare votre offre. Revenez ici pour la voir."
                 "PROPOSED" -> "Lisez le prix et les conditions, puis acceptez pour réserver."
@@ -345,7 +376,7 @@ fun RentalDetails(r: Rental, busy: Boolean, error: String?, onAccept: () -> Unit
                 "DECLINED" -> r.reason ?: "Cette demande n'a pas pu aboutir."
                 "COMPLETED" -> "Merci d'avoir loué avec Izimboa."
                 else -> "Vous avez annulé cette demande."
-            }, style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
+            }, style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
         }
         Card {
             Text(r.vehicleName ?: "Véhicule à trouver", style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
@@ -355,14 +386,14 @@ fun RentalDetails(r: Rental, busy: Boolean, error: String?, onAccept: () -> Unit
             r.pickupAddress?.let { StopLine("Remise de la voiture", it, r.note, Services.Ride) }
         }
         Card {
-            SectionTitle("Qui conduit")
+            SectionTitle("Qui conduit", icon = Icons.Rounded.Person)
             val d = r.drivenBy
             Text(when { d != null -> d.name; r.withDriver -> "Chauffeur donné avec l'offre"; else -> "Vous" }, style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
             d?.permit?.let { Text("Permis n° $it", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate) }
-            d?.phone?.let { phone -> RoundAction(Icons.Filled.Call, "Appeler", Services.Ride) { dial(context, phone) } }
+            d?.phone?.let { phone -> RoundAction(Icons.Rounded.Call, "Appeler", Services.Ride) { dial(context, phone) } }
         }
         Card {
-            SectionTitle("Prix")
+            SectionTitle("Prix", icon = Icons.Rounded.Payments)
             if (r.priceXaf != null) {
                 PriceLine("Location", fcfa(r.priceXaf), strong = true)
                 r.depositXaf?.takeIf { it > 0 }?.let { PriceLine("Caution, rendue au retour", fcfa(it)) }

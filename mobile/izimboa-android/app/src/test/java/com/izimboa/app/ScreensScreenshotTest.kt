@@ -1,5 +1,19 @@
 package com.izimboa.app
 
+import com.izimboa.app.data.Delivery
+import com.izimboa.app.data.Stop
+import com.izimboa.app.data.Pricing
+import com.izimboa.app.ui.DeliveryDetails
+import com.izimboa.app.ui.OptionRow
+import com.izimboa.app.ui.Banner
+import com.izimboa.app.ui.Brand
+import com.izimboa.app.ui.Loading
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -104,4 +118,29 @@ class ScreensScreenshotTest {
         OwnedCarScreen(OwnedCar("v1", "Toyota Prado", city = "Douala", plate = "LT 123 AB", dayPriceXaf = 60000, availableFrom = "2026-12-01",
             availableTo = "2027-02-28", status = "DRAFT", photos = listOf("VEHICLE"), missingPhotos = listOf("REGISTRATION", "OWNER_ID")), false, null, {}, {}, { _, _ -> }, {}, {})
     }
+
+    private val parcel = Delivery(
+        id = "d1", reference = "IZ-7K3P9Q", status = "ASSIGNED", trackingUrl = "https://delivery.izimboa.com/s/x", pickup = Stop(4.0511, 9.7679, "Rue Joss, Akwa", "Face à la pharmacie du Port"),
+        dropoff = Stop(4.088, 9.75, "Bonamoussadi, carrefour Kotto", "Portail bleu"), recipientName = "Awa Ngo", recipientPhone = "+237677123456",
+        packageDescription = "Une paire de chaussures", pricing = Pricing(basePrice = 1500, codCommission = 225, codAmount = 15000, totalFee = 1725), handoverCode = "4821",
+    )
+    @Test fun suiviColis() = shot("15-suivi-colis") { DeliveryDetails(parcel, live = true, justCreated = true, busy = false, error = null, {}, {}) }
+    @Test fun choixVehicule() = shot("16-choix") {
+        Column(Modifier.background(Brand.Cloud).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            OptionRow("MOTO", 800, true) {}
+            OptionRow("CAR", 2000, false) {}
+            Banner("Le prix a changé. Vérifiez-le avant de commander.") {}
+            Loading()
+        }
+    }
+    @Test fun nouveauClient() = shot("17-nouveau-client") {
+        HomeScreen(null, null, course = RideConfig(), activeRide = null, {}, {}, {}, {}, {}, {})
+    }
+    @Test fun nonConnecte() = shot("18-non-connecte") { AccountScreen(null, null, signedIn = false, onLogin = {}, onLogout = {}) }
+
+    // Petit téléphone (5 pouces) avec un texte agrandi dans les réglages.
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.15f) fun petitAccueil() = shot("19-petit-accueil") {
+        HomeScreen("Gilles", recent, course = RideConfig(ridesOpen = true, rentalsOpen = true), activeRide = ride, {}, {}, {}, {}, {}, {})
+    }
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.15f) fun petitSuivi() = shot("20-petit-suivi") { RideDetails(ride, true, false, null, {}, {}, {}, {}) }
 }

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,10 +20,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
@@ -102,15 +101,15 @@ fun PlacePicker(api: Api, title: String, initial: Picked?, pinColor: Color, onDo
 
     Column(Modifier.fillMaxSize().background(Brand.Cloud)) {
         ScreenHeader(title, onBack)
-        Column(Modifier.background(Color.White).padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
+        Column(Modifier.background(Brand.Cloud).padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it; message = null },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = Brand.Slate) },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = Brand.Slate) },
                 placeholder = { Text("Quartier, carrefour, commerce… ex. Carrefour Kotto") },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brand.Navy, unfocusedBorderColor = Brand.Line),
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brand.Navy, unfocusedBorderColor = Brand.Line, focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
                     scope.launch {
                         busy = true
@@ -126,8 +125,8 @@ fun PlacePicker(api: Api, title: String, initial: Picked?, pinColor: Color, onDo
                 AssistChip(
                     onClick = { locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)) },
                     label = { Text("Ma position") },
-                    leadingIcon = { Icon(Icons.Filled.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                    colors = AssistChipDefaults.assistChipColors(labelColor = Brand.Navy, leadingIconContentColor = Brand.Navy),
+                    leadingIcon = { Icon(Icons.Rounded.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = Color.White, labelColor = Brand.Navy, leadingIconContentColor = Brand.Navy),
                 )
                 AssistChip(
                     onClick = {
@@ -142,8 +141,8 @@ fun PlacePicker(api: Api, title: String, initial: Picked?, pinColor: Color, onDo
                         }
                     },
                     label = { Text("Coller une localisation") },
-                    leadingIcon = { Icon(Icons.Filled.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                    colors = AssistChipDefaults.assistChipColors(labelColor = Brand.Navy, leadingIconContentColor = Brand.Navy),
+                    leadingIcon = { Icon(Icons.Rounded.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = Color.White, labelColor = Brand.Navy, leadingIconContentColor = Brand.Navy),
                 )
             }
             message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Brand.Stop, modifier = Modifier.padding(top = 6.dp)) }
@@ -151,7 +150,7 @@ fun PlacePicker(api: Api, title: String, initial: Picked?, pinColor: Color, onDo
         Box(Modifier.weight(1f).fillMaxWidth()) {
             PickerMap(center, zoom, onMove = { current = it }, modifier = Modifier.fillMaxSize())
             // Épingle fixe au centre : on déplace la carte dessous.
-            Icon(Icons.Filled.Place, contentDescription = null, tint = pinColor,
+            Icon(Icons.Rounded.Place, contentDescription = null, tint = pinColor,
                 modifier = Modifier.align(Alignment.Center).offset(y = (-22).dp).size(48.dp))
             if (results.isNotEmpty()) {
                 Surface(shape = RoundedCornerShape(16.dp), shadowElevation = 6.dp, modifier = Modifier.padding(12.dp).fillMaxWidth()) {
@@ -166,12 +165,11 @@ fun PlacePicker(api: Api, title: String, initial: Picked?, pinColor: Color, onDo
                 }
             }
         }
-        Column(Modifier.background(Color.White).navigationBarsPadding().padding(16.dp)) {
+        BottomBar {
             Text(
                 if (label.isBlank()) "Cherchez le lieu ou déplacez la carte pour placer l'épingle." else "$label · glissez la carte pour ajuster",
                 style = MaterialTheme.typography.bodyMedium, color = Brand.Slate, maxLines = 2,
             )
-            Gap(10)
             BigButton("Valider ce lieu", onClick = { onDone(Picked(current, label.ifBlank { "Point sur la carte" })) }, loading = busy)
         }
     }

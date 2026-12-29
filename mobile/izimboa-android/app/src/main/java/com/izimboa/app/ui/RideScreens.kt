@@ -2,7 +2,6 @@ package com.izimboa.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,25 +10,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.icons.filled.TwoWheeler
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.TwoWheeler
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,16 +41,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.izimboa.app.data.Api
 import com.izimboa.app.data.ApiException
 import com.izimboa.app.data.LatLng
@@ -78,24 +76,23 @@ fun CourseScreen(
         ScreenHeader("Course", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (config.testing) Banner("Service en essai : seule l'équipe Izimboa le voit.", error = false)
-            if (config.ridesOpen) Entry(Icons.Filled.TwoWheeler, "Commander un trajet", "Moto ou voiture, tout de suite. Le prix est affiché avant de commander.", Services.Ride, Color.White, onRide)
+            if (config.ridesOpen) Entry(Icons.Rounded.TwoWheeler, "Commander un trajet", "Moto ou voiture, au prix affiché.", main = true, onRide)
             if (config.rentalsOpen) {
-                Entry(Icons.Filled.CalendarMonth, "Louer une voiture", "À l'heure, au jour ou au mois, avec ou sans chauffeur. Choisissez dans le catalogue.",
-                    if (config.ridesOpen) Color.White else Services.Ride, if (config.ridesOpen) Brand.Navy else Color.White, onCatalog)
-                Entry(Icons.Filled.Key, "Proposer ma voiture", "Vous la prêtez pour une période, aux prix que vous fixez.", Color.White, Brand.Navy, onMyCars)
+                Entry(Icons.Rounded.CalendarMonth, "Louer une voiture", "À l'heure, au jour ou au mois, avec ou sans chauffeur.", main = !config.ridesOpen, onCatalog)
+                Entry(Icons.Rounded.Key, "Proposer ma voiture", "Vous fixez la période et les prix.", main = false, onMyCars)
             }
             if (!config.ridesOpen && config.rentalsOpen) Text("Les trajets immédiats, en moto et en voiture, arrivent bientôt.",
                 style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
             if (rides.isNotEmpty()) {
-                SectionTitle("Mes trajets")
+                SectionTitle("Mes trajets", Modifier.padding(top = 10.dp))
                 rides.take(10).forEach { r ->
                     HistoryRow(vehicleIcon(r.category), "Vers ${r.dropoff.address}", "${formatDateTime(r.createdAt)} · ${fcfa(r.priceXaf)}", r.label, r.active) { onOpenRide(r.id) }
                 }
             }
             if (rentals.isNotEmpty()) {
-                SectionTitle("Mes locations")
+                SectionTitle("Mes locations", Modifier.padding(top = 10.dp))
                 rentals.take(10).forEach { r ->
-                    HistoryRow(Icons.Filled.CalendarMonth, r.vehicleName ?: "Véhicule à trouver", "${formatDateTime(r.startAt)} · ${r.duration}", r.label,
+                    HistoryRow(Icons.Rounded.CalendarMonth, r.vehicleName ?: "Véhicule à trouver", "${formatDateTime(r.startAt)} · ${r.duration}", r.label,
                         r.status == "PROPOSED" || r.status == "ACCEPTED") { onOpenRental(r.id) }
                 }
             }
@@ -105,34 +102,35 @@ fun CourseScreen(
 }
 
 @Composable
-private fun Entry(icon: ImageVector, title: String, text: String, color: Color, content: Color, onClick: () -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = color, shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(36.dp))
+private fun Entry(icon: ImageVector, title: String, text: String, main: Boolean, onClick: () -> Unit) {
+    Card(color = if (main) Services.Ride else Color.White, onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(icon, if (main) Services.Ride else Brand.Navy, if (main) Color.White else Brand.BlueSoft, 56.dp)
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(title, style = MaterialTheme.typography.titleLarge, color = content)
-                Text(text, style = MaterialTheme.typography.bodyMedium, color = content.copy(alpha = 0.85f))
+                Text(title, style = MaterialTheme.typography.titleLarge, color = if (main) Color.White else Brand.Navy)
+                Text(text, style = MaterialTheme.typography.bodyMedium, color = if (main) Color.White else Brand.Slate)
             }
-            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = content)
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = if (main) Color.White else Brand.Slate)
         }
     }
 }
 
 @Composable
 private fun HistoryRow(icon: ImageVector, title: String, sub: String, status: String, live: Boolean, onClick: () -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = Color.White, modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = Services.Ride, modifier = Modifier.size(28.dp))
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = Brand.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Card(onClick = onClick) {
+        Row(verticalAlignment = Alignment.Top) {
+            IconTile(icon, Services.Ride, Color(0xFFDFE9FF), 46.dp)
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = Brand.Navy, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(sub, style = MaterialTheme.typography.bodyMedium, color = Brand.Slate, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(status, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = if (live) Brand.Go else Brand.Slate)
+                Gap(8)
+                Pill(status, if (live) Brand.GoSoft else Brand.Cloud, if (live) Brand.Go else Brand.Slate, dot = live)
             }
         }
     }
 }
 
-fun vehicleIcon(category: String): ImageVector = if (category == "MOTO") Icons.Filled.TwoWheeler else Icons.Filled.DirectionsCar
+fun vehicleIcon(category: String): ImageVector = if (category == "MOTO") Icons.Rounded.TwoWheeler else Icons.Rounded.DirectionsCar
 
 private enum class RidePicking { NONE, PICKUP, DROPOFF }
 
@@ -177,20 +175,19 @@ fun NewRideScreen(api: Api, name: String?, myPhone: String?, onBack: () -> Unit,
         ScreenHeader("Commander un trajet", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Card {
-                SectionTitle("Départ")
-                PlaceButton(pickup, "Où le chauffeur vous retrouve-t-il ?", Brand.Navy, null) { picking = RidePicking.PICKUP }
-                SectionTitle("Arrivée")
+                SectionTitle("Votre trajet", icon = Icons.Rounded.Route)
+                PlaceButton(pickup, "Où êtes-vous ?", Brand.Navy, null) { picking = RidePicking.PICKUP }
                 PlaceButton(dropoff, "Où allez-vous ?", Services.Ride, null) { picking = RidePicking.DROPOFF }
                 Field(note, { note = it.take(300) }, "Repère au départ (facultatif)", placeholder = "Portail bleu, devant la pharmacie…")
                 if (myPhone == null) Field(phone, { phone = it }, "Votre téléphone", keyboard = KeyboardType.Phone, hint = "Le chauffeur vous appelle s'il ne vous trouve pas.")
             }
             Card {
-                SectionTitle("Moto ou voiture")
+                SectionTitle("Moto ou voiture", icon = Icons.Rounded.TwoWheeler)
                 val q = quote
                 when {
                     pickup == null || dropoff == null -> Text("Le prix s'affiche dès que le départ et l'arrivée sont choisis.", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
                     quoteError != null -> Text(quoteError!!, style = MaterialTheme.typography.bodyMedium, color = Brand.Stop)
-                    q == null -> Text("Calcul du prix…", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
+                    q == null -> Loading("Calcul du prix…")
                     else -> {
                         Text("Trajet de ${km(q.distanceMeters)}", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
                         q.options.forEach { o -> OptionRow(o.category, o.priceXaf, o.category == category) { category = o.category } }
@@ -200,7 +197,7 @@ fun NewRideScreen(api: Api, name: String?, myPhone: String?, onBack: () -> Unit,
             }
             error?.let { Banner(it) { error = null } }
         }
-        Column(Modifier.background(Color.White).navigationBarsPadding().padding(16.dp)) {
+        BottomBar {
             BigButton(
                 text = chosen?.let { "Commander · ${fcfa(it.priceXaf)}" } ?: "Commander", loading = busy,
                 enabled = chosen != null || pickup == null || dropoff == null,
@@ -232,15 +229,16 @@ fun NewRideScreen(api: Api, name: String?, myPhone: String?, onBack: () -> Unit,
 }
 
 @Composable
-private fun OptionRow(category: String, price: Long, selected: Boolean, onClick: () -> Unit) {
+internal fun OptionRow(category: String, price: Long, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
     Row(
-        Modifier.fillMaxWidth().background(if (selected) Services.Ride.copy(alpha = 0.10f) else Color.White, RoundedCornerShape(16.dp))
-            .border(2.dp, if (selected) Services.Ride else Brand.Line, RoundedCornerShape(16.dp))
-            .clickable(role = Role.RadioButton, onClick = onClick).padding(16.dp),
+        Modifier.fillMaxWidth().clip(shape).background(if (selected) Color(0xFFEDF3FF) else Color.White)
+            .border(if (selected) 2.dp else 1.dp, if (selected) Services.Ride else Brand.Line, shape)
+            .selectable(selected, role = Role.RadioButton, onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(vehicleIcon(category), contentDescription = null, tint = Services.Ride, modifier = Modifier.size(34.dp))
-        Text(categoryName(category), style = MaterialTheme.typography.titleLarge, color = Brand.Navy, modifier = Modifier.weight(1f).padding(horizontal = 14.dp))
+        IconTile(vehicleIcon(category), if (selected) Color.White else Services.Ride, if (selected) Services.Ride else Color(0xFFDFE9FF))
+        Text(categoryName(category), style = MaterialTheme.typography.titleMedium, color = Brand.Navy, modifier = Modifier.weight(1f).padding(horizontal = 14.dp))
         Text(fcfa(price), style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
     }
 }
@@ -281,7 +279,7 @@ fun RideScreen(api: Api, id: String, onBack: () -> Unit, onAgain: () -> Unit) {
         val r = ride
         if (r == null) {
             Box(Modifier.fillMaxSize().padding(16.dp)) {
-                if (error != null) Banner(error!!) else Text("Chargement…", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
+                if (error != null) Banner(error!!) else Loading()
             }
             return@Column
         }
@@ -309,7 +307,7 @@ fun RideDetails(
         Card {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(r.label, style = MaterialTheme.typography.titleLarge, color = Brand.Navy, modifier = Modifier.weight(1f))
-                if (live) Pill("En direct", Brand.GoSoft, Brand.Go)
+                if (live) Pill("En direct", Brand.GoSoft, Brand.Go, dot = true)
             }
             when (r.status) {
                 "REQUESTED" -> Text("Nous proposons votre trajet aux chauffeurs les plus proches. Gardez l'application ouverte.", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
@@ -323,23 +321,33 @@ fun RideDetails(
         r.driver?.takeIf { r.status != "CANCELLED" }?.let { d ->
             Card {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                    Avatar(d.name)
+                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                         Text(d.name ?: "Votre chauffeur", style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
-                        d.rating?.let { Text("★ " + "%.1f".format(it).replace('.', ','), style = MaterialTheme.typography.bodyMedium, color = Brand.Slate) }
-                        Text(listOfNotNull(d.vehicle, d.color).joinToString(" · "), style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
-                        d.plate?.let { Pill(it, Brand.SunSoft, Brand.Navy) }
+                        d.rating?.let {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Star, contentDescription = "Note", tint = Brand.Sun, modifier = Modifier.size(20.dp))
+                                Text(" " + "%.1f".format(it).replace('.', ','), style = MaterialTheme.typography.labelMedium, color = Brand.Ink)
+                            }
+                        }
                     }
-                    if (r.active) d.phone?.let { phone -> RoundAction(Icons.Filled.Call, "Appeler", Services.Ride) { dial(context, phone) } }
+                    if (r.active) d.phone?.let { phone -> RoundAction(Icons.Rounded.Call, "Appeler", Services.Ride) { dial(context, phone) } }
                 }
-                if (r.active) Text("Vérifiez la plaque avant de monter.", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
+                Row(Modifier.fillMaxWidth().background(Brand.Cloud, RoundedCornerShape(18.dp)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(end = 10.dp)) {
+                        Text(listOfNotNull(d.vehicle, d.color).joinToString(" · "), style = MaterialTheme.typography.titleSmall, color = Brand.Navy)
+                        if (r.active) Text("Vérifiez la plaque avant de monter.", style = MaterialTheme.typography.bodySmall, color = Brand.Slate)
+                    }
+                    // La plaque comme sur le véhicule : c'est elle que le client compare.
+                    d.plate?.let {
+                        Text(it, style = MaterialTheme.typography.titleMedium, color = Brand.Navy, maxLines = 1,
+                            modifier = Modifier.background(Color.White, RoundedCornerShape(8.dp)).border(2.dp, Brand.Navy, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 5.dp))
+                    }
+                }
             }
         }
         if (!r.startCode.isNullOrBlank() && r.active && r.status != "REQUESTED") {
-            Card(color = Brand.Navy) {
-                Text("Code de départ", style = MaterialTheme.typography.titleMedium, color = Color.White)
-                Text(r.startCode.toCharArray().joinToString(" "), color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Black)
-                Text("Donnez-le au chauffeur quand vous êtes à bord, pour démarrer le trajet.", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
-            }
+            CodeCard("Code de départ", r.startCode, "Donnez-le au chauffeur quand vous êtes à bord, pour démarrer le trajet.")
         }
         if (r.status == "COMPLETED") {
             Card {
@@ -347,15 +355,15 @@ fun RideDetails(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     (1..5).forEach { n ->
                         IconButton(onClick = { onRate(n) }, enabled = !busy && r.stars == null, modifier = Modifier.size(52.dp)) {
-                            Icon(if (n <= (r.stars ?: 0)) Icons.Filled.Star else Icons.Filled.StarBorder, contentDescription = "$n sur 5", tint = Brand.Sun, modifier = Modifier.size(40.dp))
+                            Icon(if (n <= (r.stars ?: 0)) Icons.Rounded.Star else Icons.Rounded.StarBorder, contentDescription = "$n sur 5", tint = Brand.Sun, modifier = Modifier.size(40.dp))
                         }
                     }
                 }
             }
         }
         Card {
-            StopLine("Départ", r.pickup.address, r.note, Brand.Navy)
-            StopLine("Arrivée", r.dropoff.address, null, Services.Ride)
+            RouteLine(listOf(RouteStop("Départ", r.pickup.address, r.note, Brand.Navy), RouteStop("Arrivée", r.dropoff.address, null, Services.Ride)))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Brand.Line))
             PriceLine("${categoryName(r.category)} · ${km(r.distanceMeters)}", fcfa(r.priceXaf), strong = true)
             Text("En espèces au chauffeur, à l'arrivée.", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
         }

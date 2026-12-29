@@ -5,7 +5,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,16 +12,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.izimboa.app.data.Api
@@ -82,16 +82,17 @@ private fun CarList(cars: List<OwnedCar>?, error: String?, onOpen: (String) -> U
     Column(Modifier.fillMaxSize().background(Brand.Cloud)) {
         ScreenHeader("Proposer ma voiture", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Card {
-                Text("Votre voiture travaille pour vous", style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
-                Text("Dites du quand au quand vous la prêtez et à quel prix. Izimboa vérifie les papiers, puis elle apparaît dans le catalogue.", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
+            Card(color = Brand.Navy) {
+                Text("Votre voiture travaille pour vous", style = MaterialTheme.typography.titleLarge, color = Color.White)
+                Text("Dites du quand au quand vous la prêtez et à quel prix. Izimboa vérifie les papiers, puis elle apparaît dans le catalogue.", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
             }
             error?.let { Banner(it) }
-            if (cars == null && error == null) Text("Chargement…", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
+            if (cars == null && error == null) Loading()
             cars?.forEach { c ->
-                Surface(shape = RoundedCornerShape(18.dp), color = Color.White, modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(c.id) }) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
+                Card(onClick = { onOpen(c.id) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconTile(Icons.Rounded.DirectionsCar, Services.Ride, Color(0xFFDFE9FF), 46.dp)
+                        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                             Text(c.name, style = MaterialTheme.typography.titleMedium, color = Brand.Navy)
                             Text(listOfNotNull(c.plate, c.city).joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
                         }
@@ -100,7 +101,7 @@ private fun CarList(cars: List<OwnedCar>?, error: String?, onOpen: (String) -> U
                 }
             }
         }
-        Column(Modifier.background(Color.White).navigationBarsPadding().padding(16.dp)) { BigButton("Ajouter une voiture", onNew) }
+        BottomBar { BigButton("Ajouter une voiture", onNew) }
     }
 }
 
@@ -108,7 +109,7 @@ private fun CarList(cars: List<OwnedCar>?, error: String?, onOpen: (String) -> U
 private fun OwnedPill(c: OwnedCar) = when (c.label) {
     "En ligne" -> Pill(c.label, Brand.GoSoft, Brand.Go)
     "À corriger" -> Pill(c.label, Brand.StopSoft, Brand.Stop)
-    else -> Pill(c.label, Brand.SunSoft, Brand.Navy)
+    else -> Pill(c.label, Brand.SunSoft, Brand.SunText)
 }
 
 /** Une voiture proposée : son état, ses trois photos, l'envoi. */
@@ -137,7 +138,7 @@ fun OwnedCarScreen(
             PhotoCard("Carte grise", "Vue seulement par l'équipe Izimboa.", "REGISTRATION" in c.photos, busy, onBadPhoto) { onPhoto("REGISTRATION", it) }
             PhotoCard("Votre carte d'identité", "Vue seulement par l'équipe Izimboa.", "OWNER_ID" in c.photos, busy, onBadPhoto) { onPhoto("OWNER_ID", it) }
         }
-        if (c.status == "DRAFT" || c.status == "REFUSED") Column(Modifier.background(Color.White).navigationBarsPadding().padding(16.dp)) {
+        if (c.status == "DRAFT" || c.status == "REFUSED") BottomBar {
             BigButton("Envoyer pour vérification", onSubmit, enabled = c.missingPhotos.isEmpty(), loading = busy)
         }
     }
@@ -159,11 +160,11 @@ private fun PhotoCard(title: String, text: String, done: Boolean, busy: Boolean,
     }
     Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+            IconTile(if (done) Icons.Rounded.CheckCircle else Icons.Rounded.PhotoCamera, if (done) Brand.Go else Brand.SunText, if (done) Brand.GoSoft else Brand.SunSoft, 46.dp)
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = Brand.Navy)
                 Text(text, style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
             }
-            if (done) Icon(Icons.Filled.CheckCircle, contentDescription = "Fournie", tint = Brand.Go)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton(if (done) "Reprendre" else "Photo", {
@@ -217,7 +218,7 @@ fun CarForm(c: OwnedCar?, ownerName: String?, myPhone: String?, busy: Boolean, e
         ScreenHeader(if (c == null) "Ajouter une voiture" else "Modifier la fiche", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Card {
-                SectionTitle("La voiture")
+                SectionTitle("La voiture", icon = Icons.Rounded.DirectionsCar)
                 Field(name, { name = it.take(80) }, "Marque et modèle", placeholder = "Toyota Corolla")
                 Field(plate, { plate = it.take(20).uppercase() }, "Plaque d'immatriculation", hint = "Vue seulement par l'équipe Izimboa.")
                 Chips(CarTypes.cities.map { it to it }, city) { city = it }
@@ -231,20 +232,20 @@ fun CarForm(c: OwnedCar?, ownerName: String?, myPhone: String?, busy: Boolean, e
                 Field(description, { description = it.take(500) }, "Description (facultatif)", singleLine = false)
             }
             Card {
-                SectionTitle("Quand la prêtez-vous ?")
+                SectionTitle("Quand la prêtez-vous ?", icon = Icons.Rounded.CalendarMonth)
                 DateField("Du", LocalDate.parse(from)) { from = it.toString() }
                 DateField("Au", to?.let { LocalDate.parse(it) }) { to = it.toString() }
                 if (c != null) ToggleRow("Visible dans le catalogue", if (active) "Les clients peuvent la demander" else "En pause", active, Services.Ride) { active = it }
             }
             Card {
-                SectionTitle("Vos prix (FCFA)")
+                SectionTitle("Vos prix (FCFA)", icon = Icons.Rounded.Payments)
                 Text("Remplissez ceux qui vous conviennent, un seul suffit.", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
                 PriceRow("À l'heure", hour) { hour = it }
                 PriceRow("Au jour", day) { day = it }
                 PriceRow("Au mois", month) { month = it }
             }
             Card {
-                SectionTitle("Qui conduit ?")
+                SectionTitle("Qui conduit ?", icon = Icons.Rounded.Person)
                 Chips(CarTypes.driverOptions.map { it.key to it.value }, driver) { driver = it }
                 if (driver != "NEVER") {
                     Text("Prix du chauffeur, en plus de la voiture. 0 s'il est compris.", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
@@ -260,7 +261,7 @@ fun CarForm(c: OwnedCar?, ownerName: String?, myPhone: String?, busy: Boolean, e
             }
             (local ?: error)?.let { Banner(it) }
         }
-        Column(Modifier.background(Color.White).navigationBarsPadding().padding(16.dp)) {
+        BottomBar {
             BigButton(if (c == null) "Continuer" else "Enregistrer", loading = busy, onClick = {
                 local = problem()
                 if (local != null) return@BigButton

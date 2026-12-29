@@ -1,39 +1,37 @@
 package com.izimboa.app.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.izimboa.app.data.DeliverySummary
 import com.izimboa.app.data.Ride
 import com.izimboa.app.data.RideConfig
@@ -58,84 +56,85 @@ fun HomeScreen(
     onOpenDelivery: (String) -> Unit,
     onAllDeliveries: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 20.dp)) {
-        Gap(16)
+    Column(Modifier.fillMaxSize().background(Brand.Cloud).verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 16.dp)) {
+        Gap(20)
         Text(if (name.isNullOrBlank()) "Bonjour" else "Bonjour $name", style = MaterialTheme.typography.headlineLarge, color = Brand.Navy)
         Text("Que voulez-vous faire aujourd'hui ?", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
         Gap(20)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ServiceCard("Colis", "Dès 1 000 F", Icons.Filled.Inventory2, Services.Parcel, true, onParcel, Modifier.weight(1f))
-            val rideSub = when { course?.ridesOpen == true -> "Moto, voiture"; course?.rentalsOpen == true -> "Location"; else -> "Bientôt" }
-            ServiceCard("Course", rideSub, Icons.Filled.DirectionsCar, Services.Ride, course?.open == true, onRide, Modifier.weight(1f))
-            ServiceCard("Manger", "Bientôt", Icons.Filled.Restaurant, Services.Eat, false, onEat, Modifier.weight(1f))
-        }
         if (activeRide != null) {
-            Gap(16)
-            Surface(shape = RoundedCornerShape(20.dp), color = Services.Ride, modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpenRide(activeRide.id) }) {
-                Column(Modifier.padding(18.dp)) {
-                    Text(activeRide.label, style = MaterialTheme.typography.titleMedium, color = Color.White)
-                    Text("Vers ${activeRide.dropoff.address}. Toucher pour suivre.", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
+            Card(color = Services.Ride, onClick = { onOpenRide(activeRide.id) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(vehicleIcon(activeRide.category), Color.White, Color.White.copy(alpha = 0.2f))
+                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                        Text(activeRide.label, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        Text("Vers ${activeRide.dropoff.address}", style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color.White)
                 }
             }
+            Gap(12)
         }
-        Gap(20)
-        Surface(shape = RoundedCornerShape(20.dp), color = Brand.Navy, modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onParcel)) {
-            Column(Modifier.padding(18.dp)) {
-                Text("Envoyez un colis dans votre ville", style = MaterialTheme.typography.titleMedium, color = Color.White)
-                Text("Douala et Yaoundé. Le prix s'affiche avant de commander, et votre destinataire suit le livreur en direct.",
-                    style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ServiceCard("Colis", "Livré en ville dès 1\u00A0000\u00A0F", Icons.Rounded.Inventory2, Services.Parcel, Color(0xFFFFE8D6), null, onParcel, Modifier.weight(1f))
+            val rideSub = when { course?.ridesOpen == true -> "Moto, voiture et location"; course?.rentalsOpen == true -> "Location de voiture"; else -> "Moto et voiture" }
+            ServiceCard("Course", rideSub, Icons.Rounded.DirectionsCar, Services.Ride, Color(0xFFDFE9FF), if (course?.open == true) null else "Bientôt", onRide, Modifier.weight(1f))
+        }
+        Gap(12)
+        Card(onClick = onEat) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconTile(Icons.Rounded.Restaurant, Services.Eat, Color(0xFFFDE7EB))
+                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                    Text("Manger", style = MaterialTheme.typography.titleMedium, color = Brand.Navy)
+                    Text("Les restaurants de votre quartier", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
+                }
+                Pill("Bientôt", Brand.Cloud, Brand.Slate)
             }
         }
-        Gap(24)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            SectionTitle("Mes derniers envois")
-            if (!recent.isNullOrEmpty()) {
-                Text("Tout voir", style = MaterialTheme.typography.bodyMedium, color = Services.Parcel,
-                    modifier = Modifier.clickable(role = Role.Button, onClick = onAllDeliveries).padding(8.dp))
-            }
+        Gap(28)
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Mes derniers envois", style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
+            if (!recent.isNullOrEmpty()) TextButton(onClick = onAllDeliveries) { Text("Tout voir", style = MaterialTheme.typography.titleSmall, color = Brand.SunText) }
         }
-        when {
-            recent == null -> Text("Connectez-vous pour retrouver vos envois.", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate, modifier = Modifier.padding(vertical = 8.dp))
-            recent.isEmpty() -> Text("Aucun envoi pour l'instant. Touchez « Colis » pour commencer.", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate, modifier = Modifier.padding(vertical = 8.dp))
-            else -> recent.take(3).forEach { DeliveryRow(it) { onOpenDelivery(it.id) } }
-        }
+        if (recent.isNullOrEmpty()) Card(color = Brand.Navy, spacing = 14.dp) {
+            Text(if (recent == null) "Envoyez un colis dans votre ville" else "Aucun envoi pour l'instant", style = MaterialTheme.typography.titleLarge, color = Color.White)
+            Text("Douala et Yaoundé. Le prix s'affiche avant de commander, et votre destinataire suit le livreur en direct.",
+                style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
+            BigButton("Envoyer un colis", onParcel)
+        } else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { recent.take(3).forEach { DeliveryRow(it) { onOpenDelivery(it.id) } } }
         Gap(24)
     }
 }
 
 @Composable
-private fun ServiceCard(title: String, sub: String, icon: ImageVector, color: Color, open: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = if (open) color else color.copy(alpha = 0.55f),
-        modifier = modifier.heightIn(min = 128.dp).clickable(enabled = true, role = Role.Button, onClick = onClick),
-    ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(42.dp).background(Color.White.copy(alpha = 0.22f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
-            }
-            Spacer(Modifier.height(22.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)
-            Text(sub, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), color = Color.White.copy(alpha = 0.9f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+private fun ServiceCard(title: String, sub: String, icon: ImageVector, color: Color, background: Color, badge: String?, onClick: () -> Unit, modifier: Modifier) {
+    Card(modifier.fillMaxHeight(), color = background, onClick = onClick, spacing = 0.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(icon, Color.White, color, 56.dp)
+            Spacer(Modifier.weight(1f))
+            if (badge != null) Pill(badge, Color.White, Brand.Slate) else Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = Brand.Navy)
         }
+        Gap(28)
+        Text(title, style = MaterialTheme.typography.headlineSmall, color = Brand.Navy)
+        Text(sub, style = MaterialTheme.typography.bodyMedium, color = Brand.Ink)
     }
 }
 
 /** Une ligne de la liste des envois. */
 @Composable
 fun DeliveryRow(d: DeliverySummary, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(44.dp).background(Brand.SunSoft, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Inventory2, contentDescription = null, tint = Services.Parcel, modifier = Modifier.size(22.dp))
+    Card(onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(Icons.Rounded.Inventory2, Services.Parcel, Brand.SunSoft, 46.dp)
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(d.recipientName?.let { "Pour $it" } ?: d.reference, style = MaterialTheme.typography.titleMedium, color = Brand.Navy, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 8.dp))
+                    StatusPill(d.status)
+                }
+                Gap(2)
+                d.dropoffAddress?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Brand.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                formatDateTime(d.createdAt).ifBlank { null }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Brand.Slate) }
+            }
         }
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(d.recipientName?.let { "Pour $it" } ?: d.reference, style = MaterialTheme.typography.titleMedium, color = Brand.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(listOfNotNull(d.dropoffAddress, formatDateTime(d.createdAt).ifBlank { null }).joinToString(" · "),
-                style = MaterialTheme.typography.bodyMedium, color = Brand.Slate, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        StatusPill(d.status)
     }
 }

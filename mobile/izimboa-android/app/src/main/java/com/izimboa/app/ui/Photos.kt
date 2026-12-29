@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -99,9 +100,9 @@ fun CarPhoto(api: Api, id: String, hasPhoto: Boolean, name: String, modifier: Mo
             Photos.decode(900) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size, it) }?.asImageBitmap()
         }?.also { Photos.cache.put(id, it) }
     }
-    Box(modifier.background(Services.Ride.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
+    Box(modifier.background(Color(0xFFDFE9FF)), contentAlignment = Alignment.Center) {
         val img = image
         if (img != null) Image(img, contentDescription = name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else Icon(Icons.Filled.DirectionsCar, contentDescription = null, tint = Services.Ride, modifier = Modifier.size(64.dp))
+        else Icon(Icons.Rounded.DirectionsCar, contentDescription = null, tint = Services.Ride.copy(alpha = 0.55f), modifier = Modifier.size(84.dp))
     }
 }
