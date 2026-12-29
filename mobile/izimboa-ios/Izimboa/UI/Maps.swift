@@ -25,7 +25,7 @@ struct TrackingMap: View {
             MapAnnotation(coordinate: pin.at.coordinate) {
                 VStack(spacing: 2) {
                     Circle().fill(pin.color).frame(width: 18, height: 18).overlay(Circle().stroke(.white, lineWidth: 3))
-                    Text(pin.label).font(.system(size: 12, weight: .bold)).foregroundStyle(Brand.ink)
+                    Text(pin.label).font(Typo.label).foregroundStyle(Brand.ink)
                         .padding(.horizontal, 6).padding(.vertical, 2).background(.white.opacity(0.9), in: Capsule())
                 }
             }

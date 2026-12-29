@@ -12,23 +12,37 @@ struct LoginView: View {
     var body: some View {
         VStack(spacing: 0) {
             ScreenHeader(title: "Connexion", onBack: { dismiss() })
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("Connectez-vous avec votre numéro").font(Typo.headline2).foregroundStyle(Brand.navy)
-                    Text("\(reason) Vous recevez un code sur WhatsApp : pas de mot de passe à retenir.").font(Typo.body).foregroundStyle(Brand.slate)
-                    if let error { Banner(text: error) }
-                    BigButton(title: "Recevoir mon code WhatsApp", color: Brand.whatsApp, loading: busy) {
-                        Task {
-                            busy = true; error = nil
-                            do { try await auth.login(); onDone() } catch let e as ApiError { if e.code != "cancelled" { error = e.message } } catch {}
-                            busy = false
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        Image("Logo").resizable().scaledToFit().frame(width: 72, height: 72)
+                            .frame(width: 104, height: 104)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(Brand.line, lineWidth: 1))
+                            .accessibilityLabel("Izimboa")
+                        Text("Connectez-vous avec votre numéro").font(Typo.headline).foregroundStyle(Brand.navy).multilineTextAlignment(.center).padding(.top, 24)
+                        Text(reason).font(Typo.body).foregroundStyle(Brand.slate).multilineTextAlignment(.center).padding(.top, 10).padding(.bottom, 24)
+                        Card {
+                            HStack(spacing: 14) {
+                                IconTile(icon: "message.fill", tint: Brand.go, background: Brand.goSoft)
+                                Text("Vous recevez un code sur WhatsApp. Aucun mot de passe à retenir.").font(Typo.bodySmall).foregroundStyle(Brand.ink)
+                            }
                         }
+                        if let error { Banner(text: error).padding(.top, 14) }
                     }
-                    .padding(.top, 8)
-                    Text("En continuant, vous acceptez les conditions d'utilisation et la politique de confidentialité d'Izimboa.")
-                        .font(Typo.bodySmall).foregroundStyle(Brand.slate)
+                    .padding(24).frame(maxWidth: .infinity, minHeight: geo.size.height)
                 }
-                .padding(24)
+            }
+            BottomBar {
+                BigButton(title: "Recevoir mon code WhatsApp", color: Brand.whatsApp, loading: busy) {
+                    Task {
+                        busy = true; error = nil
+                        do { try await auth.login(); onDone() } catch let e as ApiError { if e.code != "cancelled" { error = e.message } } catch {}
+                        busy = false
+                    }
+                }
+                Text("En continuant, vous acceptez les conditions d'utilisation et la politique de confidentialité d'Izimboa.")
+                    .font(Typo.note).foregroundStyle(Brand.slate).multilineTextAlignment(.center)
             }
         }
         .background(Brand.cloud)
@@ -39,7 +53,6 @@ struct LoginView: View {
 struct AccountView: View {
     @EnvironmentObject var auth: Auth
     @EnvironmentObject var model: AppModel
-    @Environment(\.openURL) private var openURL
     @State private var error: String?
 
     var body: some View {
@@ -47,38 +60,47 @@ struct AccountView: View {
             ScreenHeader(title: "Mon compte", onBack: nil)
             ScrollView {
                 VStack(spacing: 14) {
-                    Card {
-                        if let s = auth.session {
-                            Text(s.name ?? "Client Izimboa").font(Typo.title).foregroundStyle(Brand.navy)
-                            if let p = s.phone { Text(formatPhone(p)).font(Typo.body).foregroundStyle(Brand.slate) }
-                        } else {
-                            Text("Vous n'êtes pas connecté").font(Typo.title).foregroundStyle(Brand.navy)
-                            if let error { Banner(text: error) }
+                    if let s = auth.session {
+                        Card {
+                            HStack(spacing: 16) {
+                                Avatar(name: s.name)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(s.name ?? "Client Izimboa").font(Typo.title).foregroundStyle(Brand.navy)
+                                    if let p = s.phone { Text(formatPhone(p)).font(Typo.body).foregroundStyle(Brand.slate) }
+                                }
+                            }
+                        }
+                    } else {
+                        if let error { Banner(text: error) }
+                        Card(color: Brand.navy, spacing: 14) {
+                            Text("Vous n'êtes pas connecté").font(Typo.title).foregroundStyle(.white)
+                            Text("Votre numéro WhatsApp suffit pour commander et retrouver vos envois.").font(Typo.bodySmall).foregroundStyle(.white.opacity(0.85))
                             BigButton(title: "Se connecter") {
                                 Task {
+                                    error = nil
                                     do { try await auth.login() } catch let e as ApiError { if e.code != "cancelled" { error = e.message } } catch {}
                                 }
                             }
                         }
                     }
-                    Card {
+                    Card(spacing: 4) {
                         SectionTitle("Besoin d'aide ?")
-                        Text("Écrivez-nous à \(Config.supportEmail) ou par le formulaire de contact du site.").font(Typo.body).foregroundStyle(Brand.ink)
-                        SecondaryButton(title: "Écrire un e-mail") { openURL(URL(string: "mailto:\(Config.supportEmail)")!) }
-                        SecondaryButton(title: "Formulaire de contact") { openURL(URL(string: "https://izimboa.com/cm/fr/contact/")!) }
+                        LinkRow(icon: "envelope.fill", text: "Écrire un e-mail", detail: Config.supportEmail, url: "mailto:\(Config.supportEmail)")
+                        LinkRow(icon: "headphones", text: "Formulaire de contact", detail: "Sur izimboa.com", url: "https://izimboa.com/cm/fr/contact/")
                     }
-                    Card {
+                    Card(spacing: 4) {
                         SectionTitle("À propos")
-                        LinkLine(text: "Politique de confidentialité", url: "https://izimboa.com/cm/fr/confidentialite/")
-                        LinkLine(text: "Supprimer mon compte et mes données", url: "https://izimboa.com/cm/fr/confidentialite/#suppression-compte")
-                        LinkLine(text: "Site izimboa.com", url: "https://izimboa.com/cm/fr/")
-                        Text("Izimboa \(Config.version) · Data Engineering Consulting, Douala").font(Typo.bodySmall).foregroundStyle(Brand.slate)
+                        LinkRow(icon: "globe", text: "Site izimboa.com", url: "https://izimboa.com/cm/fr/")
+                        LinkRow(icon: "checkmark.shield.fill", text: "Politique de confidentialité", url: "https://izimboa.com/cm/fr/confidentialite/")
+                        LinkRow(icon: "trash.fill", text: "Supprimer mon compte et mes données", tint: Brand.stop, background: Brand.stopSoft,
+                                url: "https://izimboa.com/cm/fr/confidentialite/#suppression-compte")
                     }
                     if auth.session != nil {
-                        SecondaryButton(title: "Se déconnecter", color: Brand.stop) {
+                        SecondaryButton(title: "Se déconnecter", icon: "rectangle.portrait.and.arrow.right") {
                             Task { await auth.logout(); model.recent = nil }
                         }
                     }
+                    Text("Izimboa \(Config.version) · Data Engineering Consulting, Douala").font(Typo.note).foregroundStyle(Brand.slate).multilineTextAlignment(.center)
                 }
                 .padding(16)
             }
@@ -88,12 +110,27 @@ struct AccountView: View {
     }
 }
 
-private struct LinkLine: View {
+/// Ligne à toucher, avec son icône (aide, liens).
+private struct LinkRow: View {
+    var icon: String
     var text: String
+    var detail: String? = nil
+    var tint: Color = Brand.navy
+    var background: Color = Brand.blueSoft
     var url: String
+
     var body: some View {
         Link(destination: URL(string: url)!) {
-            Text(text).font(Typo.body).foregroundStyle(Brand.navy).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 6)
+            HStack(spacing: 14) {
+                IconTile(icon: icon, tint: tint, background: background, size: 42)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(text).font(Typo.body).foregroundStyle(tint == Brand.stop ? tint : Brand.ink).multilineTextAlignment(.leading)
+                    if let detail { Text(detail).font(Typo.bodySmall).foregroundStyle(Brand.slate) }
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).foregroundStyle(Brand.slate)
+            }
+            .padding(.vertical, 8).contentShape(Rectangle())
         }
     }
 }
@@ -105,21 +142,19 @@ struct ComingSoonView: View {
 
     var body: some View {
         let ride = service == "Course"
-        let color = ride ? ServiceColor.ride : ServiceColor.eat
         VStack(spacing: 0) {
             ScreenHeader(title: service, onBack: { dismiss() })
-            VStack(spacing: 0) {
+            VStack {
                 Spacer()
-                Image(systemName: ride ? "car.fill" : "fork.knife").font(.system(size: 40)).foregroundStyle(color)
-                    .frame(width: 84, height: 84).background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 24))
-                Text("\(service) arrive bientôt").font(Typo.headline2).foregroundStyle(Brand.navy).multilineTextAlignment(.center).padding(.top, 20)
-                Text(ride ? "Commander une moto ou une voiture avec un prix fixe, un chauffeur vérifié et le trajet suivi en direct."
-                          : "Commander auprès des restaurants de votre quartier et suivre votre repas jusqu'à votre porte.")
-                    .font(Typo.body).foregroundStyle(Brand.slate).multilineTextAlignment(.center).padding(.top, 10)
-                SecondaryButton(title: "Retour à l'accueil") { dismiss() }.padding(.top, 24)
+                EmptyState(
+                    icon: ride ? "car.fill" : "fork.knife", title: "\(service) arrive bientôt",
+                    text: ride ? "Commander une moto ou une voiture avec un prix fixe, un chauffeur vérifié et le trajet suivi en direct."
+                               : "Commander auprès des restaurants de votre quartier et suivre votre repas jusqu'à votre porte.",
+                    tint: ride ? ServiceColor.ride : ServiceColor.eat, background: ride ? ServiceColor.rideSoft : ServiceColor.eatSoft
+                ) { SecondaryButton(title: "Retour à l'accueil") { dismiss() } }
                 Spacer()
             }
-            .padding(28)
+            .padding(24)
         }
         .background(Brand.cloud)
     }

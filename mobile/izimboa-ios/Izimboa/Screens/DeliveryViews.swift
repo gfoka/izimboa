@@ -10,31 +10,36 @@ struct DeliveriesView: View {
     var body: some View {
         VStack(spacing: 0) {
             ScreenHeader(title: "Mes envois", onBack: nil)
-            if auth.session == nil {
-                empty(title: "Connectez-vous", text: "Retrouvez ici vos envois et suivez vos livreurs.", button: "Se connecter") {
-                    model.deliveriesPath = [.login(reason: "Pour voir vos envois, connectez-vous.", then: .none)]
-                }
-            } else {
-                List {
-                    if let error { Banner(text: error) { self.error = nil }.listRowSeparator(.hidden) }
-                    if let l = list {
-                        if l.isEmpty {
-                            empty(title: "Aucun envoi pour l'instant", text: "Votre premier colis part en quelques minutes.", button: "Envoyer un colis") { model.startParcel() }
-                                .listRowSeparator(.hidden).listRowBackground(Color.clear)
-                        } else {
-                            ForEach(l) { d in
-                                Button { model.deliveriesPath.append(.delivery(id: d.id, justCreated: false)) } label: { DeliveryRow(d: d) }
-                                    .listRowBackground(Color.white)
+            ScrollView {
+                VStack(spacing: 10) {
+                    if auth.session == nil {
+                        EmptyState(icon: "shippingbox.fill", title: "Connectez-vous", text: "Retrouvez ici vos envois et suivez vos livreurs.") {
+                            BigButton(title: "Se connecter") {
+                                model.deliveriesPath = [.login(reason: "Pour voir vos envois, connectez-vous.", then: .none)]
                             }
                         }
                     } else {
-                        Text("Chargement…").font(Typo.body).foregroundStyle(Brand.slate).listRowBackground(Color.clear)
+                        if let error { Banner(text: error) { self.error = nil } }
+                        if let l = list {
+                            if l.isEmpty {
+                                EmptyState(icon: "shippingbox.fill", title: "Aucun envoi pour l'instant", text: "Votre premier colis part en quelques minutes.") {
+                                    BigButton(title: "Envoyer un colis") { model.startParcel() }
+                                }
+                            } else {
+                                LazyVStack(spacing: 10) {
+                                    ForEach(l) { d in
+                                        Button { model.deliveriesPath.append(.delivery(id: d.id, justCreated: false)) } label: { DeliveryRow(d: d) }
+                                    }
+                                }
+                            }
+                        } else {
+                            Loading()
+                        }
                     }
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
-                .refreshable { await load() }
+                .padding(.horizontal, 16).padding(.vertical, 8)
             }
+            .refreshable { await load() }
         }
         .background(Brand.cloud)
         .toolbar(.hidden, for: .navigationBar)
@@ -42,17 +47,9 @@ struct DeliveriesView: View {
     }
 
     private func load() async {
+        guard auth.session != nil else { return }
         do { list = try await model.service.mine(); error = nil }
         catch let e as ApiError { error = e.message; if list == nil { list = [] } } catch {}
-    }
-
-    private func empty(title: String, text: String, button: String, action: @escaping () -> Void) -> some View {
-        VStack(spacing: 8) {
-            Text(title).font(Typo.title).foregroundStyle(Brand.navy)
-            Text(text).font(Typo.body).foregroundStyle(Brand.slate).multilineTextAlignment(.center)
-            BigButton(title: button, action: action).padding(.top, 12)
-        }
-        .padding(.vertical, 32).padding(.horizontal, 16).frame(maxWidth: .infinity)
     }
 }
 
@@ -76,7 +73,7 @@ struct DeliveryView: View {
                 ScrollView { content(x) }
             } else {
                 VStack {
-                    if let error { Banner(text: error) } else { Text("Chargement…").font(Typo.body).foregroundStyle(Brand.slate) }
+                    if let error { Banner(text: error) } else { Loading() }
                     Spacer()
                 }
                 .padding(16)
@@ -120,39 +117,38 @@ struct DeliveryView: View {
                     HStack {
                         Text(Statuses.of(x.status)).font(Typo.title).foregroundStyle(Brand.navy)
                         Spacer()
-                        if courier != nil { Pill(text: "Livreur en direct", background: Brand.goSoft, foreground: Brand.go) }
+                        if courier != nil { Pill(text: "En direct", background: Brand.goSoft, foreground: Brand.go, dot: true) }
                     }
                     StepBar(status: x.status)
                     if let last = x.timeline?.last { Text("Mis à jour à \(formatTime(last.at))").font(Typo.bodySmall).foregroundStyle(Brand.slate) }
                 }
                 if let code = x.handoverCode, !code.isEmpty, !Statuses.final.contains(x.status) {
-                    Card(color: Brand.navy) {
-                        Text("Code de remise").font(Typo.titleSmall).foregroundStyle(.white)
-                        Text(code.map(String.init).joined(separator: " ")).font(.system(size: 38, weight: .black)).foregroundStyle(.white)
-                        Text("Le destinataire le donne au livreur à la remise. Il l'a reçu sur WhatsApp ; ne le donnez qu'à lui.")
-                            .font(Typo.bodySmall).foregroundStyle(.white.opacity(0.85))
-                    }
+                    CodeCard(title: "Code de remise", code: code,
+                             text: "Le destinataire le donne au livreur à la remise. Il l'a reçu sur WhatsApp ; ne le donnez qu'à lui.")
                 }
-                Card {
-                    StopLine(label: "Ramassage", address: x.pickup.address, landmark: x.pickup.landmark, color: Brand.navy)
-                    StopLine(label: "Livraison", address: x.dropoff.address, landmark: x.dropoff.landmark, color: ServiceColor.parcel)
-                    Text([x.recipientName, formatPhone(x.recipientPhone)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(Typo.body).foregroundStyle(Brand.ink)
-                    if let p = x.packageDescription { Text(p).font(Typo.bodySmall).foregroundStyle(Brand.slate) }
-                    HStack(spacing: 16) {
+                Card(spacing: 14) {
+                    RouteLine(stops: [RouteStop(label: "Ramassage", address: x.pickup.address, detail: x.pickup.landmark, color: Brand.navy),
+                                      RouteStop(label: "Livraison", address: x.dropoff.address, detail: x.dropoff.landmark, color: ServiceColor.parcel)])
+                    Separator()
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text([x.recipientName, formatPhone(x.recipientPhone)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                            .font(Typo.body).foregroundStyle(Brand.ink)
+                        if let p = x.packageDescription { Text(p).font(Typo.bodySmall).foregroundStyle(Brand.slate) }
+                    }
+                    HStack(spacing: 10) {
                         if let phone = x.recipientPhone, let url = URL(string: "tel:" + phone.filter { $0.isNumber || $0 == "+" }) {
-                            Button { openURL(url) } label: { Label("Appeler", systemImage: "phone.fill").font(.system(size: 16, weight: .semibold)) }
+                            SecondaryButton(title: "Appeler", icon: "phone.fill") { openURL(url) }
                         }
                         if let t = x.trackingUrl, let url = URL(string: t) {
                             ShareLink(item: url, message: Text("Votre colis Izimboa \(x.reference) est en route. Suivez le livreur ici :")) {
-                                Label("Envoyer le suivi", systemImage: "square.and.arrow.up").font(.system(size: 16, weight: .semibold))
+                                SecondaryLabel(title: "Suivi", icon: "square.and.arrow.up")
                             }
+                            .accessibilityLabel("Envoyer le suivi")
                         }
                     }
-                    .foregroundStyle(Brand.navy)
                 }
                 Card {
-                    SectionTitle("Prix")
+                    SectionTitle("Prix", icon: "banknote.fill")
                     PriceLine(label: "Course", value: fcfa(x.price.basePrice))
                     if (x.price.expressSurcharge ?? 0) > 0 { PriceLine(label: "Express", value: fcfa(x.price.expressSurcharge)) }
                     if (x.price.codCommission ?? 0) > 0 { PriceLine(label: "Commission sur l'encaissement", value: fcfa(x.price.codCommission)) }
@@ -199,19 +195,11 @@ private struct StepBar: View {
     }
 }
 
+/// Un seul lieu.
 struct StopLine: View {
     var label: String
     var address: String?
     var landmark: String?
     var color: Color
-    var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Circle().fill(color).frame(width: 12, height: 12).padding(.top, 6)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(Typo.bodySmall).foregroundStyle(Brand.slate)
-                Text(address ?? "").font(Typo.body).foregroundStyle(Brand.ink)
-                if let landmark { Text(landmark).font(Typo.bodySmall).foregroundStyle(Brand.slate) }
-            }
-        }
-    }
+    var body: some View { RouteLine(stops: [RouteStop(label: label, address: address, detail: landmark, color: color)]) }
 }

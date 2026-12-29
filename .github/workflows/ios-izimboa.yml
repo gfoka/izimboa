@@ -59,6 +59,21 @@ jobs:
               tail -n 60 "$RUNNER_TEMP/test.log"; exit 1; }
           grep -E "Test Case .*(passed|failed)|Executed" "$RUNNER_TEMP/test.log" | tail -n 40
           ls -la "$RUNNER_TEMP/screens"
+      - name: Captures sur un petit iPhone
+        # Relecture seulement : les plus petits écrans, où un bouton ou un montant pourrait être coupé.
+        if: github.event_name == 'pull_request'
+        run: |
+          DEVICE=$(xcrun simctl list devices available | grep -oE "iPhone (SE \(3rd generation\)|1[6-9]e)" | sort -r | head -1)
+          echo "Simulateur : $DEVICE"
+          [ -n "$DEVICE" ] || { echo "Aucun petit iPhone sur cette machine."; exit 0; }
+          TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/screens/petit" xcodebuild test \
+            -project Izimboa.xcodeproj -scheme Izimboa \
+            -destination "platform=iOS Simulator,name=$DEVICE" \
+            -only-testing:IzimboaUITests/ScreenshotTests/test1Accueil \
+            -only-testing:IzimboaUITests/ScreenshotTests/test2Colis \
+            -only-testing:IzimboaUITests/ScreenshotTests/test5cSuiviTrajet \
+            -only-testing:IzimboaUITests/ScreenshotTests/test7Connexion \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/petit.log" 2>&1 || { tail -n 60 "$RUNNER_TEMP/petit.log"; exit 1; }
       - name: Publier les captures
         if: always()
         uses: actions/upload-artifact@v4

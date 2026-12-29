@@ -36,10 +36,10 @@ struct Chips: View {
                 ForEach(options) { o in
                     let on = o.value == selected
                     Button { selected = o.value } label: {
-                        Text(o.title).font(.system(size: 16, weight: .semibold)).foregroundStyle(on ? Color.white : Brand.navy)
-                            .padding(.horizontal, 14).frame(minHeight: 42)
+                        Text(o.title).font(Typo.label).foregroundStyle(on ? Color.white : Brand.ink)
+                            .padding(.horizontal, 16).frame(minHeight: 44)
                             .background(on ? Brand.navy : Color.white, in: Capsule())
-                            .overlay(Capsule().stroke(Brand.line, lineWidth: 1.5))
+                            .overlay(Capsule().strokeBorder(on ? Color.clear : Brand.line, lineWidth: 1))
                     }
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
@@ -55,7 +55,7 @@ struct CarPhoto: View {
 
     var body: some View {
         ZStack {
-            ServiceColor.ride.opacity(0.10)
+            ServiceColor.rideSoft
             if car.hasPhoto {
                 AsyncImage(url: Api.carPhotoURL(car.id)) { phase in
                     if let image = phase.image { image.resizable().scaledToFill() } else { placeholder }
@@ -68,7 +68,7 @@ struct CarPhoto: View {
         .accessibilityLabel(car.name)
     }
 
-    private var placeholder: some View { Image(systemName: "car.fill").font(.system(size: 54)).foregroundStyle(ServiceColor.ride) }
+    private var placeholder: some View { Image(systemName: "car.fill").font(.system(size: 60)).foregroundStyle(ServiceColor.ride.opacity(0.55)) }
 }
 
 /// Catalogue : la période et la ville d'abord, puis les voitures libres, avec photo et prix pour cette durée.
@@ -115,7 +115,7 @@ struct CatalogView: View {
                 Button { model.homePath.append(.car(car)) } label: { CarCard(car: car, period: model.period) }
             }
         } else {
-            Text("Recherche des voitures libres…").font(Typo.body).foregroundStyle(Brand.slate)
+            Loading(text: "Recherche des voitures libres…")
         }
     }
 
@@ -138,27 +138,30 @@ private struct CarCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             CarPhoto(car: car, height: 180)
+                .overlay(alignment: .topLeading) { Pill(text: driver, background: .white, foreground: Brand.navy).padding(12) }
             VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(car.name).font(Typo.title).foregroundStyle(Brand.navy).lineLimit(1)
-                    Spacer()
-                    Pill(text: driver, background: Brand.sunSoft, foreground: Brand.navy)
-                }
+                Text(car.name).font(Typo.title).foregroundStyle(Brand.navy).lineLimit(1)
                 Text([car.city, car.features].filter { !$0.isEmpty }.joined(separator: " · ")).font(Typo.bodySmall).foregroundStyle(Brand.slate)
                     .multilineTextAlignment(.leading)
-                Text(price).font(Typo.titleSmall).foregroundStyle(ServiceColor.ride)
+                HStack {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(total.map { fcfa($0) } ?? "Prix sur demande").font(Typo.screenTitle).foregroundStyle(Brand.navy)
+                        if total != nil { Text("pour \(period.unit.duration(period.quantity))").font(Typo.note).foregroundStyle(Brand.slate) }
+                    }
+                    Spacer()
+                    IconTile(icon: "arrow.right", tint: .white, background: ServiceColor.ride, size: 44)
+                }
+                .padding(.top, 6)
             }
-            .padding(16)
+            .padding(18)
         }
         .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Brand.line, lineWidth: 1))
     }
 
     private var driver: String { car.driverOption == "OPTIONAL" ? "Chauffeur au choix" : CarTypes.name(car.driverOption, in: CarTypes.driverOptions) ?? "" }
-    private var price: String {
-        guard let total = car.estimate(period.unit, period.quantity, withDriver: car.driverOption == "REQUIRED") else { return "Prix sur demande" }
-        return "\(fcfa(total)) pour \(period.unit.duration(period.quantity))"
-    }
+    private var total: Int64? { car.estimate(period.unit, period.quantity, withDriver: car.driverOption == "REQUIRED") }
 }
 
 /// Fiche d'une voiture : photo, équipement, prix à l'heure, au jour, au mois.
@@ -181,18 +184,17 @@ struct CarView: View {
                         if car.availableTo != nil { Text(available).font(Typo.bodySmall).foregroundStyle(Brand.slate) }
                     }
                     Card {
-                        SectionTitle("Prix")
+                        SectionTitle("Prix", icon: "banknote.fill")
                         prices
                     }
                 }
                 .padding(16)
             }
-            VStack {
+            BottomBar {
                 BigButton(title: "Louer cette voiture") {
                     model.openSigned(.rentCar(car), reason: "Pour louer cette voiture, connectez-vous une seule fois.")
                 }
             }
-            .padding(16).background(Color.white)
         }
         .background(Brand.cloud)
     }
@@ -273,11 +275,11 @@ struct RentalRequestView: View {
                         }
                     }
                     Card {
-                        SectionTitle("Période")
+                        SectionTitle("Période", icon: "calendar")
                         PeriodPicker(period: $model.period)
                     }
                     Card {
-                        SectionTitle("Qui conduit ?")
+                        SectionTitle("Qui conduit ?", icon: "person.fill")
                         driver
                     }
                     Card {
@@ -295,8 +297,7 @@ struct RentalRequestView: View {
                 .padding(16)
             }
             .scrollDismissesKeyboard(.interactively)
-            VStack { BigButton(title: "Envoyer ma demande", loading: busy) { Task { await send() } } }
-                .padding(16).background(Color.white)
+            BottomBar { BigButton(title: "Envoyer ma demande", loading: busy) { Task { await send() } } }
         }
         .background(Brand.cloud)
         .onAppear { if phone.isEmpty { phone = formatPhone(auth.session?.phone) } }
@@ -359,7 +360,7 @@ struct RentalView: View {
                         price(r)
                         buttons(r)
                     } else if error == nil {
-                        Text("Chargement…").font(Typo.body).foregroundStyle(Brand.slate)
+                        Loading()
                     }
                 }
                 .padding(16)
@@ -377,9 +378,9 @@ struct RentalView: View {
     }
 
     private func status(_ r: Rental) -> some View {
-        Card {
-            Text(r.label).font(Typo.title).foregroundStyle(Brand.navy)
-            Text(explanation(r)).font(Typo.body).foregroundStyle(Brand.slate)
+        Card(color: r.status == "PROPOSED" ? Brand.sunSoft : r.status == "ACCEPTED" ? Brand.goSoft : .white) {
+            Text(r.label).font(Typo.screenTitle).foregroundStyle(Brand.navy)
+            Text(explanation(r)).font(Typo.body).foregroundStyle(Brand.ink)
         }
     }
 
@@ -406,7 +407,7 @@ struct RentalView: View {
 
     private func driver(_ r: Rental) -> some View {
         Card {
-            SectionTitle("Qui conduit")
+            SectionTitle("Qui conduit", icon: "person.fill")
             Text(r.drivenBy?.name ?? (r.withDriver ? "Chauffeur donné avec l'offre" : "Vous")).font(Typo.body).foregroundStyle(Brand.ink)
             if let p = r.drivenBy?.permit { Text("Permis n° \(p)").font(Typo.bodySmall).foregroundStyle(Brand.slate) }
             if let p = r.drivenBy?.phone { CallButton(phone: p) }
@@ -415,7 +416,7 @@ struct RentalView: View {
 
     private func price(_ r: Rental) -> some View {
         Card {
-            SectionTitle("Prix")
+            SectionTitle("Prix", icon: "banknote.fill")
             if let p = r.priceXaf {
                 PriceLine(label: "Location", value: fcfa(p), strong: true)
                 if let d = r.depositXaf, d > 0 { PriceLine(label: "Caution, rendue au retour", value: fcfa(d)) }

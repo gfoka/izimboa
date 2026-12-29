@@ -53,30 +53,33 @@ struct MyCarsView: View {
             ScreenHeader(title: "Proposer ma voiture", onBack: { dismiss() })
             ScrollView {
                 VStack(spacing: 14) {
-                    Card {
-                        Text("Votre voiture travaille pour vous").font(Typo.title).foregroundStyle(Brand.navy)
+                    Card(color: Brand.navy) {
+                        Text("Votre voiture travaille pour vous").font(Typo.title).foregroundStyle(.white)
                         Text("Dites du quand au quand vous la prêtez et à quel prix. Izimboa vérifie les papiers, puis elle apparaît dans le catalogue.")
-                            .font(Typo.body).foregroundStyle(Brand.slate)
+                            .font(Typo.bodySmall).foregroundStyle(.white.opacity(0.85))
                     }
                     if let error { Banner(text: error) }
-                    if cars == nil && error == nil { Text("Chargement…").font(Typo.body).foregroundStyle(Brand.slate) }
+                    if cars == nil && error == nil { Loading() }
                     ForEach(cars ?? []) { c in
                         Button { go(.car(c.id)) } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(c.name).font(Typo.titleSmall).foregroundStyle(Brand.navy)
-                                    Text([c.plate, c.city].compactMap { $0 }.joined(separator: " · ")).font(Typo.bodySmall).foregroundStyle(Brand.slate)
+                            Card {
+                                HStack(spacing: 14) {
+                                    IconTile(icon: "car.fill", tint: ServiceColor.ride, background: ServiceColor.rideSoft, size: 46)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(c.name).font(Typo.titleSmall).foregroundStyle(Brand.navy)
+                                        Text([c.plate, c.city].compactMap { $0 }.joined(separator: " · ")).font(Typo.bodySmall).foregroundStyle(Brand.slate)
+                                    }
+                                    .multilineTextAlignment(.leading)
+                                    Spacer(minLength: 0)
+                                    OwnedPill(car: c)
                                 }
-                                Spacer()
-                                OwnedPill(car: c)
                             }
-                            .padding(16).background(Color.white, in: RoundedRectangle(cornerRadius: 18))
                         }
                     }
                 }
                 .padding(16)
             }
-            VStack { BigButton(title: "Ajouter une voiture") { go(.form(nil)) } }.padding(16).background(Color.white)
+            BottomBar { BigButton(title: "Ajouter une voiture") { go(.form(nil)) } }
         }
         .background(Brand.cloud)
     }
@@ -88,7 +91,7 @@ private struct OwnedPill: View {
         switch car.label {
         case "En ligne": Pill(text: car.label, background: Brand.goSoft, foreground: Brand.go)
         case "À corriger": Pill(text: car.label, background: Brand.stopSoft, foreground: Brand.stop)
-        default: Pill(text: car.label, background: Brand.sunSoft, foreground: Brand.navy)
+        default: Pill(text: car.label, background: Brand.sunSoft, foreground: Brand.sunText)
         }
     }
 }
@@ -122,8 +125,7 @@ private struct OwnedCarView: View {
                 .padding(16)
             }
             if car.status == "DRAFT" || car.status == "REFUSED" {
-                VStack { BigButton(title: "Envoyer pour vérification", loading: busy, enabled: car.missingPhotos.isEmpty, action: onSubmit) }
-                    .padding(16).background(Color.white)
+                BottomBar { BigButton(title: "Envoyer pour vérification", loading: busy, enabled: car.missingPhotos.isEmpty, action: onSubmit) }
             }
         }
         .background(Brand.cloud)
@@ -157,21 +159,21 @@ private struct PhotoCard: View {
 
     var body: some View {
         Card {
-            HStack(alignment: .top) {
+            HStack(spacing: 14) {
+                IconTile(icon: done ? "checkmark.circle.fill" : "camera.fill", tint: done ? Brand.go : Brand.sunText, background: done ? Brand.goSoft : Brand.sunSoft, size: 46)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(Typo.titleSmall).foregroundStyle(Brand.navy)
                     Text(text).font(Typo.bodySmall).foregroundStyle(Brand.slate)
                 }
-                Spacer()
-                if done { Image(systemName: "checkmark.circle.fill").foregroundStyle(Brand.go).accessibilityLabel("Fournie") }
+                Spacer(minLength: 0)
             }
+            .accessibilityElement(children: .combine).accessibilityValue(done ? "Fournie" : "À fournir")
             HStack(spacing: 10) {
                 if UIImagePickerController.isSourceTypeAvailable(.camera) {
                     SecondaryButton(title: done ? "Reprendre" : "Photo") { camera = true }
                 }
                 PhotosPicker(selection: $item, matching: .images) {
-                    Text("Galerie").font(.system(size: 17, weight: .bold)).frame(maxWidth: .infinity, minHeight: 50).foregroundStyle(Brand.navy)
-                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.navy.opacity(0.35), lineWidth: 1.5))
+                    SecondaryLabel(title: "Galerie")
                 }
             }
             .disabled(busy)
@@ -297,7 +299,7 @@ private struct CarForm: View {
                     pricing
                     driving
                     Card {
-                        SectionTitle("Vous")
+                        SectionTitle("Vous", icon: "person.crop.circle.fill")
                         Field(label: "Votre nom", text: $owner)
                         if auth.session?.phone == nil { Field(label: "Votre téléphone", text: $phone, keyboard: .phonePad) }
                     }
@@ -306,7 +308,7 @@ private struct CarForm: View {
                 .padding(16)
             }
             .scrollDismissesKeyboard(.interactively)
-            VStack { BigButton(title: car == nil ? "Continuer" : "Enregistrer", loading: busy, action: save) }.padding(16).background(Color.white)
+            BottomBar { BigButton(title: car == nil ? "Continuer" : "Enregistrer", loading: busy, action: save) }
         }
         .background(Brand.cloud)
         .onAppear {
@@ -317,7 +319,7 @@ private struct CarForm: View {
 
     private var vehicle: some View {
         Card {
-            SectionTitle("La voiture")
+            SectionTitle("La voiture", icon: "car.fill")
             Field(label: "Marque et modèle", text: $name, placeholder: "Toyota Corolla")
             Field(label: "Plaque d'immatriculation", text: $plate, hint: "Vue seulement par l'équipe Izimboa.")
             Chips(options: CarTypes.cities, selected: $city)
@@ -334,7 +336,7 @@ private struct CarForm: View {
 
     private var period: some View {
         Card {
-            SectionTitle("Quand la prêtez-vous ?")
+            SectionTitle("Quand la prêtez-vous ?", icon: "calendar")
             DatePicker("Du", selection: $from, displayedComponents: .date)
             DatePicker("Au", selection: $to, in: from..., displayedComponents: .date)
             if car != nil {
@@ -348,7 +350,7 @@ private struct CarForm: View {
 
     private var pricing: some View {
         Card {
-            SectionTitle("Vos prix (FCFA)")
+            SectionTitle("Vos prix (FCFA)", icon: "banknote.fill")
             Text("Remplissez ceux qui vous conviennent, un seul suffit.").font(Typo.bodySmall).foregroundStyle(Brand.slate)
             ForEach(RentalUnit.allCases, id: \.self) { u in Field(label: u.title, text: binding($prices, u), keyboard: .numberPad) }
         }
@@ -356,7 +358,7 @@ private struct CarForm: View {
 
     private var driving: some View {
         Card {
-            SectionTitle("Qui conduit ?")
+            SectionTitle("Qui conduit ?", icon: "person.fill")
             Chips(options: CarTypes.driverOptions, selected: $driver)
             if driver != "NEVER" {
                 Text("Prix du chauffeur, en plus de la voiture. 0 s'il est compris.").font(Typo.bodySmall).foregroundStyle(Brand.slate)
