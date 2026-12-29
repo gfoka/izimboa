@@ -59,6 +59,15 @@ jobs:
               tail -n 60 "$RUNNER_TEMP/test.log"; exit 1; }
           grep -E "Test Case .*(passed|failed)|Executed" "$RUNNER_TEMP/test.log" | tail -n 40
           ls -la "$RUNNER_TEMP/screens"
+      - name: Captures réduites dans le journal
+        # Relecture sans télécharger l'artefact : chaque image en JPEG, encodée en base64.
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          for f in "$RUNNER_TEMP/screens"/*.png; do
+            [ -f "$f" ] || continue
+            sips -Z 1100 -s format jpeg -s formatOptions 55 "$f" --out "$RUNNER_TEMP/apercu.jpg" > /dev/null
+            echo "CAPTURE $(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/apercu.jpg" | tr -d '\n')"
+          done
       - name: Publier les captures
         if: always()
         uses: actions/upload-artifact@v4
@@ -106,6 +115,15 @@ jobs:
             -only-testing:IzimboaUITests/ScreenshotTests/test5cSuiviTrajet \
             -only-testing:IzimboaUITests/ScreenshotTests/test7Connexion \
             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/petit.log" 2>&1 || { tail -n 60 "$RUNNER_TEMP/petit.log"; exit 1; }
+      - name: Captures réduites dans le journal
+        # Relecture sans télécharger l'artefact : chaque image en JPEG, encodée en base64.
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          for f in "$RUNNER_TEMP/petit"/*.png; do
+            [ -f "$f" ] || continue
+            sips -Z 1100 -s format jpeg -s formatOptions 55 "$f" --out "$RUNNER_TEMP/apercu.jpg" > /dev/null
+            echo "CAPTURE $(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/apercu.jpg" | tr -d '\n')"
+          done
       - name: Publier les captures
         if: always()
         uses: actions/upload-artifact@v4
