@@ -221,5 +221,7 @@ struct RouteView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        // Comme sur Android : les onglets laissent la place au bouton du bas, surtout sur un petit iPhone.
+        .toolbar(.hidden, for: .tabBar)
     }
 }
