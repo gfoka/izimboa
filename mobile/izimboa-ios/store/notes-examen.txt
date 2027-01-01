@@ -1,1 +1,24 @@
-Izimboa est un service de livraison de colis au Cameroun (Douala, Yaoundé). Connexion : sur la page Izimboa, choisir « Utiliser e-mail et mot de passe » (Use email and password), puis l'e-mail et le mot de passe fournis. Aucun code WhatsApp n'est nécessaire. Course permet de louer une voiture ; les trajets immédiats apparaissent quand leurs tarifs sont fixés. Manger est annoncé “Bientôt” et n'est pas encore commandable.
+1. SCREEN RECORDING
+Recorded on a physical iPhone and attached to our reply in App Store Connect: launch, sign-in, sending a parcel, tracking, account deletion.
+
+2. PURPOSE
+Izimboa is a parcel delivery app for Douala and Yaoundé, Cameroon. Sending a parcel across town usually means calling riders and negotiating a price, without knowing where the parcel is. Izimboa shows the price before ordering, lets the sender follow the courier live on a map, and releases the parcel only against the recipient's code. Audience: individuals and small shops. Users can also rent a car from a catalogue, or offer their own car for rent.
+
+3. ACCESS
+Use the demo account given in the sign-in information. On the Izimboa sign-in page, tap "Utiliser e-mail et mot de passe" (Use email and password). No WhatsApp code is needed.
+- Parcel: Accueil > Colis, choose pickup and delivery places, see the price, confirm.
+- Car rental: Accueil > Course.
+- Account deletion: Compte > "Supprimer mon compte". It is immediate and permanent: please do it last, or with an account you create.
+Real users sign up with their phone number and a code received on WhatsApp.
+
+4. EXTERNAL SERVICES
+Our own servers (API and Keycloak sign-in), WhatsApp Business API by Meta (sign-in code, tracking link, delivery code), Apple MapKit (maps), OpenStreetMap Nominatim (place search), Brevo (service e-mails), Cloudflare (network). No advertising, no tracking, no AI service, no third-party SDK in the app.
+
+5. REGIONS
+The app is available in Cameroon only and works the same for all users. Parcel delivery covers Douala and Yaoundé. The interface is in French.
+
+6. SERVICES NOT OFFERED IN THIS VERSION
+On-demand passenger rides and food ordering are part of our roadmap. They are switched off on our server, do not appear in the app, and cannot be ordered. We will inform App Review before opening them.
+
+7. PAYMENTS
+No in-app purchase and no subscription. Users pay for physical services (parcel delivery, car rental) outside the app.

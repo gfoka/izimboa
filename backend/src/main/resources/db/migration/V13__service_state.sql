@@ -10,4 +10,5 @@ INSERT INTO common.service_state (service, state, updated_at) VALUES ('EAT', 'HI
 
 -- Les trajets immédiats n'avaient pas encore de prix, donc ils n'étaient pas proposés. On les ferme vraiment :
 -- saisir un prix ne suffit plus, l'administrateur doit aussi cocher l'ouverture.
-UPDATE ride.settings SET rides_open = FALSE;
+-- Les demandes pour devenir chauffeur attendent aussi l'ouverture des trajets.
+UPDATE ride.settings SET rides_open = FALSE, drivers_open = FALSE;

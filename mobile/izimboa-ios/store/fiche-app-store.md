@@ -3,7 +3,7 @@
 Textes : dossier `fiche/`. Captures : `captures.txt`. Notes à l'examinateur : `notes-examen.txt`. Tout part automatiquement
 (`mobile/publication/README.md`). Apple ne permet pas d'envoyer le reste : à remplir une fois dans App Store Connect.
 
-**Âge** : 4+ (aucun contenu sensible)
+**Âge** : 18+ (comme la politique de confidentialité : service réservé aux adultes)
 **Prix** : gratuit. Disponibilité : Cameroun (puis autres pays au besoin).
 
 ## Confidentialité de l'app (« étiquette nutritionnelle »)
