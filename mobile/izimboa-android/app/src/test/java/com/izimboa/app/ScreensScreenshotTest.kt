@@ -72,11 +72,11 @@ class ScreensScreenshotTest {
     )
 
     @Test fun accueil() = shot("1-accueil") {
-        HomeScreen("Gilles", recent, course = RideConfig(ridesOpen = true, rentalsOpen = true), activeRide = null, {}, {}, {}, {}, {}, {})
+        HomeScreen("Gilles", recent, course = RideConfig(ridesOpen = false, rentalsOpen = true), activeRide = null, {}, {}, {}, {}, {}, {})
     }
 
     @Test fun envoyerUnColis() = shot("2-colis") {
-        ParcelScreen(Api { null }, "+237699786514", onBack = {}, onCreated = {})
+        ParcelScreen(Api { null }, "+237600000000", onBack = {}, onCreated = {})
     }
 
     @Test fun connexion() = shot("3-connexion") {
@@ -85,7 +85,7 @@ class ScreensScreenshotTest {
 
     @Test fun courseBientot() = shot("4-course") { ComingSoonScreen("Course", onBack = {}) }
 
-    @Test fun compte() = shot("5-compte") { AccountScreen("Gilles", "+237699786514", signedIn = true, onLogin = {}, onLogout = {}) }
+    @Test fun compte() = shot("5-compte") { AccountScreen("Gilles", "+237600000000", signedIn = true, onLogin = {}, onLogout = {}) }
 
     // Course (décision 83)
     private val api = Api { null }
@@ -103,7 +103,7 @@ class ScreensScreenshotTest {
     @Test fun course() = shot("6-course") {
         CourseScreen(RideConfig(true, true), listOf(ride), listOf(rental), true, {}, {}, {}, {}, {}, {})
     }
-    @Test fun commanderUnTrajet() = shot("7-trajet") { NewRideScreen(api, "Gilles", "+237699786514", {}, {}, {}) }
+    @Test fun commanderUnTrajet() = shot("7-trajet") { NewRideScreen(api, "Gilles", "+237600000000", {}, {}, {}) }
     @Test fun suiviDuTrajet() = shot("8-suivi-trajet") { RideDetails(ride, true, false, null, {}, {}, {}, {}) }
     @Test fun trajetTermine() = shot("8b-trajet-termine") { RideDetails(ride.copy(status = "COMPLETED", canCancel = false), false, false, null, {}, {}, {}, {}) }
     @Test fun catalogue() = shot("9-catalogue") {
@@ -111,9 +111,9 @@ class ScreensScreenshotTest {
             period, {}, null, {}, {}, {})
     }
     @Test fun voiture() = shot("10-voiture") { CarScreen(api, car, period, {}, {}) }
-    @Test fun demande() = shot("11-demande") { RentalRequestScreen(api, car, period, "Gilles", "+237699786514", {}, {}) }
+    @Test fun demande() = shot("11-demande") { RentalRequestScreen(api, car, period, "Gilles", "+237600000000", {}, {}) }
     @Test fun offre() = shot("12-offre") { RentalDetails(rental, false, null, {}, {}) }
-    @Test fun proposerSaVoiture() = shot("13-proposer") { CarForm(null, "Gilles", "+237699786514", false, null, {}, {}) }
+    @Test fun proposerSaVoiture() = shot("13-proposer") { CarForm(null, "Gilles", "+237600000000", false, null, {}, {}) }
     @Test fun maVoiture() = shot("14-ma-voiture") {
         OwnedCarScreen(OwnedCar("v1", "Toyota Prado", city = "Douala", plate = "LT 123 AB", dayPriceXaf = 60000, availableFrom = "2026-12-01",
             availableTo = "2027-02-28", status = "DRAFT", photos = listOf("VEHICLE"), missingPhotos = listOf("REGISTRATION", "OWNER_ID")), false, null, {}, {}, { _, _ -> }, {}, {})

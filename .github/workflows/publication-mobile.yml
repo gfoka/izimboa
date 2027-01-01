@@ -1,0 +1,86 @@
+name: Publication des applications
+
+# À la main (« Run workflow ») : essayer les clés sans rien changer, renvoyer une fiche, ou passer au public la version déjà testée.
+# Les envois automatiques sont dans android-izimboa.yml, android-livreur.yml et publication-iphone.yml.
+on:
+  pull_request:
+    paths:
+      - "mobile/publication/**"
+      - "mobile/*/store/**"
+      - ".github/workflows/publication-mobile.yml"
+  workflow_dispatch:
+    inputs:
+      application:
+        description: "Application"
+        type: choice
+        options: [izimboa-pro-android, izimboa-android, izimboa-ios, izimboa-pro-ios]
+      action:
+        description: "Action"
+        type: choice
+        options:
+          - Essayer les clés (ne change rien)
+          - Mettre à jour la fiche
+          - Publier au public la version testée
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mobile/publication
+    env:
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: mobile/publication
+      - name: Textes et images des fiches
+        run: ruby fiches.rb
+      - name: Commandes de publication lisibles
+        run: bundle exec fastlane lanes
+
+  lancer:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency:
+      group: app-store-${{ inputs.application }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: mobile/publication
+      - name: ${{ inputs.action }}
+        working-directory: mobile/publication
+        env:
+          LC_ALL: C.UTF-8
+          APPLICATION: ${{ inputs.application }}
+          ACTION: ${{ inputs.action }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+          APPSTORE_REVIEW_FIRST_NAME: ${{ secrets.APPSTORE_REVIEW_FIRST_NAME }}
+          APPSTORE_REVIEW_LAST_NAME: ${{ secrets.APPSTORE_REVIEW_LAST_NAME }}
+          APPSTORE_REVIEW_PHONE: ${{ secrets.APPSTORE_REVIEW_PHONE }}
+          APPSTORE_REVIEW_EMAIL: ${{ secrets.APPSTORE_REVIEW_EMAIL }}
+          APPSTORE_DEMO_USER: ${{ secrets.APPSTORE_DEMO_USER }}
+          APPSTORE_DEMO_PASSWORD: ${{ secrets.APPSTORE_DEMO_PASSWORD }}
+        run: |
+          case "$APPLICATION" in *-android) magasin=android ;; *) magasin=ios ;; esac
+          case "$ACTION" in
+            Essayer*) bundle exec fastlane "$magasin" fiche "application:$APPLICATION" essai:true ;;
+            Mettre*) bundle exec fastlane "$magasin" fiche "application:$APPLICATION" ;;
+            Publier*) bundle exec fastlane "$magasin" promouvoir "application:$APPLICATION" ;;
+          esac

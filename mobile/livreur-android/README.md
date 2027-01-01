@@ -47,6 +47,5 @@ Pour l'installer sur un téléphone : autoriser « installer des applications in
 Activer un livreur : dans Keycloak, donner le rôle `livreur` au compte.
 
 ## Google Play
-La version signée part automatiquement sur la piste de **test interne** dès que ces secrets GitHub existent :
-`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`
-(voir `docs/09-configurations.md`, section 11). La toute première version doit être envoyée à la main dans la console Play.
+À chaque modification sur `main`, la version signée et la fiche (`store/fiche`) partent vers Google Play dès que les secrets
+GitHub existent. Marche à suivre : `mobile/publication/README.md`.

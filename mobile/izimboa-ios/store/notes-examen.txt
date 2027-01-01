@@ -1,0 +1,1 @@
+Izimboa est un service de livraison de colis au Cameroun (Douala, Yaoundé). Connexion : sur la page Izimboa, choisir “Autre méthode”, puis l'e-mail et le mot de passe fournis. Course permet de louer une voiture ; les trajets immédiats apparaissent quand leurs tarifs sont fixés. Manger est annoncé “Bientôt” et n'est pas encore commandable.

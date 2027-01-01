@@ -131,6 +131,17 @@
 - [ ] Déclarations restantes : informations de connexion (compte de test livreur pour Google), classification, cible et contenu, sécurité des données, applis gouvernementales, fonctionnalités financières, santé, service de premier plan (localisation, vidéo), intent plein écran
 - [ ] Projet Firebase (Cloud Messaging) pour l'alerte de course qui sonne sur le téléphone du livreur
 
+### Publication automatique (01/01/2027)
+
+Google Play et App Store, fiches comprises : `mobile/publication/README.md`. Il reste à faire, une seule fois :
+
+- [ ] Compte de service Google Play et clé de signature Android dans les secrets GitHub
+- [ ] Clé App Store Connect (accès Admin), contact et compte de démonstration dans les secrets GitHub
+- [ ] Applications créées dans la console Play (`com.izimboa.app`) et dans App Store Connect (`com.izimboa.app`, `com.izimboa.pro`)
+- [ ] Xcode Cloud relié à chaque application iPhone, depuis Xcode sur le Mac
+- [ ] Premier essai en test interne et TestFlight, puis variable GitHub `PUBLICATION_PUBLIQUE`
+- [ ] Izimboa Pro, console Play : compléter « Sécurité des données » avec les photos et les pièces des chauffeurs (permis, carte grise, assurance, photos du véhicule), collectées seulement quand un livreur demande à transporter des passagers, pour vérifier son identité et son véhicule
+
 ## 12. Référencement : domaines de préversion Cloudflare
 
 - [x] Les préversions de branche (`*.izimboa.pages.dev`) reçoivent automatiquement l'en-tête `X-Robots-Tag: noindex` (comportement par défaut de Cloudflare Pages) et toutes nos pages déclarent `izimboa.com` comme adresse canonique.

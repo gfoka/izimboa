@@ -1,0 +1,172 @@
+name: Publication iPhone
+
+# Quand les tests d'une application iPhone ont réussi sur main : Xcode Cloud compile, signe et envoie la version dans TestFlight,
+# puis la fiche App Store est remplie (textes, et captures des mêmes tests). L'application est ensuite soumise à Apple si elle est
+# dans la variable GitHub PUBLICATION_PUBLIQUE. Sans les clés Apple, rien ne part. Mode d'emploi : mobile/publication/README.md.
+on:
+  workflow_run:
+    workflows: ["Application Izimboa (iPhone)", "Izimboa Pro (iPhone)"]
+    types: [completed]
+    branches: [main]
+  # Pull request : vérifie que la version de publication se construit, sans signature ni envoi.
+  pull_request:
+    paths:
+      - "mobile/izimboa-ios/**"
+      - "mobile/izimboa-pro-ios/**"
+      - "mobile/publication/*-iphone.sh"
+      - ".github/workflows/publication-iphone.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    concurrency:
+      group: publication-iphone-essai-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions de publication, sans signature
+        run: |
+          for application in izimboa-ios izimboa-pro-ios; do
+            [ -f "mobile/$application/project.yml" ] || { echo "$application : pas encore dans cette branche."; continue; }
+            bash mobile/publication/essai-iphone.sh "$application"
+          done
+
+  preparer:
+    # Seulement le code de main de ce dépôt, tests réussis : jamais une pull request, même venue d'une copie du dépôt.
+    if: >-
+      github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      pret: ${{ steps.cles.outputs.pret }}
+      application: ${{ steps.cles.outputs.application }}
+      captures: ${{ steps.cles.outputs.captures }}
+      chemins: ${{ steps.cles.outputs.chemins }}
+    steps:
+      - name: Application et clés
+        id: cles
+        env:
+          TESTS: ${{ github.event.workflow_run.name }}
+          NUMERO_TESTS: ${{ github.event.workflow_run.run_number }}
+          ASC_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+        run: |
+          case "$TESTS" in
+            "Application Izimboa (iPhone)") application=izimboa-ios; captures=izimboa-ios-screens; chemins="mobile/izimboa-ios" ;;
+            "Izimboa Pro (iPhone)") application=izimboa-pro-ios; captures=izimboa-pro-ios-screens
+              chemins="mobile/izimboa-pro-ios mobile/izimboa-ios/Izimboa/Auth mobile/izimboa-ios/Izimboa/Fonts" ;; # partagés
+            *) echo "::error::Tests inconnus : $TESTS"; exit 1 ;;
+          esac
+          {
+            echo "application=$application"
+            echo "captures=$captures-$NUMERO_TESTS"
+            echo "chemins=$chemins"
+          } >> "$GITHUB_OUTPUT"
+          manque=""
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!v}" ] || manque="$manque $v"; done
+          if [ -n "$manque" ]; then
+            echo "::warning::$application : rien n'est parti chez Apple, il manque les clés$manque (mobile/publication/README.md)."
+            echo "pret=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "pret=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  compilation:
+    needs: preparer
+    if: needs.preparer.outputs.pret == 'true'
+    runs-on: ubuntu-latest # lance Xcode Cloud et attend : aucun Mac ici
+    timeout-minutes: 150
+    concurrency:
+      group: xcode-cloud-${{ needs.preparer.outputs.application }}
+      cancel-in-progress: false
+    outputs:
+      version: ${{ steps.xcode-cloud.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      # Xcode Cloud compile le dernier état de main : il faut que ce soit bien celui qui vient d'être testé.
+      - name: Le code testé est-il toujours le dernier ?
+        id: main
+        env:
+          CHEMINS: ${{ needs.preparer.outputs.chemins }}
+        run: |
+          git fetch --depth 1 origin main
+          # shellcheck disable=SC2086 # plusieurs chemins
+          if git diff --quiet HEAD FETCH_HEAD -- $CHEMINS; then
+            echo "commit=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Une version plus récente est en cours de test : elle partira à la place de celle-ci."
+          fi
+      - uses: ruby/setup-ruby@v1
+        if: steps.main.outputs.commit
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: mobile/publication
+      - name: Compilation sur Xcode Cloud et TestFlight
+        id: xcode-cloud
+        if: steps.main.outputs.commit
+        working-directory: mobile/publication
+        env:
+          LC_ALL: C.UTF-8
+          APPLICATION: ${{ needs.preparer.outputs.application }}
+          COMMIT: ${{ steps.main.outputs.commit }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+        run: bundle exec fastlane ios compiler "application:$APPLICATION" "commit:$COMMIT"
+
+  fiche:
+    needs: [preparer, compilation]
+    if: needs.compilation.outputs.version
+    runs-on: ubuntu-latest
+    timeout-minutes: 90 # Apple met parfois longtemps à préparer la version
+    permissions:
+      contents: read
+      actions: read # captures produites par les tests
+    concurrency:
+      group: app-store-${{ needs.preparer.outputs.application }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: mobile/publication
+      - name: Captures des tests
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.preparer.outputs.captures }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/captures
+      - name: Fiche App Store, et examen d'Apple si l'application est publique
+        working-directory: mobile/publication
+        env:
+          LC_ALL: C.UTF-8
+          APPLICATION: ${{ needs.preparer.outputs.application }}
+          VERSION: ${{ needs.compilation.outputs.version }}
+          CAPTURES: ${{ runner.temp }}/captures
+          PUBLICATION_PUBLIQUE: ${{ vars.PUBLICATION_PUBLIQUE }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+          APPSTORE_REVIEW_FIRST_NAME: ${{ secrets.APPSTORE_REVIEW_FIRST_NAME }}
+          APPSTORE_REVIEW_LAST_NAME: ${{ secrets.APPSTORE_REVIEW_LAST_NAME }}
+          APPSTORE_REVIEW_PHONE: ${{ secrets.APPSTORE_REVIEW_PHONE }}
+          APPSTORE_REVIEW_EMAIL: ${{ secrets.APPSTORE_REVIEW_EMAIL }}
+          APPSTORE_DEMO_USER: ${{ secrets.APPSTORE_DEMO_USER }}
+          APPSTORE_DEMO_PASSWORD: ${{ secrets.APPSTORE_DEMO_PASSWORD }}
+        run: bundle exec fastlane ios publier "application:$APPLICATION" "version:$VERSION" "captures:$CAPTURES"

@@ -1,0 +1,1 @@
+livraison,colis,coursier,moto,Douala,Yaoundé,Cameroun,envoi,paiement à la livraison,suivi
