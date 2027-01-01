@@ -1,0 +1,87 @@
+# Projet Xcode généré par XcodeGen (brew install xcodegen ; xcodegen generate).
+# Info.plist et .entitlements sont générés aussi : on les modifie ici.
+name: IzimboaPro
+options:
+  bundleIdPrefix: com.izimboa
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: fr
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+targets:
+  IzimboaPro:
+    type: application
+    platform: iOS
+    sources:
+      - path: IzimboaPro
+        excludes: [Info.plist, IzimboaPro.entitlements]
+      # Connexion Izimboa et trousseau : le même code que l'application grand public.
+      - path: ../izimboa-ios/Izimboa/Auth
+        group: Partage
+      # Polices : les mêmes fichiers que l'application grand public.
+      - path: ../izimboa-ios/Izimboa/Fonts
+        group: Partage
+    info:
+      path: IzimboaPro/Info.plist
+      properties:
+        CFBundleDisplayName: Izimboa Pro
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: fr
+        CFBundleLocalizations: [fr]
+        LSApplicationCategoryType: public.app-category.business
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocationWhenInUseUsageDescription: "Quand vous êtes en ligne, votre position sert à vous proposer les courses proches et à montrer votre arrivée au client, même écran éteint. Hors ligne, elle n'est jamais lue."
+        NSCameraUsageDescription: "Pour photographier votre pièce d'identité, vos documents de conduite et votre véhicule, et prendre votre selfie de vérification."
+        # location : recevoir des courses écran éteint. fetch : envoyer plus tard ce qui attend sur le téléphone.
+        UIBackgroundModes: [location, fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.izimboa.pro.sync]
+        LSApplicationQueriesSchemes: [comgooglemaps]
+        # Outfit : titres, montants et boutons. Inter : textes. Licences dans mobile/licences.
+        UIAppFonts: [Outfit-SemiBold.ttf, Outfit-Bold.ttf, Outfit-ExtraBold.ttf, Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf]
+    entitlements:
+      path: IzimboaPro/IzimboaPro.entitlements
+      properties:
+        # Une course proposée sonne même en mode Concentration.
+        com.apple.developer.usernotifications.time-sensitive: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.izimboa.pro
+        PRODUCT_NAME: IzimboaPro
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+  IzimboaProTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [IzimboaProTests]
+    dependencies:
+      - target: IzimboaPro
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.izimboa.pro.tests
+  IzimboaProUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [IzimboaProUITests]
+    dependencies:
+      - target: IzimboaPro
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.izimboa.pro.uitests
+        TEST_TARGET_NAME: IzimboaPro
+schemes:
+  IzimboaPro:
+    build:
+      targets:
+        IzimboaPro: all
+    test:
+      targets: [IzimboaProTests, IzimboaProUITests]
