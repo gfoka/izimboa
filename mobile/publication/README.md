@@ -56,7 +56,8 @@ Aucune clé dans une conversation ni dans le dépôt. Les fichiers vont dans le 
      Comptes de service › créer `play-publication` (aucun rôle) › Clés › Ajouter une clé › JSON.
      Ranger le fichier sous le nom `play-service-account.json`.
    - Console Play › Utilisateurs et autorisations › Inviter l'adresse e-mail de ce compte, pour les deux applications, avec :
-     voir les informations, publier en production, publier sur les pistes de test, gérer la présence sur le Play Store.
+     voir les informations, publier en production, publier sur les pistes de test, gérer la présence sur le Play Store,
+     créer et modifier les versions provisoires d'applications (sans elle, une application jamais publiée refuse les envois).
 3. **Clé App Store Connect** : Utilisateurs et accès › Intégrations › Clés d'équipe › « + », accès **Admin**. Ranger `AuthKey_….p8`,
    téléchargeable une seule fois, et noter l'**Issuer ID** (même page).
 4. **Envoyer les clés à GitHub** : `bash mobile/publication/cles.sh`. Le script demande aussi le contact et le compte de

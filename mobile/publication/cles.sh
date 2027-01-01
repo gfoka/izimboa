@@ -102,11 +102,16 @@ else
   if [ -n "$PRENOM" ]; then
     read -r -p "   Votre nom : " NOM
     read -r -p "   Votre téléphone, avec l'indicatif (+237…) : " TEL
+    # Apple refuse un numéro sans indicatif : neuf chiffres, c'est un numéro du Cameroun.
+    TEL=$(printf '%s' "$TEL" | tr -d ' .()-')
+    [[ "$TEL" =~ ^[0-9]{9}$ ]] && TEL="+237$TEL"
     read -r -p "   Votre e-mail : " MAIL
-    read -r -p "   E-mail du compte de démonstration (Izimboa : un compte livreur activé) : " DEMO
+    read -r -p "   E-mail du compte de démonstration (Izimboa : un compte client) : " DEMO
     read -r -s -p "   Son mot de passe (rien ne s'affiche) : " DEMO_MDP; echo
     if [ -z "$NOM" ] || [ -z "$TEL" ] || [ -z "$MAIL" ] || [ -z "$DEMO" ] || [ -z "$DEMO_MDP" ]; then
       echo "   Il faut tous les champs : rien n'est envoyé."
+    elif ! [[ "$TEL" =~ ^\+[0-9]{8,15}$ ]]; then
+      echo "   Téléphone à écrire avec l'indicatif, par exemple +237600000000 : rien n'est envoyé."
     else
       printf '%s' "$PRENOM" | ranger APPSTORE_REVIEW_FIRST_NAME
       printf '%s' "$NOM" | ranger APPSTORE_REVIEW_LAST_NAME
