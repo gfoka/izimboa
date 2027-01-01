@@ -27,6 +27,9 @@ directement au public, par exemple `izimboa-pro-android,izimboa-android`, ou `to
 de Google Play ou à **TestFlight**. Google et Apple examinent chaque version avant de la mettre en ligne : de quelques heures à
 quelques jours.
 
+La fiche Google Play est la même pour le test et pour le public. Si une application est déjà en ligne, un envoi en test interne ne
+change donc pas sa fiche : elle part avec **publier au public la version testée**.
+
 Si une version attend encore l'examen d'Apple quand la suivante arrive, la nouvelle la remplace.
 
 ## Changer une fiche

@@ -40,16 +40,25 @@ platform :android do
       UI.user_error!("Aucune version en test interne : déposez la première à la main dans la console Play")
   end
 
+  # La fiche Google Play est commune à toutes les pistes : la changer pendant un test la changerait aussi pour le public.
+  def deja_publique?(cle)
+    !google_play_track_version_codes(**cle, track: "production").empty?
+  end
+
   desc "Envoie une nouvelle version et sa fiche : au public si l'application est dans PUBLICATION_PUBLIQUE, sinon en test interne"
   lane :publier do |options|
     nom = options.fetch(:application)
     piste = publique?(nom) ? "production" : "internal"
     arrivee = piste == "production" ? "au public après l'examen de Google" : "en test interne"
-    envoi = google(nom).merge(aab: File.expand_path(options.fetch(:aab), ENV.fetch("GITHUB_WORKSPACE", Dir.pwd)),
-                              metadata_path: Fiches.fiche(nom), track: piste, skip_upload_apk: true, sync_image_upload: true)
+    cle = google(nom)
+    garder_fiche = piste == "internal" && deja_publique?(cle)
+    envoi = cle.merge(aab: File.expand_path(options.fetch(:aab), ENV.fetch("GITHUB_WORKSPACE", Dir.pwd)),
+                      metadata_path: Fiches.fiche(nom), track: piste, skip_upload_apk: true, sync_image_upload: true,
+                      skip_upload_metadata: garder_fiche, skip_upload_images: garder_fiche, skip_upload_screenshots: garder_fiche)
     begin
       upload_to_play_store(**envoi, release_status: "completed")
-      annoncer("#{nom} : version et fiche envoyées à Google Play, #{arrivee}.")
+      annoncer(garder_fiche ? "#{nom} : version envoyée en test interne. Fiche publique inchangée : elle partira avec le passage au public." :
+                              "#{nom} : version et fiche envoyées à Google Play, #{arrivee}.")
     rescue StandardError => e
       # Google n'accepte que des brouillons tant que l'application n'a jamais été publiée.
       raise unless e.message.match?(/draft app/i)
