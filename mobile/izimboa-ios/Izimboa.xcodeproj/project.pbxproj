@@ -1,0 +1,674 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0167B5EE9BB5377F89C5B6D7 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F184F20D0A59731167D270 /* Config.swift */; };
+		0CFB7BDB52606927182943E9 /* PlacePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E89A31920E233264E9FA9DC /* PlacePickerView.swift */; };
+		1E49EDA24DB3FFFC0C16E938 /* Api.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5BC6CD9AD32E6AA586EE5F4 /* Api.swift */; };
+		2704BC3ABDEA916F515A2B5C /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE45CDA2ACDA9B96C497373C /* Models.swift */; };
+		33BE782FE3B07ECC79AAB7C5 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE2E00EF4E2264D04D4D51BD /* ScreenshotTests.swift */; };
+		35D5CC42262FDC2C58F0DA9D /* Outfit-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1096FFE8E997D0D0C3479395 /* Outfit-Bold.ttf */; };
+		3B26F448330E7FEE05A428D4 /* OwnerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7490D54E4A21DC1A15759C5 /* OwnerViews.swift */; };
+		42C3FBA60212A71319602F31 /* Inter-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A7A25D43D6E20B75BD3A2C3E /* Inter-SemiBold.ttf */; };
+		4FB05BB27E8194F29E495E21 /* Inter-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 31CD32ECF8BF8C7DD9800386 /* Inter-Bold.ttf */; };
+		5E80C1A461597B58E49C5F11 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E716A76670659C41F9505AE /* Keychain.swift */; };
+		5E92E2A5573C68782811AB6D /* FormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BACB001A597A97288606835 /* FormatTests.swift */; };
+		62DDD97CE2860E669F356F11 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC484347D03E387D514BA0C0 /* HomeView.swift */; };
+		751C34CF594C606C42CA411D /* RentalViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC7CDCA2E44C135BFF9F6866 /* RentalViews.swift */; };
+		75A57C879DF007E07B5B973D /* Auth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E0CA07861EDD8F0EEA7F56F /* Auth.swift */; };
+		79F1FE6EFE977E97A9C7C0FE /* RideViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36DE180D07A7D4DC30652946 /* RideViews.swift */; };
+		859C7C906EF8FC08A39FE80A /* ParcelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EECB44A74980F96889110BBA /* ParcelView.swift */; };
+		85D3551E50F6A2DBA7A5225F /* Outfit-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6AF65C98093DFE45AB04CBA /* Outfit-SemiBold.ttf */; };
+		8DB9C2E6A92DB2A01E128539 /* IzimboaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C8C895D276B970551FD0D5E /* IzimboaApp.swift */; };
+		AB3A04C11E44A3A739B519E9 /* AccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01DC79698FF3480689B20DC /* AccountViews.swift */; };
+		B6E65FF56957FD0CEB9E6FB0 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABDD34CEAD3ED79EFFCBF913 /* Theme.swift */; };
+		B89DEB37188ED54F385E00C6 /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13A4566E61DE5823CB753C5C /* Demo.swift */; };
+		BCB61E188300D557E1D31620 /* Inter-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FCAB21CC30565EC81F5508F3 /* Inter-Medium.ttf */; };
+		C1923962BF1D15B192EF98C6 /* Inter-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F7BF2BB7FDC06A77A745F31A /* Inter-Regular.ttf */; };
+		CE6E59552F7A44D62E257254 /* Outfit-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C7BAE44B2B036CCB6D29CB3D /* Outfit-ExtraBold.ttf */; };
+		D9A684E917CBBE86A14FF13B /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = F659804A65BC44D29B091CEC /* Format.swift */; };
+		E182A4DB009374A4D85EAFA9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B30DC5BF1B0429029DA47C16 /* Assets.xcassets */; };
+		ED5BCB3E7F6F652FAB5E7216 /* Maps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AF6AB5D41EB308510565A3F /* Maps.swift */; };
+		FC4906A00DAB25B3BF3FAA71 /* RideModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59242BDBEC5DB35CB2FF9C3C /* RideModels.swift */; };
+		FFD51CD6419D191E20A750EF /* DeliveryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C1F422E474F893A3B156C5 /* DeliveryViews.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		50AE58596693098DC73C99B3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AEF376B680D4E16371E06AC8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0EEE22366B9170CDAAA46170;
+			remoteInfo = Izimboa;
+		};
+		E00633590ECB60DD482E6C4A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AEF376B680D4E16371E06AC8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0EEE22366B9170CDAAA46170;
+			remoteInfo = Izimboa;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		02F184F20D0A59731167D270 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		1096FFE8E997D0D0C3479395 /* Outfit-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Outfit-Bold.ttf"; sourceTree = "<group>"; };
+		13A4566E61DE5823CB753C5C /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
+		1E716A76670659C41F9505AE /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		2C8C895D276B970551FD0D5E /* IzimboaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IzimboaApp.swift; sourceTree = "<group>"; };
+		31CD32ECF8BF8C7DD9800386 /* Inter-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Bold.ttf"; sourceTree = "<group>"; };
+		36DE180D07A7D4DC30652946 /* RideViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideViews.swift; sourceTree = "<group>"; };
+		37F04181FDE90E31830AA35C /* IzimboaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = IzimboaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3BACB001A597A97288606835 /* FormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatTests.swift; sourceTree = "<group>"; };
+		4AF6AB5D41EB308510565A3F /* Maps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Maps.swift; sourceTree = "<group>"; };
+		59242BDBEC5DB35CB2FF9C3C /* RideModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideModels.swift; sourceTree = "<group>"; };
+		5E89A31920E233264E9FA9DC /* PlacePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacePickerView.swift; sourceTree = "<group>"; };
+		64F043B444EE8A181582EA15 /* IzimboaUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = IzimboaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E0CA07861EDD8F0EEA7F56F /* Auth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Auth.swift; sourceTree = "<group>"; };
+		A2C1F422E474F893A3B156C5 /* DeliveryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveryViews.swift; sourceTree = "<group>"; };
+		A7A25D43D6E20B75BD3A2C3E /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-SemiBold.ttf"; sourceTree = "<group>"; };
+		ABDD34CEAD3ED79EFFCBF913 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		B30DC5BF1B0429029DA47C16 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B5BC6CD9AD32E6AA586EE5F4 /* Api.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Api.swift; sourceTree = "<group>"; };
+		BC484347D03E387D514BA0C0 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		C7BAE44B2B036CCB6D29CB3D /* Outfit-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Outfit-ExtraBold.ttf"; sourceTree = "<group>"; };
+		CE2E00EF4E2264D04D4D51BD /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
+		D6AF65C98093DFE45AB04CBA /* Outfit-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Outfit-SemiBold.ttf"; sourceTree = "<group>"; };
+		DE45CDA2ACDA9B96C497373C /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		E2DA5F804EF40C3BD3D921A8 /* Izimboa.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Izimboa.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E7490D54E4A21DC1A15759C5 /* OwnerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnerViews.swift; sourceTree = "<group>"; };
+		EECB44A74980F96889110BBA /* ParcelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParcelView.swift; sourceTree = "<group>"; };
+		F01DC79698FF3480689B20DC /* AccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountViews.swift; sourceTree = "<group>"; };
+		F659804A65BC44D29B091CEC /* Format.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Format.swift; sourceTree = "<group>"; };
+		F7BF2BB7FDC06A77A745F31A /* Inter-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Regular.ttf"; sourceTree = "<group>"; };
+		FC7CDCA2E44C135BFF9F6866 /* RentalViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RentalViews.swift; sourceTree = "<group>"; };
+		FCAB21CC30565EC81F5508F3 /* Inter-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Medium.ttf"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1FC83490D2B1CC33AAEFD606 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				B5BC6CD9AD32E6AA586EE5F4 /* Api.swift */,
+				13A4566E61DE5823CB753C5C /* Demo.swift */,
+				DE45CDA2ACDA9B96C497373C /* Models.swift */,
+				59242BDBEC5DB35CB2FF9C3C /* RideModels.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		241B7B5F3B25C55549512802 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E2DA5F804EF40C3BD3D921A8 /* Izimboa.app */,
+				37F04181FDE90E31830AA35C /* IzimboaTests.xctest */,
+				64F043B444EE8A181582EA15 /* IzimboaUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		442B59ECF66D21278851426A = {
+			isa = PBXGroup;
+			children = (
+				BFDFA5E47D93980574318E17 /* Izimboa */,
+				95AB36FD32A7F2DF45819F72 /* IzimboaTests */,
+				8B74744D3A2F656F49C54A10 /* IzimboaUITests */,
+				241B7B5F3B25C55549512802 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6B4B619D4EDB3B1515151D5C /* App */ = {
+			isa = PBXGroup;
+			children = (
+				02F184F20D0A59731167D270 /* Config.swift */,
+				2C8C895D276B970551FD0D5E /* IzimboaApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		72F00A7BF48B4377E816B23D /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				F659804A65BC44D29B091CEC /* Format.swift */,
+				4AF6AB5D41EB308510565A3F /* Maps.swift */,
+				ABDD34CEAD3ED79EFFCBF913 /* Theme.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		8B74744D3A2F656F49C54A10 /* IzimboaUITests */ = {
+			isa = PBXGroup;
+			children = (
+				CE2E00EF4E2264D04D4D51BD /* ScreenshotTests.swift */,
+			);
+			path = IzimboaUITests;
+			sourceTree = "<group>";
+		};
+		90E7ADE1CA2CFFADB096CE4C /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				31CD32ECF8BF8C7DD9800386 /* Inter-Bold.ttf */,
+				FCAB21CC30565EC81F5508F3 /* Inter-Medium.ttf */,
+				F7BF2BB7FDC06A77A745F31A /* Inter-Regular.ttf */,
+				A7A25D43D6E20B75BD3A2C3E /* Inter-SemiBold.ttf */,
+				1096FFE8E997D0D0C3479395 /* Outfit-Bold.ttf */,
+				C7BAE44B2B036CCB6D29CB3D /* Outfit-ExtraBold.ttf */,
+				D6AF65C98093DFE45AB04CBA /* Outfit-SemiBold.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		95AB36FD32A7F2DF45819F72 /* IzimboaTests */ = {
+			isa = PBXGroup;
+			children = (
+				3BACB001A597A97288606835 /* FormatTests.swift */,
+			);
+			path = IzimboaTests;
+			sourceTree = "<group>";
+		};
+		AD3F852B071FFEAADDCBE9BD /* Screens */ = {
+			isa = PBXGroup;
+			children = (
+				F01DC79698FF3480689B20DC /* AccountViews.swift */,
+				A2C1F422E474F893A3B156C5 /* DeliveryViews.swift */,
+				BC484347D03E387D514BA0C0 /* HomeView.swift */,
+				E7490D54E4A21DC1A15759C5 /* OwnerViews.swift */,
+				EECB44A74980F96889110BBA /* ParcelView.swift */,
+				5E89A31920E233264E9FA9DC /* PlacePickerView.swift */,
+				FC7CDCA2E44C135BFF9F6866 /* RentalViews.swift */,
+				36DE180D07A7D4DC30652946 /* RideViews.swift */,
+			);
+			path = Screens;
+			sourceTree = "<group>";
+		};
+		BFDFA5E47D93980574318E17 /* Izimboa */ = {
+			isa = PBXGroup;
+			children = (
+				B30DC5BF1B0429029DA47C16 /* Assets.xcassets */,
+				6B4B619D4EDB3B1515151D5C /* App */,
+				DF87F330B1D0D6CD10437C8F /* Auth */,
+				1FC83490D2B1CC33AAEFD606 /* Data */,
+				90E7ADE1CA2CFFADB096CE4C /* Fonts */,
+				AD3F852B071FFEAADDCBE9BD /* Screens */,
+				72F00A7BF48B4377E816B23D /* UI */,
+			);
+			path = Izimboa;
+			sourceTree = "<group>";
+		};
+		DF87F330B1D0D6CD10437C8F /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				8E0CA07861EDD8F0EEA7F56F /* Auth.swift */,
+				1E716A76670659C41F9505AE /* Keychain.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0EEE22366B9170CDAAA46170 /* Izimboa */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E18C6CC6D7F132EDC2A24773 /* Build configuration list for PBXNativeTarget "Izimboa" */;
+			buildPhases = (
+				82C5A427AC3C62A5542521CC /* Sources */,
+				583ABECAAD29CE76CD119B34 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Izimboa;
+			packageProductDependencies = (
+			);
+			productName = Izimboa;
+			productReference = E2DA5F804EF40C3BD3D921A8 /* Izimboa.app */;
+			productType = "com.apple.product-type.application";
+		};
+		473CFDAAD6055A464F9CA246 /* IzimboaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6116571EE6F25D44E1137886 /* Build configuration list for PBXNativeTarget "IzimboaTests" */;
+			buildPhases = (
+				551F99A492C0D45C064C9D5D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				43B59A0221AFFCD82B7F88FB /* PBXTargetDependency */,
+			);
+			name = IzimboaTests;
+			packageProductDependencies = (
+			);
+			productName = IzimboaTests;
+			productReference = 37F04181FDE90E31830AA35C /* IzimboaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B8CA8139E6063DA42FAB48A2 /* IzimboaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6A6F134A310B366D701B900B /* Build configuration list for PBXNativeTarget "IzimboaUITests" */;
+			buildPhases = (
+				F533E7434BFA48F453124F79 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6BD11E6BB8E1EE57440B0252 /* PBXTargetDependency */,
+			);
+			name = IzimboaUITests;
+			packageProductDependencies = (
+			);
+			productName = IzimboaUITests;
+			productReference = 64F043B444EE8A181582EA15 /* IzimboaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AEF376B680D4E16371E06AC8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					0EEE22366B9170CDAAA46170 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					473CFDAAD6055A464F9CA246 = {
+						DevelopmentTeam = "";
+					};
+					B8CA8139E6063DA42FAB48A2 = {
+						DevelopmentTeam = "";
+						TestTargetID = 0EEE22366B9170CDAAA46170;
+					};
+				};
+			};
+			buildConfigurationList = 415478B096AE15D1476596DE /* Build configuration list for PBXProject "Izimboa" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = fr;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				fr,
+			);
+			mainGroup = 442B59ECF66D21278851426A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0EEE22366B9170CDAAA46170 /* Izimboa */,
+				473CFDAAD6055A464F9CA246 /* IzimboaTests */,
+				B8CA8139E6063DA42FAB48A2 /* IzimboaUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		583ABECAAD29CE76CD119B34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E182A4DB009374A4D85EAFA9 /* Assets.xcassets in Resources */,
+				4FB05BB27E8194F29E495E21 /* Inter-Bold.ttf in Resources */,
+				BCB61E188300D557E1D31620 /* Inter-Medium.ttf in Resources */,
+				C1923962BF1D15B192EF98C6 /* Inter-Regular.ttf in Resources */,
+				42C3FBA60212A71319602F31 /* Inter-SemiBold.ttf in Resources */,
+				35D5CC42262FDC2C58F0DA9D /* Outfit-Bold.ttf in Resources */,
+				CE6E59552F7A44D62E257254 /* Outfit-ExtraBold.ttf in Resources */,
+				85D3551E50F6A2DBA7A5225F /* Outfit-SemiBold.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		551F99A492C0D45C064C9D5D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5E92E2A5573C68782811AB6D /* FormatTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		82C5A427AC3C62A5542521CC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB3A04C11E44A3A739B519E9 /* AccountViews.swift in Sources */,
+				1E49EDA24DB3FFFC0C16E938 /* Api.swift in Sources */,
+				75A57C879DF007E07B5B973D /* Auth.swift in Sources */,
+				0167B5EE9BB5377F89C5B6D7 /* Config.swift in Sources */,
+				FFD51CD6419D191E20A750EF /* DeliveryViews.swift in Sources */,
+				B89DEB37188ED54F385E00C6 /* Demo.swift in Sources */,
+				D9A684E917CBBE86A14FF13B /* Format.swift in Sources */,
+				62DDD97CE2860E669F356F11 /* HomeView.swift in Sources */,
+				8DB9C2E6A92DB2A01E128539 /* IzimboaApp.swift in Sources */,
+				5E80C1A461597B58E49C5F11 /* Keychain.swift in Sources */,
+				ED5BCB3E7F6F652FAB5E7216 /* Maps.swift in Sources */,
+				2704BC3ABDEA916F515A2B5C /* Models.swift in Sources */,
+				3B26F448330E7FEE05A428D4 /* OwnerViews.swift in Sources */,
+				859C7C906EF8FC08A39FE80A /* ParcelView.swift in Sources */,
+				0CFB7BDB52606927182943E9 /* PlacePickerView.swift in Sources */,
+				751C34CF594C606C42CA411D /* RentalViews.swift in Sources */,
+				FC4906A00DAB25B3BF3FAA71 /* RideModels.swift in Sources */,
+				79F1FE6EFE977E97A9C7C0FE /* RideViews.swift in Sources */,
+				B6E65FF56957FD0CEB9E6FB0 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F533E7434BFA48F453124F79 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33BE782FE3B07ECC79AAB7C5 /* ScreenshotTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		43B59A0221AFFCD82B7F88FB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0EEE22366B9170CDAAA46170 /* Izimboa */;
+			targetProxy = 50AE58596693098DC73C99B3 /* PBXContainerItemProxy */;
+		};
+		6BD11E6BB8E1EE57440B0252 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0EEE22366B9170CDAAA46170 /* Izimboa */;
+			targetProxy = E00633590ECB60DD482E6C4A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0F762BD6739D4146A3CD696B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.izimboa.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Izimboa.app/Izimboa";
+			};
+			name = Release;
+		};
+		2DC35A8905D93B9650C9A0EA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.izimboa.app.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Izimboa;
+			};
+			name = Debug;
+		};
+		3F65F0E89B737A92CBF9C8AD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		46EBDFD1E9E0AEA717F224FD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Izimboa;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Pour photographier la voiture que vous proposez en location, sa carte grise et votre pièce d'identité.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Izimboa utilise votre position pour placer le lieu de départ ou d'arrivée sur la carte.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.izimboa.app;
+				PRODUCT_NAME = Izimboa;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		52320453E6DD21565C6E5542 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		602CEC0B6FF8217E8632AAFD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Izimboa;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Pour photographier la voiture que vous proposez en location, sa carte grise et votre pièce d'identité.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Izimboa utilise votre position pour placer le lieu de départ ou d'arrivée sur la carte.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.izimboa.app;
+				PRODUCT_NAME = Izimboa;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		7F87A60A66C7C31C67D5AADD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.izimboa.app.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Izimboa;
+			};
+			name = Release;
+		};
+		C3D2D6D4D077CB5E6C481AEB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.izimboa.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Izimboa.app/Izimboa";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		415478B096AE15D1476596DE /* Build configuration list for PBXProject "Izimboa" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				52320453E6DD21565C6E5542 /* Debug */,
+				3F65F0E89B737A92CBF9C8AD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6116571EE6F25D44E1137886 /* Build configuration list for PBXNativeTarget "IzimboaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C3D2D6D4D077CB5E6C481AEB /* Debug */,
+				0F762BD6739D4146A3CD696B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6A6F134A310B366D701B900B /* Build configuration list for PBXNativeTarget "IzimboaUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2DC35A8905D93B9650C9A0EA /* Debug */,
+				7F87A60A66C7C31C67D5AADD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E18C6CC6D7F132EDC2A24773 /* Build configuration list for PBXNativeTarget "Izimboa" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				602CEC0B6FF8217E8632AAFD /* Debug */,
+				46EBDFD1E9E0AEA717F224FD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AEF376B680D4E16371E06AC8 /* Project object */;
+}

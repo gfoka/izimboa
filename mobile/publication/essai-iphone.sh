@@ -18,7 +18,7 @@ NOM=$(awk '$1 == "name:" { print $2; exit }' project.yml)
 # Apple demande que le projet Xcode soit dans le dépôt. Il y est, même s'il est refait à chaque compilation.
 if ! git ls-files --error-unmatch "$NOM.xcodeproj/project.pbxproj" >/dev/null 2>&1; then
   # Sans Mac sous la main, il se récupère dans les annotations de cette tâche : base64 -d | tar xJ
-  tar cJf "$T/projet.txz" "$NOM.xcodeproj/project.pbxproj" "$NOM.xcodeproj/xcshareddata"
+  COPYFILE_DISABLE=1 tar cJf "$T/projet.txz" "$NOM.xcodeproj/project.pbxproj" "$NOM.xcodeproj/xcshareddata"
   base64 -i "$T/projet.txz" | tr -d '\n' | fold -w 3800 | awk -v nom="$NOM" '{ print "::notice title=" nom ".xcodeproj " NR "::" $0 } END { print "" }'
   echo "::error::$NOM.xcodeproj n'est pas dans le dépôt : Xcode Cloud ne trouvera pas le projet."
   exit 1
