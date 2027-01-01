@@ -13,3 +13,7 @@ Application des clients d'Izimboa (décision 80) : **Colis** (livraison en ville
 | Cartes | OpenStreetMap (osmdroid), sans clé Google ; recherche de lieux par l'API (décision 77) |
 
 Captures des écrans sans téléphone : `./gradlew :app:testDebugUnitTest -Droborazzi.test.record=true` (images dans `app/build/screens/`).
+
+## Google Play
+À chaque modification sur `main`, la version signée et la fiche (`store/fiche`) partent vers Google Play dès que les secrets
+GitHub existent. Marche à suivre : `mobile/publication/README.md`. Déclarations à remplir dans la console : `store/fiche-google-play.md`.

@@ -1,0 +1,218 @@
+# Envoi des applications et de leurs fiches vers Google Play et l'App Store. Mode d'emploi : mobile/publication/README.md.
+# Lancé par GitHub Actions. Les clés viennent des secrets GitHub, jamais du dépôt.
+require "fileutils"
+require_relative "../fiches"
+require_relative "xcode_cloud"
+
+opt_out_usage
+
+def secret!(nom)
+  valeur = ENV[nom].to_s
+  UI.user_error!("Clé manquante dans les secrets GitHub : #{nom}") if valeur.strip.empty?
+  valeur
+end
+
+def application!(nom, magasin)
+  application = Fiches.application(nom)
+  UI.user_error!("#{nom} ne se publie pas sur ce magasin") unless application[:magasin] == magasin
+  erreurs = Fiches.erreurs(nom)
+  UI.user_error!("Fiche de #{nom} à corriger : #{erreurs.join(' ; ')}") if erreurs.any?
+  application
+end
+
+# La variable GitHub PUBLICATION_PUBLIQUE liste les applications publiées directement au public, ou « toutes ».
+def publique?(nom)
+  ENV["PUBLICATION_PUBLIQUE"].to_s.split(/[\s,;]+/).intersect?([nom, "toutes"])
+end
+
+def annoncer(texte)
+  UI.success(texte)
+  File.write(ENV["GITHUB_STEP_SUMMARY"], "#{texte}\n", mode: "a") if ENV["GITHUB_STEP_SUMMARY"]
+end
+
+platform :android do
+  def google(nom)
+    { package_name: application!(nom, :google)[:identifiant], json_key_data: secret!("PLAY_SERVICE_ACCOUNT_JSON") }
+  end
+
+  def derniere_version_interne(cle)
+    google_play_track_version_codes(**cle, track: "internal").max ||
+      UI.user_error!("Aucune version en test interne : déposez la première à la main dans la console Play")
+  end
+
+  desc "Envoie une nouvelle version et sa fiche : au public si l'application est dans PUBLICATION_PUBLIQUE, sinon en test interne"
+  lane :publier do |options|
+    nom = options.fetch(:application)
+    piste = publique?(nom) ? "production" : "internal"
+    arrivee = piste == "production" ? "au public après l'examen de Google" : "en test interne"
+    envoi = google(nom).merge(aab: File.expand_path(options.fetch(:aab), ENV.fetch("GITHUB_WORKSPACE", Dir.pwd)),
+                              metadata_path: Fiches.fiche(nom), track: piste, skip_upload_apk: true, sync_image_upload: true)
+    begin
+      upload_to_play_store(**envoi, release_status: "completed")
+      annoncer("#{nom} : version et fiche envoyées à Google Play, #{arrivee}.")
+    rescue StandardError => e
+      # Google n'accepte que des brouillons tant que l'application n'a jamais été publiée.
+      raise unless e.message.match?(/draft app/i)
+      upload_to_play_store(**envoi, release_status: "draft")
+      annoncer("#{nom} : version et fiche déposées en brouillon. La première publication se termine à la main dans la console Play.")
+    end
+  end
+
+  desc "Passe au public la version qui est en test interne"
+  lane :promouvoir do |options|
+    nom = options.fetch(:application)
+    cle = google(nom)
+    version = derniere_version_interne(cle)
+    upload_to_play_store(**cle, metadata_path: Fiches.fiche(nom), track: "internal", track_promote_to: "production",
+                         version_code: version, skip_upload_apk: true, skip_upload_aab: true, sync_image_upload: true)
+    annoncer("#{nom} : version #{version} envoyée au public, après l'examen de Google.")
+  end
+
+  desc "Met à jour la fiche seule. essai:true vérifie la clé et la fiche auprès de Google sans rien changer"
+  lane :fiche do |options|
+    nom = options.fetch(:application)
+    essai = options[:essai].to_s == "true"
+    cle = google(nom)
+    upload_to_play_store(**cle, metadata_path: Fiches.fiche(nom), track: "internal", version_code: derniere_version_interne(cle),
+                         skip_upload_apk: true, skip_upload_aab: true, skip_upload_changelogs: true, sync_image_upload: true,
+                         validate_only: essai)
+    annoncer("#{nom} : " + (essai ? "clé et fiche acceptées par Google, rien n'a été changé." : "fiche envoyée à Google Play."))
+  end
+end
+
+platform :ios do
+  def apple(nom)
+    application = application!(nom, :apple)
+    cle = app_store_connect_api_key(key_id: secret!("APPSTORE_KEY_ID"), issuer_id: secret!("APPSTORE_ISSUER_ID"),
+                                    key_content: secret!("APPSTORE_KEY_P8"),
+                                    is_key_content_base64: !ENV["APPSTORE_KEY_P8"].include?("PRIVATE KEY"))
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: cle)
+    fiche = Spaceship::ConnectAPI::App.find(application[:identifiant])
+    UI.user_error!("#{nom} n'existe pas encore dans App Store Connect (#{application[:identifiant]}) : créez l'app d'abord") unless fiche
+    [cle, application[:identifiant], fiche]
+  end
+
+  # Compte de démonstration et contact demandés par Apple. Rien n'est envoyé tant que tout n'est pas là.
+  def examen(nom)
+    champs = { first_name: "APPSTORE_REVIEW_FIRST_NAME", last_name: "APPSTORE_REVIEW_LAST_NAME", phone_number: "APPSTORE_REVIEW_PHONE",
+               email_address: "APPSTORE_REVIEW_EMAIL", demo_user: "APPSTORE_DEMO_USER", demo_password: "APPSTORE_DEMO_PASSWORD" }
+    return nil if champs.values.any? { |variable| ENV[variable].to_s.strip.empty? }
+    champs.transform_values { |variable| ENV[variable].strip }
+          .merge(notes: File.read(File.join(Fiches.store(nom), "notes-examen.txt"), encoding: "UTF-8").strip)
+  end
+
+  # Range les captures choisies dans l'ordre voulu, là où fastlane les attend.
+  def preparer_captures(nom, source)
+    cible = File.expand_path("../captures/#{nom}", __dir__)
+    FileUtils.rm_rf(cible)
+    FileUtils.mkdir_p(File.join(cible, "fr-FR"))
+    Fiches.captures(nom).each_with_index do |capture, i|
+      image = File.join(source, "#{capture}.png")
+      UI.user_error!("Capture absente : #{capture}.png (liste dans #{Fiches.application(nom)[:dossier]}/store/captures.txt)") unless File.file?(image)
+      FileUtils.cp(image, File.join(cible, "fr-FR", format("%02d_%s.png", i + 1, capture)))
+    end
+    cible
+  end
+
+  # Une version déjà en examen bloque tout changement : on la retire pour mettre la nouvelle à sa place.
+  def retirer_examen(app)
+    examen = app.get_in_progress_review_submissions(platform: "IOS").find(&:includes_app_store_version?)
+    return unless examen
+    UI.important("Une version attend déjà l'examen d'Apple : la nouvelle la remplace.")
+    examen.cancel_submission
+    40.times do
+      return if app.get_in_progress_review_submissions(platform: "IOS").none? { |autre| autre.id == examen.id }
+      sleep(15)
+    end
+    UI.user_error!("Apple n'a pas encore retiré l'ancienne version de l'examen : relancez dans une heure")
+  end
+
+  def envoyer_fiche(nom, cle, identifiant, version, soumettre:, captures: nil)
+    infos = examen(nom)
+    if soumettre && infos.nil?
+      UI.user_error!("Examen d'Apple impossible : il manque le contact ou le compte de démonstration (secrets APPSTORE_REVIEW_… et APPSTORE_DEMO_…)")
+    end
+    reglages = { api_key: cle, app_identifier: identifiant, app_version: version, metadata_path: Fiches.fiche(nom),
+                 skip_binary_upload: true, skip_screenshots: captures.nil?, overwrite_screenshots: !captures.nil?, force: true,
+                 submit_for_review: soumettre, automatic_release: true, precheck_include_in_app_purchases: false,
+                 run_precheck_before_submit: soumettre,
+                 submission_information: { export_compliance_uses_encryption: false } }
+    reglages[:screenshots_path] = captures if captures
+    reglages[:app_review_information] = infos if infos
+    upload_to_app_store(**reglages)
+  end
+
+  def derniere_version_testflight(cle, identifiant)
+    latest_testflight_build_number(api_key: cle, app_identifier: identifiant)
+    lane_context[SharedValues::LATEST_TESTFLIGHT_VERSION] || UI.user_error!("Aucune version dans TestFlight pour l'instant")
+  end
+
+  def xcode_cloud(nom, app)
+    scheme = File.read(File.join(Fiches.store(nom), "../project.yml"), encoding: "UTF-8")[/^name: *(\S+)/, 1]
+    XcodeCloud.new(app.id, scheme)
+  end
+
+  # Les versions de Xcode Cloud n'arrivent pas toutes seules chez les testeurs internes.
+  def donner_aux_testeurs(app, build)
+    groupes = app.get_beta_groups.select(&:is_internal_group)
+    return "Aucun groupe de testeurs internes dans TestFlight pour l'instant." if groupes.empty?
+    groupes.each do |groupe|
+      Spaceship::ConnectAPI.add_beta_groups_to_build(build_id: build, beta_group_ids: [groupe.id])
+    rescue Spaceship::UnexpectedResponse => e
+      UI.important("Groupe #{groupe.name} : Apple n'a pas ajouté la version (#{e.message})")
+    end
+    "Testeurs internes : #{groupes.map(&:name).join(', ')}."
+  end
+
+  desc "Compile la dernière version de main sur Xcode Cloud et l'envoie dans TestFlight"
+  lane :compiler do |options|
+    nom = options.fetch(:application)
+    _, _, app = apple(nom)
+    version, build = xcode_cloud(nom, app).compiler(options.fetch(:commit))
+    testeurs = donner_aux_testeurs(app, build)
+    File.write(ENV["GITHUB_OUTPUT"], "version=#{version}\n", mode: "a") if ENV["GITHUB_OUTPUT"]
+    annoncer("#{nom} : version #{version} compilée par Xcode Cloud, dans TestFlight. #{testeurs}")
+  end
+
+  desc "Remplit la fiche de la version envoyée, puis la soumet à Apple si l'application est dans PUBLICATION_PUBLIQUE"
+  lane :publier do |options|
+    nom = options.fetch(:application)
+    cle, identifiant, app = apple(nom)
+    captures = preparer_captures(nom, File.expand_path(options.fetch(:captures), ENV.fetch("GITHUB_WORKSPACE", Dir.pwd)))
+    version = options.fetch(:version).to_s
+    if publique?(nom)
+      retirer_examen(app)
+      envoyer_fiche(nom, cle, identifiant, version, soumettre: true, captures: captures)
+      annoncer("#{nom} : version #{version} soumise à Apple. Elle sera en ligne dès que l'examen est réussi.")
+    elsif app.get_in_progress_review_submissions(platform: "IOS").any?(&:includes_app_store_version?)
+      annoncer("#{nom} : version #{version} dans TestFlight. Fiche inchangée, car une version est en examen chez Apple.")
+    else
+      envoyer_fiche(nom, cle, identifiant, version, soumettre: false, captures: captures)
+      annoncer("#{nom} : version #{version} dans TestFlight, fiche App Store remplie. Rien n'est public.")
+    end
+  end
+
+  desc "Soumet à Apple la dernière version de TestFlight"
+  lane :promouvoir do |options|
+    nom = options.fetch(:application)
+    cle, identifiant, app = apple(nom)
+    version = derniere_version_testflight(cle, identifiant)
+    retirer_examen(app)
+    envoyer_fiche(nom, cle, identifiant, version, soumettre: true)
+    annoncer("#{nom} : version #{version} soumise à Apple. Elle sera en ligne dès que l'examen est réussi.")
+  end
+
+  desc "Met à jour les textes de la fiche. essai:true vérifie seulement la clé et l'existence de l'application"
+  lane :fiche do |options|
+    nom = options.fetch(:application)
+    cle, identifiant, app = apple(nom)
+    if options[:essai].to_s == "true"
+      manque = examen(nom).nil? ? " Il manque encore le contact ou le compte de démonstration pour l'examen d'Apple." : ""
+      manque += " Xcode Cloud n'est pas encore relié." unless xcode_cloud(nom, app).produit
+      annoncer("#{nom} : clé acceptée par Apple, application trouvée, rien n'a été changé.#{manque}")
+    else
+      envoyer_fiche(nom, cle, identifiant, derniere_version_testflight(cle, identifiant), soumettre: false)
+      annoncer("#{nom} : textes de la fiche envoyés à l'App Store.")
+    end
+  end
+end

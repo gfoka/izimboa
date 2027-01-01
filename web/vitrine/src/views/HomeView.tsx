@@ -13,7 +13,7 @@ export function HomeView({ country, lang, dict }: { country: string; lang: Lang;
   return (
     <>
       <section className="hero">
-        <Photo name="douala" lang={lang} sizes="100vw" priority className="hero-img" />
+        <Photo name="rider" lang={lang} sizes="(min-width: 960px) 66vw, 100vw" priority className="hero-img" />
         <div className="hero-scrim" aria-hidden="true" />
         <div className="container hero-content">
           <p className="eyebrow eyebrow-light">{h.eyebrow}</p>
@@ -29,7 +29,7 @@ export function HomeView({ country, lang, dict }: { country: string; lang: Lang;
           </div>
         </div>
         <div className="container hero-credit">
-          <PhotoCredit name="douala" label={dict.common.photoBy} platform={dict.common.onUnsplash} />
+          <PhotoCredit name="rider" label={dict.common.photoBy} platform={dict.common.onUnsplash} />
         </div>
       </section>
 
@@ -106,8 +106,8 @@ export function HomeView({ country, lang, dict }: { country: string; lang: Lang;
       <section className="section">
         <div className="container split">
           <div className="split-media">
-            <Photo name="street" lang={lang} sizes="(min-width: 900px) 50vw, 100vw" className="rounded-img" />
-            <PhotoCredit name="street" label={dict.common.photoBy} platform={dict.common.onUnsplash} />
+            <Photo name="phone" lang={lang} sizes="(min-width: 900px) 50vw, 100vw" className="rounded-img" />
+            <PhotoCredit name="phone" label={dict.common.photoBy} platform={dict.common.onUnsplash} />
           </div>
           <div className="split-text">
             <h2 className="section-title">{h.accountTitle}</h2>

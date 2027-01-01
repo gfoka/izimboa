@@ -96,7 +96,7 @@ const en: Dict = {
       intro:
         "Create your seller account, set the pickup and drop-off, and see the price straight away. The nearest Izimboa rider collects the parcel, your customer tracks it live and we pay out the cash collected the same day.",
       status: "Open in Douala and Yaoundé",
-      photo: "moto",
+      photo: "customer",
       stepsTitle: "How it works",
       steps: [
         { title: "Create your seller account", text: "Free, in two minutes, with a code sent to your WhatsApp or your e-mail. No subscription: you only pay for deliveries." },
