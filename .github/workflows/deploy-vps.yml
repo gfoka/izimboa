@@ -87,8 +87,28 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           cp infra/vps/known_hosts ~/.ssh/known_hosts
 
+      # En trois temps, chacun avec une limite : un transfert coupé reprend où il s'est arrêté au lieu de bloquer le déploiement.
+      - name: Préparer l'image de l'API
+        timeout-minutes: 4
+        run: |
+          docker save izimboa-api:latest "izimboa-api:${{ github.sha }}" | gzip -1 > /tmp/izimboa-api.tar.gz
+          ls -lh /tmp/izimboa-api.tar.gz
+
       - name: Envoyer l'image de l'API sur le serveur
-        run: docker save izimboa-api:latest izimboa-api:${{ github.sha }} | gzip | ssh "$VPS_USER@$VPS_HOST" 'gunzip | docker load'
+        timeout-minutes: 12
+        run: |
+          for essai in 1 2 3 4 5; do
+            rsync -a --partial --inplace --timeout=30 --info=progress2 \
+              -e "ssh -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o IPQoS=none" \
+              /tmp/izimboa-api.tar.gz "$VPS_USER@$VPS_HOST:$VPS_DIR/.izimboa-api.tar.gz" && exit 0
+            echo "::warning::Envoi de l'image interrompu (essai $essai), reprise."
+            sleep 5
+          done
+          echo "::error::L'image n'a pas pu être envoyée au serveur."; exit 1
+
+      - name: Charger l'image de l'API sur le serveur
+        timeout-minutes: 5
+        run: ssh "$VPS_USER@$VPS_HOST" "cd $VPS_DIR && gunzip -c .izimboa-api.tar.gz | docker load && rm -f .izimboa-api.tar.gz"
 
       - name: Copier les fichiers sur le serveur
         run: |
