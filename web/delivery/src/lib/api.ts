@@ -132,15 +132,19 @@ export type DocRequirement = {
 export type CourierSummary = {
   userId: string; name: string | null; phone: string | null; status: CourierFileStatus;
   submittedAt: string | null; updatedAt: string; toReview: boolean; missing: number;
-  ratingAverage: number | null; ratingCount: number;
+  ratingAverage: number | null; ratingCount: number; country: string | null;
 };
 
 export type CourierDetail = {
   userId: string; firstName: string | null; lastName: string | null; email: string | null; phone: string | null;
   status: CourierFileStatus; reason: string | null; submittedAt: string | null; reviewedAt: string | null; createdAt: string;
   documents: DocRequirement[]; warnings: string[]; complete: boolean; canWork: boolean;
-  ratingAverage: number | null; ratingCount: number; rideDocuments: DocRequirement[];
+  ratingAverage: number | null; ratingCount: number; rideDocuments: DocRequirement[]; country: string | null;
 };
+
+export type Country = { code: string; name: string };
+/** Pays où l'on peut s'inscrire (décision 90). */
+export type CountrySetting = { code: string; name: string; allowed: boolean };
 
 export type TeamMember = { id: string; name: string | null; login: string | null; phone: string | null; email: string | null; roles: string[] };
 
@@ -211,7 +215,7 @@ export type WebhookCall = {
 export type Dish = { id: string; section: string; name: string; description: string | null; priceXaf: number; available: boolean; photo: string | null };
 
 export type Restaurant = {
-  id: string; ownerId: string; name: string; cuisine: string | null; description: string | null; phone: string; lat: number; lng: number;
+  id: string; ownerId: string; name: string; cuisine: string | null; description: string | null; phone: string; country: string; lat: number; lng: number;
   address: string; landmark: string | null; prepMinutes: number; status: "DRAFT" | "PENDING" | "APPROVED" | "REFUSED"; reason: string | null;
   commissionPercent: number | null; accepting: boolean; open: boolean; photo: string | null; rating: number | null; ratingCount: number; dishes: Dish[];
 };

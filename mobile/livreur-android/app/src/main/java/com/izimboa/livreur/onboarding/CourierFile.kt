@@ -23,8 +23,8 @@ class CourierFile(private val api: Api, private val auth: Auth) {
 
     suspend fun refresh() = run(silent = true) { api.myFile() }
 
-    suspend fun saveProfile(first: String, last: String, email: String?) =
-        run { api.saveProfile(ProfileBody(first.trim(), last.trim(), email?.trim()?.ifBlank { null })) }
+    suspend fun saveProfile(first: String, last: String, email: String?, country: String?) =
+        run { api.saveProfile(ProfileBody(first.trim(), last.trim(), email?.trim()?.ifBlank { null }, country)) }
 
     suspend fun upload(code: String, number: String?, expiresOn: String?, pages: Map<Int, ByteArray>) =
         run { api.uploadDocument(code, number, expiresOn, pages) }

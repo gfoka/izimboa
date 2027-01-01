@@ -28,6 +28,8 @@ class Restaurant {
     @Column(length = 80) private String cuisine;
     @Column(length = 300) private String description;
     @Column(nullable = false, length = 20) private String phone;
+    /** Code ISO du pays, parmi les pays autorisés (décision 90). */
+    @Column(nullable = false, length = 2) private String country;
     @Column(nullable = false) private double lat;
     @Column(nullable = false) private double lng;
     @Column(nullable = false, length = 200) private String address;
@@ -55,7 +57,7 @@ class Restaurant {
     }
 
     /** Valeurs déjà vérifiées. */
-    record Sheet(String name, String cuisine, String description, String phone, GeoPoint at, String address, String landmark,
+    record Sheet(String name, String cuisine, String description, String phone, String country, GeoPoint at, String address, String landmark,
                  int prepMinutes) {}
 
     void fill(Sheet s, Instant now) {
@@ -63,6 +65,7 @@ class Restaurant {
         cuisine = s.cuisine();
         description = s.description();
         phone = s.phone();
+        country = s.country();
         lat = s.at().lat();
         lng = s.at().lng();
         address = s.address();
@@ -114,7 +117,7 @@ class Restaurant {
 
     UUID id() { return id; }
     UUID ownerId() { return ownerId; }
-    Sheet sheet() { return new Sheet(name, cuisine, description, phone, at(), address, landmark, prepMinutes); }
+    Sheet sheet() { return new Sheet(name, cuisine, description, phone, country, at(), address, landmark, prepMinutes); }
     GeoPoint at() { return new GeoPoint(lat, lng); }
     Status status() { return status; }
     String reason() { return reason; }

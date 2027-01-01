@@ -119,10 +119,15 @@ data class MyFile(
     val status: String, val reason: String? = null, val firstName: String? = null, val lastName: String? = null,
     val email: String? = null, val phone: String? = null, val documents: List<DocRequirement> = emptyList(),
     val complete: Boolean, val canWork: Boolean, val deadline: String? = null,
+    val country: String? = null, val countries: List<Country> = emptyList(),
 )
 
+/** Pays autorisé par l'administration (décision 90). [code] : « CM ». */
 @Serializable
-data class ProfileBody(val firstName: String, val lastName: String, val email: String?)
+data class Country(val code: String, val name: String)
+
+@Serializable
+data class ProfileBody(val firstName: String, val lastName: String, val email: String?, val country: String?)
 
 // ---- Course : transporter des passagers (décision 83) ----
 

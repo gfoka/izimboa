@@ -76,7 +76,7 @@ function RestaurantCard({ r, busy, decide }: { r: Restaurant; busy: boolean; dec
       <div className="page-head">
         <div>
           <h2 className="card-title">{r.name}</h2>
-          <p className="muted">{[r.cuisine, r.address, r.landmark].filter(Boolean).join(" · ")} · <a href={`tel:${r.phone}`}>{formatPhone(r.phone)}</a></p>
+          <p className="muted">{[r.cuisine, r.address, r.landmark, r.country].filter(Boolean).join(" · ")} · <a href={`tel:${r.phone}`}>{formatPhone(r.phone)}</a></p>
         </div>
         <span className={`badge ${STATUS[r.status].badge}`}>{r.open ? "Ouvert en ce moment" : STATUS[r.status].label}</span>
       </div>

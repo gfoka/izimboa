@@ -5,7 +5,7 @@ import { AppShell, RequireLogin } from "@/components/AppShell";
 import { WithReason } from "@/components/Lists";
 import { MapPicker } from "@/components/MapPicker";
 import { useAwake, useKitchen, useRinging } from "@/components/useKitchen";
-import { api, ApiError, type Dish, type FoodAmounts, type GeoPoint, type KitchenOrder, type Restaurant } from "@/lib/api";
+import { api, ApiError, type Country, type Dish, type FoodAmounts, type GeoPoint, type KitchenOrder, type Restaurant } from "@/lib/api";
 import { API_URL } from "@/lib/config";
 import { useAuth } from "@/lib/auth";
 import { courierText, FOOD_STATUS, foodEnding, shrinkPhoto, thisMonth } from "@/lib/food";
@@ -366,10 +366,19 @@ function PhotoField({ path, label, busy, onPick }: { path: string | null; label:
 function SheetForm({ r, busy, onSave }: { r: Restaurant | null; busy: boolean; onSave: (body: unknown) => Promise<boolean> }) {
   const [point, setPoint] = useState<GeoPoint | null>(r ? { lat: r.lat, lng: r.lng } : null);
   const [f, setF] = useState({
-    name: r?.name ?? "", cuisine: r?.cuisine ?? "", description: r?.description ?? "", phone: r?.phone ?? "", address: r?.address ?? "",
+    name: r?.name ?? "", cuisine: r?.cuisine ?? "", description: r?.description ?? "", phone: r?.phone ?? "", country: r?.country ?? "", address: r?.address ?? "",
     landmark: r?.landmark ?? "", prepMinutes: String(r?.prepMinutes ?? 20),
   });
   const [saved, setSaved] = useState(false);
+  const [countries, setCountries] = useState<Country[]>([]);
+  const mine = r?.country;
+  useEffect(() => {
+    api<Country[]>("/v1/countries").then((open) => {
+      // Un pays décoché depuis reste affiché pour un restaurant déjà inscrit.
+      setCountries(mine && !open.some((c) => c.code === mine) ? [...open, { code: mine, name: mine }] : open);
+      if (open.length === 1) setF((f) => ({ ...f, country: f.country || open[0].code }));
+    }).catch(() => {});
+  }, [mine]);
   const input = (key: keyof typeof f, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className="field"><span className="field-label">{label}</span>
       <input value={f[key]} onChange={(e) => { setSaved(false); setF({ ...f, [key]: e.target.value }); }} {...props} /></label>
@@ -390,6 +399,11 @@ function SheetForm({ r, busy, onSave }: { r: Restaurant | null; busy: boolean; o
       <MapPicker label="restaurant" color="#0B2545" value={point} onChange={(p) => { setSaved(false); setPoint(p); }} search
         onPlace={(p) => setF((s) => (s.address.trim() ? s : { ...s, address: p.name }))} />
       <div className="fields two">
+        <label className="field"><span className="field-label">Pays</span>
+          <select value={f.country} required onChange={(e) => { setSaved(false); setF({ ...f, country: e.target.value }); }}>
+            <option value="">Choisissez votre pays</option>
+            {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+          </select></label>
         {input("address", "Adresse", { maxLength: 200, required: true })}
         {input("landmark", "Repère (facultatif)", { maxLength: 200, placeholder: "Ex. Face à la pharmacie" })}
       </div>

@@ -2,3 +2,4 @@ Izimboa Pro arrive sur iPhone.
 • Recevez les courses proches de vous et voyez votre gain avant d'accepter.
 • Livrez étape par étape, même quand le réseau coupe.
 • Supprimez votre compte et vos données depuis « Mon compte ».
+• À l'inscription, indiquez votre pays.

@@ -58,13 +58,13 @@ fun AccountDialogs(
 }
 
 @Composable
-private fun Title(text: String) = Text(text, style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
+internal fun Title(text: String) = Text(text, style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
 
 @Composable
 private fun Body(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium, color = Brand.Ink)
 
 @Composable
-private fun Choice(text: String, color: Color, onClick: () -> Unit) {
+internal fun Choice(text: String, color: Color, onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
         Text(text, style = MaterialTheme.typography.bodyLarge, color = color, modifier = Modifier.fillMaxWidth())
     }

@@ -1,5 +1,6 @@
 package com.izimboa.food;
 
+import com.izimboa.common.Countries;
 import com.izimboa.common.CurrentUser;
 import com.izimboa.common.Phones;
 import com.izimboa.delivery.DeliveryProblem;
@@ -31,18 +32,20 @@ class Restaurants {
     private final FoodOrderRepository orders;
     private final PartnerDeliveries deliveries;
     private final DeliveryProperties areas;
+    private final Countries countries;
     private final FoodOpening opening;
     private final TeamNotes team;
     private final Clock clock;
 
     Restaurants(RestaurantRepository restaurants, DishRepository dishes, FoodPhotoRepository photos, FoodOrderRepository orders,
-                PartnerDeliveries deliveries, DeliveryProperties areas, FoodOpening opening, TeamNotes team, Clock clock) {
+                PartnerDeliveries deliveries, DeliveryProperties areas, Countries countries, FoodOpening opening, TeamNotes team, Clock clock) {
         this.restaurants = restaurants;
         this.dishes = dishes;
         this.photos = photos;
         this.orders = orders;
         this.deliveries = deliveries;
         this.areas = areas;
+        this.countries = countries;
         this.opening = opening;
         this.team = team;
         this.clock = clock;
@@ -121,13 +124,13 @@ class Restaurants {
 
     // ---- Restaurateur ----
 
-    record SheetInput(String name, String cuisine, String description, String phone, Double lat, Double lng, String address,
+    record SheetInput(String name, String cuisine, String description, String phone, String country, Double lat, Double lng, String address,
                       String landmark, Integer prepMinutes) {}
 
     record DishInput(String section, String name, String description, Long priceXaf, Boolean available) {}
 
     /** Fiche vue par son restaurateur et par l'équipe. {@code open} : les clients peuvent commander en ce moment. */
-    record OwnerView(UUID id, UUID ownerId, String name, String cuisine, String description, String phone, double lat, double lng,
+    record OwnerView(UUID id, UUID ownerId, String name, String cuisine, String description, String phone, String country, double lat, double lng,
                      String address, String landmark, int prepMinutes, Restaurant.Status status, String reason,
                      Integer commissionPercent, boolean accepting, boolean open, String photo, Double rating, long ratingCount,
                      List<DishView> dishes) {}
@@ -147,14 +150,22 @@ class Restaurants {
         if (areas.areaOf(in.lat(), in.lng()).isEmpty()) {
             throw DeliveryProblem.outsideServiceArea(String.join(", ", areas.serviceAreas().stream().map(DeliveryProperties.Area::name).toList()));
         }
+        String country = FoodTexts.required(in.country(), 2, "Choisissez votre pays.");
+        boolean kept = r.status() == Restaurant.Status.APPROVED && country.equals(r.sheet().country());
+        if (!kept) requireOpen(country);
         int prep = in.prepMinutes() == null ? 20 : in.prepMinutes();
         checkPrep(prep);
         r.fill(new Restaurant.Sheet(FoodTexts.required(in.name(), 80, "Indiquez le nom du restaurant."), FoodTexts.clean(in.cuisine(), 80),
                 FoodTexts.clean(in.description(), 300),
-                Phones.normalize(in.phone()).orElseThrow(() -> DeliveryProblem.invalid("Indiquez le numéro de téléphone du restaurant.")),
+                Phones.normalize(in.phone()).orElseThrow(() -> DeliveryProblem.invalid("Indiquez le numéro de téléphone du restaurant.")), country,
                 new GeoPoint(in.lat(), in.lng()), FoodTexts.required(in.address(), 200, "Indiquez l'adresse du restaurant."),
                 FoodTexts.clean(in.landmark(), 200), prep), now);
         return ownerView(restaurants.saveAndFlush(r));
+    }
+
+    /** Pays autorisés seulement (décision 90). Un restaurant déjà accepté continue si son pays est décoché ensuite. */
+    private void requireOpen(String country) {
+        if (!countries.isOpen(country)) throw DeliveryProblem.invalid("Izimboa n'est pas encore ouvert dans ce pays.");
     }
 
     static void checkPrep(int minutes) {
@@ -166,6 +177,7 @@ class Restaurants {
         var r = ofOwner(owner);
         if (dishes.countByRestaurantId(r.id()) == 0) throw DeliveryProblem.invalid("Ajoutez au moins un plat à votre carte.");
         if (r.status() == Restaurant.Status.DRAFT || r.status() == Restaurant.Status.REFUSED) {
+            requireOpen(r.sheet().country());
             r.submit(clock.instant());
             team.restaurantToReview(r);
         }
@@ -253,6 +265,7 @@ class Restaurants {
                 throw DeliveryProblem.invalid("Indiquez la commission d'Izimboa, entre 0 et 100 %.");
             }
             if (r.status() == Restaurant.Status.DRAFT) throw DeliveryProblem.invalid("Ce restaurant n'a pas encore envoyé sa fiche.");
+            if (r.status() != Restaurant.Status.APPROVED) requireOpen(r.sheet().country());
             r.approve(commissionPercent, clock.instant());
         } else {
             r.refuse(FoodTexts.required(reason, 300, "Indiquez le motif : il sera montré au restaurant."), clock.instant());
@@ -263,7 +276,7 @@ class Restaurants {
     OwnerView ownerView(Restaurant r) {
         var s = r.sheet();
         var rating = ratings(List.of(r)).get(r.id());
-        return new OwnerView(r.id(), r.ownerId(), s.name(), s.cuisine(), s.description(), s.phone(), r.at().lat(), r.at().lng(), s.address(),
+        return new OwnerView(r.id(), r.ownerId(), s.name(), s.cuisine(), s.description(), s.phone(), s.country(), r.at().lat(), r.at().lng(), s.address(),
                 s.landmark(), s.prepMinutes(), r.status(), r.reason(), r.commissionPercent(), r.accepting(), r.open(clock.instant()),
                 photoPath(r.id(), r.photoAt()), rating == null ? null : rating.average(), rating == null ? 0 : rating.count(), dishesOf(r.id()));
     }

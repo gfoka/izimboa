@@ -80,8 +80,13 @@ class FoodIntegrationTest extends PostgresIntegrationTest {
 
     void openRestaurant() throws Exception {
         mvc.perform(get("/v1/food/mine").with(owner)).andExpect(status().isNoContent());
+        for (String country : new String[] {"", "\"country\":\"GA\","}) { // pays oublié, puis pas encore autorisé (décision 90)
+            send(put("/v1/food/mine"), owner, """
+                    {"name":"Chez Mama","phone":"699000031",%s"lat":3.8300,"lng":11.4900,"address":"Mvog-Betsi"}""".formatted(country))
+                    .andExpect(status().isUnprocessableContent());
+        }
         restaurant = JsonPath.read(json(send(put("/v1/food/mine"), owner, """
-                {"name":"Chez Mama","cuisine":"Camerounaise","phone":"699000031","lat":3.8300,"lng":11.4900,
+                {"name":"Chez Mama","cuisine":"Camerounaise","phone":"699000031","country":"CM","lat":3.8300,"lng":11.4900,
                  "address":"Mvog-Betsi","landmark":"Face à la pharmacie","prepMinutes":30}""").andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("DRAFT"))), "$.id");
         mvc.perform(post("/v1/food/mine/submit").with(owner)).andExpect(status().isUnprocessableContent()); // carte vide

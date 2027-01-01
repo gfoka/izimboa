@@ -9,6 +9,7 @@ CREATE TABLE food.restaurant (
     cuisine             VARCHAR(80),
     description         VARCHAR(300),
     phone               VARCHAR(20)  NOT NULL,
+    country             VARCHAR(2)   NOT NULL REFERENCES common.country (code),
     lat                 DOUBLE PRECISION NOT NULL,
     lng                 DOUBLE PRECISION NOT NULL,
     address             VARCHAR(200) NOT NULL,
