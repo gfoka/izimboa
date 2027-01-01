@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const dict = getDict(country, lang);
   const product = isPublishedProduct(key) ? dict.products[key] : null;
   const meta = product ? product.meta : dict[key as "about" | "contact" | "legal" | "privacy"].meta;
-  const photo: PhotoKey = product ? product.photo : "douala";
+  const photo: PhotoKey = product ? product.photo : "yaounde";
   return pageMetadata({ country, lang, key, meta, photo });
 }
 

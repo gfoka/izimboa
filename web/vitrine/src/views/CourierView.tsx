@@ -61,9 +61,9 @@ export function CourierView({ country, lang, dict, page }: { country: string; la
           </ul>
         </div>
         <figure className="product-hero-media">
-          <Photo name="moto" lang={lang} sizes="(min-width: 960px) 50vw, 100vw" priority className="rounded-img" />
+          <Photo name="rider" lang={lang} sizes="(min-width: 960px) 50vw, 100vw" priority className="rounded-img" />
           <figcaption>
-            <PhotoCredit name="moto" label={dict.common.photoBy} platform={dict.common.onUnsplash} />
+            <PhotoCredit name="rider" label={dict.common.photoBy} platform={dict.common.onUnsplash} />
           </figcaption>
         </figure>
       </section>
