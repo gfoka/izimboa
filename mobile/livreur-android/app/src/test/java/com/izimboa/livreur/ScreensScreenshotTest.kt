@@ -3,6 +3,7 @@ package com.izimboa.livreur
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -19,6 +20,8 @@ import com.izimboa.livreur.data.DriverProfile
 import com.izimboa.livreur.data.Ride
 import com.izimboa.livreur.data.RideOffer
 import com.izimboa.livreur.data.RidePlace
+import com.izimboa.livreur.ui.AccountDialogs
+import com.izimboa.livreur.ui.AccountStep
 import com.izimboa.livreur.ui.DriverActions
 import com.izimboa.livreur.ui.DriverFileScreen
 import com.izimboa.livreur.ui.DriverReminder
@@ -66,9 +69,16 @@ class ScreensScreenshotTest {
     )
 
     @Test fun connexion() = shot("1-connexion") { LoginScreen(onLogin = {}, message = null) }
-    @Test fun nonActive() = shot("1b-non-active") { NotCourierScreen(name = null, onLogout = {}, onRetry = {}, phone = "+237699123456") }
+    @Test fun nonActive() = shot("1b-non-active") { NotCourierScreen(name = null, onAccount = {}, onRetry = {}, phone = "+237699123456") }
     @Test fun horsLigne() = shot("2-hors-ligne") { HomeScreen("Jean", false, false, null, {}, {}, {}) }
     @Test fun enLigne() = shot("3-en-ligne") { HomeScreen("Jean", true, false, null, {}, {}, {}, gps = position()) }
+
+    @Test fun compte() = dialog("23-compte", AccountStep.MENU)
+    @Test fun supprimerCompte() = dialog("24-supprimer-compte", AccountStep.CONFIRM)
+    private fun dialog(name: String, step: AccountStep) {
+        compose.setContent { IzimboaTheme { AccountDialogs(step, "Jean · +237699123456", null, {}, {}, {}, {}, {}) } }
+        compose.onNode(isDialog()).captureRoboImage("build/screens/$name.png")
+    }
 
     private fun position() = System.currentTimeMillis().let { GpsStatus(true, it - 4000, it - 6000, null) }
 

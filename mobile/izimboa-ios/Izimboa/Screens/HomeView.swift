@@ -31,26 +31,30 @@ struct HomeView: View {
 
                 HStack(spacing: 12) {
                     ServiceCard(title: "Colis", sub: "Livré en ville dès 1\u{00A0}000\u{00A0}F", icon: "shippingbox.fill", color: ServiceColor.parcel,
-                                background: ServiceColor.parcelSoft, open: true) { model.startParcel() }
-                    ServiceCard(title: "Course", sub: rideSub, icon: "car.fill", color: ServiceColor.ride, background: ServiceColor.rideSoft,
-                                open: model.course?.open == true) { model.openCourse() }
+                                background: ServiceColor.parcelSoft) { model.startParcel() }
+                    // Un service fermé par l'administration n'apparaît pas.
+                    if model.course?.open == true {
+                        ServiceCard(title: "Course", sub: rideSub, icon: "car.fill", color: ServiceColor.ride, background: ServiceColor.rideSoft) { model.openCourse() }
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
 
-                Button { model.homePath = [.soon("Manger")] } label: {
-                    Card {
-                        HStack(spacing: 14) {
-                            IconTile(icon: "fork.knife", tint: ServiceColor.eat, background: ServiceColor.eatSoft)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Manger").font(Typo.titleSmall).foregroundStyle(Brand.navy)
-                                Text("Les restaurants de votre quartier").font(Typo.bodySmall).foregroundStyle(Brand.slate).multilineTextAlignment(.leading)
+                if model.course?.eat == "SOON" {
+                    Button { model.homePath = [.soon("Manger")] } label: {
+                        Card {
+                            HStack(spacing: 14) {
+                                IconTile(icon: "fork.knife", tint: ServiceColor.eat, background: ServiceColor.eatSoft)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Manger").font(Typo.titleSmall).foregroundStyle(Brand.navy)
+                                    Text("Les restaurants de votre quartier").font(Typo.bodySmall).foregroundStyle(Brand.slate).multilineTextAlignment(.leading)
+                                }
+                                Spacer(minLength: 0)
+                                Pill(text: "Bientôt", background: Brand.cloud, foreground: Brand.slate)
                             }
-                            Spacer(minLength: 0)
-                            Pill(text: "Bientôt", background: Brand.cloud, foreground: Brand.slate)
                         }
                     }
+                    .padding(.top, 12)
                 }
-                .padding(.top, 12)
 
                 HStack {
                     Text("Mes derniers envois").font(Typo.title).foregroundStyle(Brand.navy).accessibilityAddTraits(.isHeader)
@@ -87,8 +91,8 @@ struct HomeView: View {
     }
 
     private var rideSub: String {
-        if model.course?.ridesOpen == true { return "Moto, voiture et location" }
-        return model.course?.rentalsOpen == true ? "Location de voiture" : "Moto et voiture"
+        guard model.course?.ridesOpen == true else { return "Location de voiture" }
+        return model.course?.rentalsOpen == true ? "Moto, voiture et location" : "Moto et voiture"
     }
 
     private var greeting: String {
@@ -103,7 +107,6 @@ private struct ServiceCard: View {
     var icon: String
     var color: Color
     var background: Color
-    var open: Bool
     var action: () -> Void
 
     var body: some View {
@@ -112,11 +115,7 @@ private struct ServiceCard: View {
                 HStack(spacing: 4) {
                     IconTile(icon: icon, tint: .white, background: color, size: 56)
                     Spacer(minLength: 0)
-                    if open {
-                        Image(systemName: "arrow.right").font(.system(size: 18, weight: .semibold)).foregroundStyle(Brand.navy)
-                    } else {
-                        Pill(text: "Bientôt", background: .white, foreground: Brand.slate)
-                    }
+                    Image(systemName: "arrow.right").font(.system(size: 18, weight: .semibold)).foregroundStyle(Brand.navy)
                 }
                 Spacer(minLength: 28)
                 Text(title).font(Typo.screenTitle).foregroundStyle(Brand.navy)
@@ -125,7 +124,7 @@ private struct ServiceCard: View {
             .padding(18).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(background, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
-        .accessibilityLabel(open ? "\(title), \(sub)" : "\(title), bientôt")
+        .accessibilityLabel("\(title), \(sub)")
     }
 }
 

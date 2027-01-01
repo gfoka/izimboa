@@ -136,6 +136,9 @@ class ScreensScreenshotTest {
     @Test fun nouveauClient() = shot("17-nouveau-client") {
         HomeScreen(null, null, course = RideConfig(), activeRide = null, {}, {}, {}, {}, {}, {})
     }
+    @Test fun compteSupprime() = shot("18b-compte-supprime") {
+        AccountScreen(null, null, signedIn = false, onLogin = {}, onLogout = {}, notice = "Votre compte et vos données ont été supprimés.")
+    }
     @Test fun nonConnecte() = shot("18-non-connecte") { AccountScreen(null, null, signedIn = false, onLogin = {}, onLogout = {}) }
 
     // Petit téléphone (5 pouces) avec un texte agrandi dans les réglages.

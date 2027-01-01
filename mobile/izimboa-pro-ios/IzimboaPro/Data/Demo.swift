@@ -82,6 +82,7 @@ final class DemoServer: ProService {
     }
 
     func report(_ r: Report) async throws {}
+    func deleteAccount() async throws { try reach("delete-account") }
     func status() async throws -> CourierStatus { try reach("status"); return CourierStatus(online: isOnline) }
     func online(at: PointBody?) async throws { try reach("online"); isOnline = true }
     func goOffline() async throws { try reach("offline"); isOnline = false }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -27,10 +28,17 @@ import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SupportAgent
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -76,7 +84,11 @@ fun LoginScreen(reason: String, error: String?, onLogin: () -> Unit, onBack: (()
 
 /** Compte : numéro, aide, informations, déconnexion. */
 @Composable
-fun AccountScreen(name: String?, phone: String?, signedIn: Boolean, onLogin: () -> Unit, onLogout: () -> Unit) {
+fun AccountScreen(
+    name: String?, phone: String?, signedIn: Boolean, onLogin: () -> Unit, onLogout: () -> Unit,
+    onDelete: () -> Unit = {}, deleting: Boolean = false, notice: String? = null, deleteError: String? = null,
+) {
+    var confirmDelete by remember { mutableStateOf(false) }
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().background(Brand.Cloud)) {
         ScreenHeader("Mon compte", onBack = null)
@@ -89,7 +101,8 @@ fun AccountScreen(name: String?, phone: String?, signedIn: Boolean, onLogin: () 
                         phone?.let { Text(formatPhone(it), style = MaterialTheme.typography.bodyLarge, color = Brand.Slate) }
                     }
                 }
-            } else Card(color = Brand.Navy, spacing = 14.dp) {
+            } else notice?.let { Banner(it, error = false) }
+            if (!signedIn) Card(color = Brand.Navy, spacing = 14.dp) {
                 Text("Vous n'êtes pas connecté", style = MaterialTheme.typography.titleLarge, color = Color.White)
                 Text("Votre numéro WhatsApp suffit pour commander et retrouver vos envois.", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
                 BigButton("Se connecter", onClick = onLogin)
@@ -103,14 +116,38 @@ fun AccountScreen(name: String?, phone: String?, signedIn: Boolean, onLogin: () 
                 SectionTitle("À propos")
                 LinkRow(Icons.Rounded.Language, "Site izimboa.com") { open(context, "https://izimboa.com/cm/fr/") }
                 LinkRow(Icons.Rounded.Shield, "Politique de confidentialité") { open(context, "https://izimboa.com/cm/fr/confidentialite/") }
-                LinkRow(Icons.Rounded.Delete, "Supprimer mon compte et mes données", tint = Brand.Stop, background = Brand.StopSoft) { open(context, "https://izimboa.com/cm/fr/confidentialite/#suppression-compte") }
             }
-            if (signedIn) SecondaryButton("Se déconnecter", onLogout, icon = Icons.AutoMirrored.Rounded.Logout)
+            if (signedIn) {
+                SecondaryButton("Se déconnecter", onLogout, icon = Icons.AutoMirrored.Rounded.Logout)
+                deleteError?.let { Banner(it) }
+                TextButton(onClick = { confirmDelete = true }, enabled = !deleting, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                    if (deleting) CircularProgressIndicator(Modifier.size(22.dp), color = Brand.Stop, strokeWidth = 2.5.dp)
+                    else Icon(Icons.Rounded.Delete, contentDescription = null, tint = Brand.Stop)
+                    Text("Supprimer mon compte", style = MaterialTheme.typography.bodyLarge, color = Brand.Stop, modifier = Modifier.padding(start = 10.dp))
+                }
+            }
             Text("Izimboa ${BuildConfig.VERSION_NAME} · Data Engineering Consulting, Douala", style = MaterialTheme.typography.bodySmall, color = Brand.Slate,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Gap(8)
         }
     }
+    if (confirmDelete) DeleteAccountDialog(onConfirm = { confirmDelete = false; onDelete() }, onDismiss = { confirmDelete = false })
+}
+
+/** Dernière question avant la suppression définitive du compte. */
+@Composable
+fun DeleteAccountDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss, containerColor = Color.White,
+        title = { Text("Supprimer votre compte ?", style = MaterialTheme.typography.titleLarge, color = Brand.Navy) },
+        text = {
+            Text("Votre nom, votre numéro, vos adresses, vos documents et vos photos sont effacés tout de suite. C'est définitif.\n\n" +
+                "Seuls les montants et les dates des opérations passées sont gardés pour la comptabilité, sans votre nom.",
+                style = MaterialTheme.typography.bodyMedium, color = Brand.Ink)
+        },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Supprimer définitivement", color = Brand.Stop) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler", color = Brand.Navy) } },
+    )
 }
 
 /** Service pas encore ouvert (décidé par le serveur pour Course ; Manger plus tard). */

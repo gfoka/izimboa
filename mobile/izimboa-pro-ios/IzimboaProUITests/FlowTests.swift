@@ -149,6 +149,17 @@ final class FlowTests: XCTestCase {
         see("Demande de chauffeur en cours")
     }
 
+    func testSupprimerMonCompte() {
+        open("flow-delivery")
+        tap("Mon compte")
+        tap("Supprimer mon compte")
+        see("C'est définitif")
+        tap("Supprimer définitivement")
+        see("ont été supprimés")
+        tap("D'accord")
+        see("Recevez des courses près de vous")
+    }
+
     // ---- Captures d'écran (App Store et relecture) ----
 
     func testCaptures() {
@@ -159,7 +170,7 @@ final class FlowTests: XCTestCase {
             ("file", "12-dossier-livreur"), ("driver", "13-dossier-chauffeur"),
         ] {
             open(screen)
-            XCTAssertTrue(app.buttons.firstMatch.waitForExistence(timeout: 20))
+            XCTAssertTrue(app.buttons.firstMatch.waitForExistence(timeout: 180)) // machine de test parfois très lente
             shot(name)
             app.terminate()
         }

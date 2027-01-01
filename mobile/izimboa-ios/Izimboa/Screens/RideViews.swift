@@ -36,9 +36,6 @@ struct CourseView: View {
             CourseEntry(icon: "key.fill", title: "Proposer ma voiture", text: "Vous fixez la période et les prix.", strong: false) {
                 model.openSigned(.myCars, reason: "Pour proposer votre voiture, connectez-vous une seule fois.")
             }
-            if !rides {
-                Text("Les trajets immédiats, en moto et en voiture, arrivent bientôt.").font(Typo.bodySmall).foregroundStyle(Brand.slate)
-            }
         }
     }
 

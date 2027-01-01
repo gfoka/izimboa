@@ -1,4 +1,4 @@
-Izimboa livre vos colis à Douala et à Yaoundé, et vous aide à trouver une voiture à louer.
+Izimboa livre vos colis à Douala et à Yaoundé, au Cameroun, et vous aide à trouver une voiture à louer.
 
 Envoyer un colis
 • Choisissez le lieu de ramassage et le lieu de livraison : cherchez un quartier ou un carrefour, utilisez votre position, ou collez la localisation reçue sur WhatsApp.
@@ -18,5 +18,6 @@ Louer une voiture
 Simple et sûr
 • Connexion par un code reçu sur WhatsApp : aucun mot de passe à retenir.
 • Livreurs vérifiés (pièce d'identité et photo).
+• Vous pouvez supprimer votre compte et vos données dans l'application.
 
 Une question ? contact@izimboa.com

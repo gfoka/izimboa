@@ -42,7 +42,7 @@ struct CourierFileView: View {
             BottomBar {
                 BigButton(title: "Actualiser", loading: state.busy) { Task { await state.refresh(silent: false) } }
                 if edit { SecondaryButton(title: "Voir ou corriger mes documents") { step = .documents } }
-                SecondaryButton(title: "Se déconnecter", color: Brand.slate) { Task { await model.signOut() } }
+                SecondaryButton(title: "Mon compte", color: Brand.slate) { model.showAccount = true }
             }
         }
         .background(Brand.cloud.ignoresSafeArea())
@@ -73,7 +73,7 @@ struct CourierFileView: View {
             if !file.complete {
                 Text("Complétez les lignes marquées « À fournir » pour envoyer votre dossier.").font(Typo.bodyMedium).foregroundStyle(Brand.slate)
             }
-            if onClose == nil { SecondaryButton(title: "Se déconnecter", color: Brand.slate) { Task { await model.signOut() } } }
+            if onClose == nil { SecondaryButton(title: "Mon compte", color: Brand.slate) { model.showAccount = true } }
         }
     }
 }

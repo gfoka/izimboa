@@ -81,8 +81,6 @@ fun CourseScreen(
                 Entry(Icons.Rounded.CalendarMonth, "Louer une voiture", "À l'heure, au jour ou au mois, avec ou sans chauffeur.", main = !config.ridesOpen, onCatalog)
                 Entry(Icons.Rounded.Key, "Proposer ma voiture", "Vous fixez la période et les prix.", main = false, onMyCars)
             }
-            if (!config.ridesOpen && config.rentalsOpen) Text("Les trajets immédiats, en moto et en voiture, arrivent bientôt.",
-                style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
             if (rides.isNotEmpty()) {
                 SectionTitle("Mes trajets", Modifier.padding(top = 10.dp))
                 rides.take(10).forEach { r ->

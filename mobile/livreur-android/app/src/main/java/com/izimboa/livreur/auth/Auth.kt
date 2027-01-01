@@ -87,6 +87,12 @@ class Auth(context: Context) {
         accessToken()
     }
 
+    /** Compte supprimé : ses sessions n'existent plus sur le serveur, il reste à oublier les jetons du téléphone. */
+    fun forget() {
+        state = AuthState()
+        save()
+    }
+
     fun logoutIntent(): Intent? {
         val idToken = state.idToken
         state = AuthState()

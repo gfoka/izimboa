@@ -10,6 +10,8 @@ struct ApiError: LocalizedError, Equatable {
 
 /// Ce dont les écrans ont besoin. Une version de démonstration sert aux captures d'écran.
 protocol IzimboaService {
+    /// Suppression définitive de son compte et de ses données (décision 87).
+    func deleteAccount() async throws
     func places(_ query: String, near: LatLng?, quick: Bool) async throws -> [Place]
     func resolveLocation(_ text: String) async throws -> LatLng
     func quote(_ body: QuoteBody) async throws -> Quote
@@ -60,6 +62,10 @@ final class Api: IzimboaService {
         slow.timeoutIntervalForRequest = 60
         slow.timeoutIntervalForResource = 180
         uploads = URLSession(configuration: slow)
+    }
+
+    func deleteAccount() async throws {
+        let _: Empty? = try await call("DELETE", "/v1/me")
     }
 
     // ---- Lieux et prix (publics) ----
@@ -161,7 +167,7 @@ final class Api: IzimboaService {
 
     // ---- Interne ----
 
-    private struct Empty: Encodable {}
+    private struct Empty: Codable {}
 
     private func required<T>(_ value: T?) throws -> T {
         guard let value else { throw ApiError(status: 0, code: nil, message: "Réponse vide du service. Réessayez.") }

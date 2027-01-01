@@ -46,6 +46,9 @@ class Api(private val token: suspend () -> String?) : com.izimboa.livreur.offlin
         call<Unit>("PUT", "/v1/delivery/courier/push-token", body.toString(), parse = false)
     }
 
+    /** Suppression définitive de son compte et de ses données (décision 87). */
+    suspend fun deleteAccount() { call<Unit>("DELETE", "/v1/me", parse = false) }
+
     suspend fun status(): CourierStatus = call("GET", "/v1/delivery/courier/status")!!
     suspend fun online(at: PointBody?): CourierStatus = call("POST", "/v1/delivery/courier/online", json.encodeToString(OnlineBody(at)))!!
     suspend fun offline(): CourierStatus = call("POST", "/v1/delivery/courier/offline", "{}")!!

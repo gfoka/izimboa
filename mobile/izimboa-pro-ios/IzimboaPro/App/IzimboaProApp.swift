@@ -63,6 +63,10 @@ final class AppModel: ObservableObject {
     @Published var showFile = false
     @Published var showDriver = false
     @Published var askSettings = false
+    @Published var showAccount = false
+    @Published var confirmDelete = false
+    /// Résultat de la suppression du compte : confirmation, ou raison du refus.
+    @Published var accountNotice: String?
     private let network = NWPathMonitor()
     private var reports: Reports?
 
@@ -127,12 +131,26 @@ final class AppModel: ObservableObject {
     }
 
     func signOut() async {
+        clear()
+        await auth.logout()
+    }
+
+    /// Supprime le compte sur le serveur, puis efface tout ce que le téléphone en gardait.
+    func deleteAccount() async {
+        do {
+            try await service.deleteAccount()
+            clear()
+            auth.forget()
+            accountNotice = "Votre compte et vos données ont été supprimés."
+        } catch { accountNotice = error.localizedDescription }
+    }
+
+    private func clear() {
         courier.reset()
         file.reset()
         driver.reset()
         showFile = false
         showDriver = false
-        await auth.logout()
     }
 
     // ---- Envoi en arrière-plan ----

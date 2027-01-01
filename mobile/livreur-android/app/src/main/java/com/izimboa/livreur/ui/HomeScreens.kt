@@ -28,9 +28,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.GpsNotFixed
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Payments
@@ -113,7 +113,7 @@ private fun Promise(icon: ImageVector, text: String) {
 
 /** Avant le dossier : chargement, ou réseau absent (le dossier se charge depuis le serveur). */
 @Composable
-fun NotCourierScreen(name: String?, onLogout: () -> Unit, onRetry: () -> Unit, phone: String? = null, message: String? = null) {
+fun NotCourierScreen(name: String?, onAccount: () -> Unit, onRetry: () -> Unit, phone: String? = null, message: String? = null) {
     SystemBars(darkTop = false)
     Column(Modifier.fillMaxSize().background(Brand.Cloud).statusBarsPadding()) {
         Column(
@@ -140,7 +140,7 @@ fun NotCourierScreen(name: String?, onLogout: () -> Unit, onRetry: () -> Unit, p
         }
         BottomBar {
             BigButton("Réessayer", onRetry)
-            SecondaryButton("Se déconnecter", onLogout)
+            SecondaryButton("Mon compte", onAccount)
         }
     }
 }
@@ -158,7 +158,7 @@ private fun Step(icon: ImageVector, title: String, text: String) {
 
 /** Accueil : un énorme bouton rond pour passer en ligne. Orange quand il attend un appui, vert quand il est actif. */
 @Composable
-fun HomeScreen(name: String?, online: Boolean, busy: Boolean, message: String?, onToggle: () -> Unit, onLogout: () -> Unit, onDismiss: () -> Unit, info: String? = null, gps: GpsStatus? = null, reminder: (@Composable () -> Unit)? = null) {
+fun HomeScreen(name: String?, online: Boolean, busy: Boolean, message: String?, onToggle: () -> Unit, onAccount: () -> Unit, onDismiss: () -> Unit, info: String? = null, gps: GpsStatus? = null, reminder: (@Composable () -> Unit)? = null) {
     SystemBars(darkTop = online)
     val strong = if (online) Color.White else Brand.Navy
     Column(Modifier.fillMaxSize().background(if (online) Brand.Navy else Brand.Cloud).statusBarsPadding().navigationBarsPadding()) {
@@ -172,8 +172,8 @@ fun HomeScreen(name: String?, online: Boolean, busy: Boolean, message: String?, 
                 Text("Bonjour${name?.let { " $it" } ?: ""}", style = MaterialTheme.typography.titleLarge, color = strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (online) Pill("En ligne", Color(0xFF1B5A50), Color(0xFF9BF0BF), dot = true) else Pill("Hors ligne", Brand.Line, Brand.Slate, dot = true)
             }
-            if (!online) IconButton(onClick = onLogout, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = "Se déconnecter", tint = Brand.Slate)
+            if (!online) IconButton(onClick = onAccount, modifier = Modifier.size(56.dp)) {
+                Icon(Icons.Rounded.MoreVert, contentDescription = "Mon compte", tint = Brand.Slate)
             }
         }
 

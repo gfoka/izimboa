@@ -121,6 +121,15 @@ class KeycloakIdentityAdmin implements IdentityAdmin {
         log.info("Rôle « {} » retiré au compte {}", role, id);
     }
 
+    @Override
+    public void delete(UUID id) {
+        try {
+            http.delete().uri(admin("/users/" + id)).headers(h -> h.setBearerAuth(token())).retrieve().toBodilessEntity();
+        } catch (HttpClientErrorException.NotFound e) {
+            log.info("Compte {} déjà absent de Keycloak", id);
+        }
+    }
+
     // ---- Interne ----
 
     private String admin(String path) {

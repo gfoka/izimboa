@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class RideConfig(
-    val ridesOpen: Boolean = false, val rentalsOpen: Boolean = false, val testing: Boolean = false, val categories: List<String> = emptyList(),
+    val ridesOpen: Boolean = false, val rentalsOpen: Boolean = false, val testing: Boolean = false, val eat: String = "HIDDEN", val categories: List<String> = emptyList(),
 ) {
     val open get() = ridesOpen || rentalsOpen
 }

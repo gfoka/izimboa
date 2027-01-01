@@ -15,6 +15,8 @@ struct ApiError: LocalizedError, Equatable {
 /// Tout ce que l'application demande au serveur. Une version simulée sert aux tests et aux captures d'écran.
 @MainActor
 protocol ProService: SyncRemote {
+    /// Suppression définitive de son compte et de ses données (décision 87).
+    func deleteAccount() async throws
     func report(_ r: Report) async throws
     func status() async throws -> CourierStatus
     func online(at: PointBody?) async throws
@@ -66,6 +68,8 @@ final class Api: ProService {
     }
 
     func report(_ r: Report) async throws { try await send("POST", "/v1/mobile/reports", r) }
+
+    func deleteAccount() async throws { let _: Ignored? = try await call("DELETE", "/v1/me") }
 
     // ---- En ligne, positions ----
 

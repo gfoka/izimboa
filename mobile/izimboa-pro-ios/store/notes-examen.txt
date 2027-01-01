@@ -1,1 +1,22 @@
-Izimboa Pro est réservée aux livreurs et chauffeurs d'Izimboa au Cameroun. Connexion : choisir « Utiliser e-mail et mot de passe » (Use email and password), puis l'e-mail et le mot de passe fournis. La localisation en arrière-plan sert à proposer les courses proches et à montrer l'arrivée du livreur au client ; elle démarre quand le livreur touche “Passer en ligne” et s'arrête quand il passe hors ligne.
+PURPOSE
+Izimboa Pro is the work app of the couriers who deliver parcels for Izimboa in Douala and Yaoundé, Cameroon. Couriers receive nearby deliveries, see their earnings before accepting, then follow each step: pickup, on the way, delivered against the recipient's code.
+
+ACCESS
+Use the demo account (an approved courier) given in the sign-in information. On the Izimboa sign-in page, tap "Utiliser e-mail et mot de passe" (Use email and password). No WhatsApp code is needed. Real couriers sign up with their phone number and a code received on WhatsApp, then send their identity documents, which our team checks.
+- Go online: tap "Passer en ligne" on the home screen.
+- Account deletion: "Mon compte" > "Supprimer mon compte". It is immediate and permanent: please do it last.
+
+BACKGROUND LOCATION
+Used only while the courier is online, to offer nearby deliveries and to show the customer where the parcel is. It starts when the courier taps "Passer en ligne" and stops when they go offline.
+
+EXTERNAL SERVICES
+Our own servers (API and Keycloak sign-in), WhatsApp Business API by Meta (sign-in code), OpenStreetMap Nominatim (place search), Brevo (service e-mails), Cloudflare (network). No advertising, no tracking, no AI service, no third-party SDK in the app.
+
+REGIONS
+Our service operates only in Douala and Yaoundé, Cameroon. The app is the same for all couriers, in French.
+
+NOT OFFERED IN THIS VERSION
+Passenger transport is part of our roadmap. It is switched off on our server: no passenger ride can be ordered or offered. We will inform App Review before opening it.
+
+PAYMENTS
+No in-app purchase and no subscription. Couriers pay nothing in the app.

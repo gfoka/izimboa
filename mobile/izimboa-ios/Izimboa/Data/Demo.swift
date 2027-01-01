@@ -23,7 +23,7 @@ enum Demo {
     ]
 
     // Course
-    static let config = RideConfig(ridesOpen: true, rentalsOpen: true, testing: false)
+    static let config = RideConfig(ridesOpen: false, rentalsOpen: true, testing: false)
     static let ride = Ride(
         id: "demo-r1", reference: "CO-7K3P9Q", category: "CAR", status: "ACCEPTED", pickup: RidePlace(lat: 4.0511, lng: 9.7679, address: "Akwa, Douala"),
         dropoff: RidePlace(lat: 4.0735, lng: 9.7438, address: "Bonamoussadi, Douala"), note: "Devant la pharmacie", distanceMeters: 4200, priceXaf: 2000,
@@ -46,6 +46,7 @@ enum Demo {
 }
 
 final class DemoService: IzimboaService {
+    func deleteAccount() async throws {}
     func places(_ query: String, near: LatLng?, quick: Bool) async throws -> [Place] {
         [Place(name: "Carrefour Kotto", detail: "Kotto, Douala", lat: 4.0703, lng: 9.7676),
          Place(name: "Kotto Bloc", detail: "Douala", lat: 4.0721, lng: 9.7702)]
@@ -65,7 +66,7 @@ final class DemoService: IzimboaService {
         RideQuote(distanceMeters: 4200, options: [RideOption(category: "MOTO", priceXaf: 1000), RideOption(category: "CAR", priceXaf: 2000)])
     }
     func createRide(_ body: NewRide, idempotencyKey: String) async throws -> Ride { Demo.ride }
-    func rides() async throws -> [Ride] { [Demo.ride] }
+    func rides() async throws -> [Ride] { [] }
     func ride(_ id: String) async throws -> Ride { Demo.ride }
     func driverPosition(_ id: String) async throws -> LivePosition? { LivePosition(lat: 4.056, lng: 9.772) }
     func cancelRide(_ id: String) async throws -> Ride { Demo.ride }
