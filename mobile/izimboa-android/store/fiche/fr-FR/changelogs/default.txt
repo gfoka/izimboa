@@ -1,1 +1,1 @@
-Améliorations et corrections.
+Nouveau : Eat. Commandez un repas dans un restaurant de votre ville : il répond en quelques minutes et vous suivez le livreur en direct.
