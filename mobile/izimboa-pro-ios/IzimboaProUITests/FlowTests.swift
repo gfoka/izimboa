@@ -152,7 +152,7 @@ final class FlowTests: XCTestCase {
     func testSupprimerMonCompte() {
         open("flow-delivery")
         tap("Mon compte")
-        tap("Supprimer mon compte et mes données")
+        tap("Supprimer mon compte")
         see("C'est définitif")
         tap("Supprimer définitivement")
         see("ont été supprimés")

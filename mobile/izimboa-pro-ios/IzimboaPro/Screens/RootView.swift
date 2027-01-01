@@ -19,7 +19,7 @@ struct RootView: View {
                 Button("Confidentialité") { UIApplication.shared.open(Config.privacyURL) }
                 if !courier.state.online {
                     Button("Se déconnecter") { Task { await model.signOut() } }
-                    Button("Supprimer mon compte et mes données", role: .destructive) { model.confirmDelete = true }
+                    Button("Supprimer mon compte", role: .destructive) { model.confirmDelete = true }
                 }
                 Button("Annuler", role: .cancel) {}
             } message: {

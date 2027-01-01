@@ -30,7 +30,7 @@ fun AccountDialogs(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Choice("Confidentialité", Brand.Navy, onPrivacy)
                     Choice("Se déconnecter", Brand.Navy, onLogout)
-                    Choice("Supprimer mon compte et mes données", Brand.Stop, onAskDelete)
+                    Choice("Supprimer mon compte", Brand.Stop, onAskDelete)
                 }
             },
             confirmButton = { TextButton(onClick = onDismiss) { Text("Fermer", color = Brand.Navy) } },

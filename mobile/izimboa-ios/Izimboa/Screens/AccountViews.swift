@@ -136,7 +136,7 @@ private struct DeleteAccountButton: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 if busy { ProgressView().tint(Brand.stop) } else { Image(systemName: "trash.fill") }
-                Text("Supprimer mon compte et mes données")
+                Text("Supprimer mon compte")
             }
             .font(Typo.body).foregroundStyle(Brand.stop).frame(maxWidth: .infinity, minHeight: 52).contentShape(Rectangle())
         }

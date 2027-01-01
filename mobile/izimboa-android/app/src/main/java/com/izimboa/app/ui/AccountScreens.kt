@@ -123,7 +123,7 @@ fun AccountScreen(
                 TextButton(onClick = { confirmDelete = true }, enabled = !deleting, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     if (deleting) CircularProgressIndicator(Modifier.size(22.dp), color = Brand.Stop, strokeWidth = 2.5.dp)
                     else Icon(Icons.Rounded.Delete, contentDescription = null, tint = Brand.Stop)
-                    Text("Supprimer mon compte et mes données", style = MaterialTheme.typography.bodyLarge, color = Brand.Stop, modifier = Modifier.padding(start = 10.dp))
+                    Text("Supprimer mon compte", style = MaterialTheme.typography.bodyLarge, color = Brand.Stop, modifier = Modifier.padding(start = 10.dp))
                 }
             }
             Text("Izimboa ${BuildConfig.VERSION_NAME} · Data Engineering Consulting, Douala", style = MaterialTheme.typography.bodySmall, color = Brand.Slate,

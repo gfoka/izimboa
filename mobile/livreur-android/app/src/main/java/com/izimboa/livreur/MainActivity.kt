@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import com.izimboa.livreur.ui.AccountDialogs
 import com.izimboa.livreur.ui.AccountStep
 import com.izimboa.livreur.ui.CourierFileScreen
+import com.izimboa.livreur.ui.formatPhone
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -198,7 +199,7 @@ class MainActivity : ComponentActivity() {
         }
         accountStep?.let { step ->
             AccountDialogs(
-                step = step, title = listOfNotNull(s?.name, s?.phone).joinToString(" · "), notice = accountNotice,
+                step = step, title = listOfNotNull(s?.name, s?.phone?.let { formatPhone(it) }).joinToString(" · "), notice = accountNotice,
                 onPrivacy = {
                     accountStep = null
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://izimboa.com/cm/fr/confidentialite/"))) }
