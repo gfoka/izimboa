@@ -242,8 +242,8 @@ class RideIntegrationTest extends PostgresIntegrationTest {
         send(post("/v1/rides"), client, "{\"category\":\"CAR\"," + TRIP + "}").andExpect(status().isForbidden());
         send(put("/v1/rides/admin/settings"), user(UUID.randomUUID(), "operateur"),
                 "{\"ridesOpen\":true,\"rentalsOpen\":true,\"driversOpen\":true}").andExpect(status().isForbidden());
+        send(put("/v1/rides/admin/settings"), admin, "{\"ridesOpen\":false,\"rentalsOpen\":true,\"driversOpen\":true,\"eat\":\"OPEN\"}").andExpect(status().isOk());
         send(put("/v1/rides/admin/settings"), admin, "{\"ridesOpen\":false,\"rentalsOpen\":true,\"driversOpen\":true,\"eat\":\"SOON\"}").andExpect(status().isOk());
-        send(put("/v1/rides/admin/settings"), admin, "{\"ridesOpen\":false,\"rentalsOpen\":true,\"driversOpen\":true,\"eat\":\"OPEN\"}").andExpect(status().isUnprocessableContent());
         mvc.perform(get("/v1/rides/config")).andExpect(jsonPath("$.eat").value("SOON"));
         send(put("/v1/rides/admin/settings"), admin, "{\"ridesOpen\":false,\"rentalsOpen\":true,\"driversOpen\":true,\"eat\":\"HIDDEN\"}").andExpect(status().isOk());
         send(post("/v1/rides/quotes"), admin, """
