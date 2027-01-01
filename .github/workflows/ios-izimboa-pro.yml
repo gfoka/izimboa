@@ -2,7 +2,7 @@ name: Izimboa Pro (iPhone)
 
 # À chaque modification : génération du projet Xcode, compilation, tests et captures des écrans (iPhone 6,9 pouces,
 # la taille demandée par l'App Store). Les captures vont aussi dans la branche play-uploads (dossier izimboa-pro-ios/).
-# Envoi vers TestFlight / App Store : à la main (« Run workflow » avec upload = true), une fois les secrets Apple en place.
+# Envoi vers TestFlight et l'App Store : publication-iphone.yml, qui lit le nom de ce workflow et celui de ses captures.
 on:
   push:
     branches: [main]
@@ -19,11 +19,6 @@ on:
       - "mobile/izimboa-ios/Izimboa/Fonts/**" # polices partagées
       - ".github/workflows/ios-izimboa-pro.yml"
   workflow_dispatch:
-    inputs:
-      upload:
-        description: "Envoyer la version vers App Store Connect (TestFlight)"
-        type: boolean
-        default: false
 
 concurrency:
   group: ios-izimboa-pro-${{ github.ref }}
@@ -34,7 +29,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel # Xcode 26, exigé par l'App Store
     timeout-minutes: 45
     defaults:
       run:
@@ -111,52 +106,3 @@ jobs:
           if git diff --cached --quiet; then echo "Captures inchangées."; exit 0; fi
           git -c user.name="izimboa-ci" -c user.email="ci@izimboa.com" commit -m "Captures d'Izimboa Pro iPhone (run ${{ github.run_number }})"
           git push origin play-uploads
-
-  upload:
-    # Signature et envoi automatiques par la clé d'API App Store Connect (jamais dans le dépôt : secrets GitHub).
-    if: github.event_name == 'workflow_dispatch' && inputs.upload
-    needs: test
-    runs-on: macos-15-intel
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: mobile/izimboa-pro-ios
-    env:
-      ASC_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
-      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Vérifier les secrets Apple
-        run: |
-          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 TEAM_ID; do
-            if [ -z "${!v}" ]; then echo "::error::Secret manquant pour $v (voir mobile/izimboa-pro-ios/README.md)"; exit 1; fi
-          done
-      - name: Projet Xcode
-        run: brew install xcodegen && xcodegen generate
-      - name: Archive signée et envoi vers App Store Connect
-        run: |
-          set -eo pipefail
-          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
-          printf '%s' "$ASC_KEY_P8" | base64 --decode > "$KEY" 2>/dev/null || printf '%s' "$ASC_KEY_P8" > "$KEY"
-          AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
-          BUILD=$(( ${{ github.run_number }} + 100 ))
-          xcodebuild archive -project IzimboaPro.xcodeproj -scheme IzimboaPro -configuration Release \
-            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/IzimboaPro.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=$BUILD $AUTH | tail -n 80
-          cat > "$RUNNER_TEMP/export.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
-            <key>teamID</key><string>$TEAM_ID</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>manageAppVersionAndBuildNumber</key><false/>
-          </dict></plist>
-          PLIST
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/IzimboaPro.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" $AUTH | tail -n 80
-          rm -f "$KEY"
-          echo "Version 1.0.0 ($BUILD) envoyée vers App Store Connect."

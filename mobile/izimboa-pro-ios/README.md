@@ -52,6 +52,6 @@ pendant au moins 30 minutes, bouton silencieux, appareil photo, batterie sur une
    (à enregistrer d'abord dans Certificates, Identifiers & Profiles, avec la capacité « Time Sensitive Notifications »), SKU `izimboa-pro-ios`.
 2. Secrets GitHub `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_P8`, `APPLE_TEAM_ID` : les mêmes que pour l'application
    Izimboa (voir `mobile/izimboa-ios/README.md`). Ne jamais les mettre dans le dépôt ni dans une conversation.
-3. Actions › « Izimboa Pro (iPhone) » › Run workflow, cocher « upload » : la version arrive dans TestFlight.
+3. Ensuite l'envoi est automatique : `publication-iphone.yml` part quand « Izimboa Pro (iPhone) » réussit sur `main`.
 
 Textes de la fiche : `store/fiche-app-store.md`.
