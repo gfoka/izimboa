@@ -37,6 +37,9 @@ jobs:
           echo "=== Disque ==="; df -h / | tail -1
           echo "=== Charge et mémoire ==="; uptime; free -m | head -3
           echo "=== Envoi d'image en cours (docker load) ==="; ps -eo pid,etimes,stat,comm,args | grep -E 'docker load|gunzip|docker-untar|unpigz' | grep -v grep | cut -c1-160 || echo "aucun"
+          f=/srv/izimboa/.izimboa-api.tar.gz
+          if [ -f $f ]; then a=$(stat -c %s $f); sleep 10; b=$(stat -c %s $f); echo "image reçue : $((b/1000000)) Mo, vitesse $(((b-a)/10000)) Ko/s"; fi
+          echo "débit depuis l'Internet : $(curl -s -m 15 -o /dev/null -w '%{speed_download} octets/s' https://speed.cloudflare.com/__down?bytes=50000000)"
           echo "=== Images de l'API ==="; docker images izimboa-api --format '{{.Tag}} {{.CreatedSince}} {{.Size}}' | head -5
           echo "=== Journal de Docker (1 h) ==="; sudo journalctl -u docker -u containerd --since '1 hour ago' --no-pager -o cat | tail -15 | cut -c1-250
           echo "=== Erreurs du noyau (1 h) ==="; sudo journalctl -k --since '1 hour ago' --no-pager -o cat -p warning | grep -v UFW | tail -8 | cut -c1-200
