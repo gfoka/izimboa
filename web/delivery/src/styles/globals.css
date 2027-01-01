@@ -390,3 +390,14 @@ legend.card-title + * { clear: both; }
 .dev-sub { font-size: 1rem; margin: 6px 0 0; }
 .dev-old summary { cursor: pointer; color: var(--slate); }
 @media (max-width: 640px) { .docs-toc ol { columns: 1; } }
+
+/* ===== Manger : espace restaurant ===== */
+.order-new { border: 2px solid var(--sun); background: var(--sun-soft); }
+.order-lines { display: grid; gap: 8px; }
+.order-note { display: block; color: #7a3d00; font-size: .92rem; }
+.dish { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: start; padding-top: 14px; border-top: 1px solid var(--line); }
+.dish > div { display: grid; gap: 8px; }
+.photo-field { display: grid; place-items: center; width: 84px; aspect-ratio: 1; border: 1.5px dashed var(--line); border-radius: 14px; overflow: hidden; cursor: pointer; text-align: center; font-size: .78rem; font-weight: 600; color: var(--slate); background: var(--cloud); }
+.photo-field img { width: 100%; height: 100%; object-fit: cover; }
+.photo-field:focus-within { outline: 3px solid var(--sun); }
+.food-decision { align-items: end; }

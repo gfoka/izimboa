@@ -26,6 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <nav className="main-nav" aria-label="Navigation principale">
               <Link href="/" className={path === "/" ? "active" : undefined}>Mes livraisons</Link>
               <Link href="/nouvelle/" className={path.startsWith("/nouvelle") ? "active" : undefined}>Nouvelle livraison</Link>
+              {path.startsWith("/restaurant") && <Link href="/restaurant/" className="active">Mon restaurant</Link>}
               {team && <Link href="/admin/livreurs/" className={path.startsWith("/admin") ? "active" : undefined}>Administration</Link>}
             </nav>
           )}
@@ -40,6 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <div className="menu" role="menu">
                     <p className="menu-name">{user.profile.name ?? name}</p>
                     <p className="menu-email">{user.profile.email}</p>
+                    <Link href="/restaurant/" role="menuitem" className="menu-item menu-link">Mon restaurant</Link>
                     <Link href="/developpeurs/cles/" role="menuitem" className="menu-item menu-link">Développeurs (API)</Link>
                     <button type="button" role="menuitem" className="menu-item" onClick={() => logout()}>Se déconnecter</button>
                   </div>
@@ -60,7 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/developpeurs/">Développeurs (API)</Link>
         </div>
       </footer>
-      {user && path !== "/nouvelle/" && !path.startsWith("/admin") && (
+      {user && path !== "/nouvelle/" && !path.startsWith("/restaurant") && !path.startsWith("/admin") && (
         <Link href="/nouvelle/" className="fab" aria-label="Nouvelle livraison">
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
         </Link>

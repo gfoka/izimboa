@@ -86,7 +86,7 @@ CREATE TABLE food.food_order (
     version            BIGINT       NOT NULL,
     UNIQUE (client_id, idempotency_key)
 );
-CREATE INDEX food_order_restaurant_idx ON food.food_order (restaurant_id, updated_at);
+CREATE INDEX food_order_restaurant_idx ON food.food_order (restaurant_id, created_at);
 CREATE INDEX food_order_active_idx ON food.food_order (status) WHERE status IN ('SENT', 'ACCEPTED', 'READY', 'ON_THE_WAY');
 
 -- Nom et prix copiés : la carte peut changer ensuite, pas la commande.

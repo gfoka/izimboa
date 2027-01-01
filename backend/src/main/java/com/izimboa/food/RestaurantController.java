@@ -3,6 +3,7 @@ package com.izimboa.food;
 import com.izimboa.common.CurrentUser;
 import com.izimboa.delivery.DeliveryProblem;
 import java.io.IOException;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.MediaType;
@@ -107,6 +108,12 @@ class RestaurantController {
         return orders.history(user);
     }
 
+    /** {@code month} : 2027-01. */
+    @GetMapping("/mine/amounts")
+    Orders.Amounts amounts(@RequestParam YearMonth month, CurrentUser user) {
+        return orders.amountsOf(month, user);
+    }
+
     record AcceptRequest(Integer prepMinutes) {}
 
     @PostMapping("/mine/orders/{id}/accept")
@@ -152,6 +159,13 @@ class RestaurantController {
     @PreAuthorize("hasAnyRole('operateur','admin')")
     List<Orders.StaffOrder> latest() {
         return orders.latest();
+    }
+
+    /** Ce qu'Izimboa doit à chaque restaurant pour les repas livrés dans le mois. */
+    @GetMapping("/admin/amounts")
+    @PreAuthorize("hasRole('admin')")
+    List<Orders.Amounts> amounts(@RequestParam YearMonth month) {
+        return orders.amounts(month);
     }
 
     @PostMapping("/admin/orders/{id}/cancel")

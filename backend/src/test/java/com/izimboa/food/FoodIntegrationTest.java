@@ -18,6 +18,8 @@ import com.jayway.jsonpath.JsonPath;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -186,6 +188,12 @@ class FoodIntegrationTest extends PostgresIntegrationTest {
         mvc.perform(get("/v1/food/mine/orders").with(owner)).andExpect(jsonPath("$[0].status").value("DELIVERED"))
                 .andExpect(jsonPath("$[0].clientPhone").doesNotExist());
         mvc.perform(get("/v1/food/admin/orders").with(admin)).andExpect(jsonPath("$[0].order.id").value(id));
+
+        String month = "?month=" + YearMonth.now(ZoneId.of("Africa/Douala"));
+        mvc.perform(get("/v1/food/mine/amounts" + month).with(owner)).andExpect(jsonPath("$.orders").value(1))
+                .andExpect(jsonPath("$.commissionXaf").value(500)).andExpect(jsonPath("$.payoutXaf").value(4500));
+        mvc.perform(get("/v1/food/admin/amounts" + month).with(admin)).andExpect(jsonPath("$[?(@.restaurantId == '" + restaurant + "')].payoutXaf").value(4500));
+        mvc.perform(get("/v1/food/admin/amounts" + month).with(owner)).andExpect(status().isForbidden());
 
         // 7. Le client puis le restaurateur suppriment leur compte : les montants restent, pas les personnes.
         mvc.perform(delete("/v1/me").with(client)).andExpect(status().isNoContent());

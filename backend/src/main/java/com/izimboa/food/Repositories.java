@@ -64,8 +64,8 @@ interface FoodOrderRepository extends JpaRepository<FoodOrder, UUID> {
     List<FoodOrder> findTop200ByOrderByCreatedAtDesc();
 
     /** Change dès qu'une commande du restaurant arrive ou avance. */
-    @Query("select max(o.updatedAt) from FoodOrder o where o.restaurantId = ?1")
-    Optional<Instant> lastChange(UUID restaurantId);
+    @Query("select concat(count(o), '.', coalesce(sum(o.version), 0)) from FoodOrder o where o.restaurantId = ?1 and o.createdAt > ?2")
+    String lastChange(UUID restaurantId, Instant since);
 
     @Query("select o.version from FoodOrder o where o.id = ?1 and o.clientId = ?2")
     Optional<Long> versionFor(UUID id, UUID clientId);
@@ -77,6 +77,13 @@ interface FoodOrderRepository extends JpaRepository<FoodOrder, UUID> {
                 and ((o.deliveryId is null and o.courierFrom <= ?1)
                      or (o.deliveryStatus = 'CREATED' and o.teamWarned = false and o.searchingSince <= ?2)))""")
     List<UUID> due(Instant now, Instant searchingTooLong);
+
+    record Total(UUID restaurantId, Long orders, Long meals, Long commission) {}
+
+    @Query("""
+            select new com.izimboa.food.FoodOrderRepository$Total(o.restaurantId, count(o), sum(o.mealsXaf), sum(o.commissionXaf)) from FoodOrder o
+            where o.status = com.izimboa.food.FoodOrder.Status.DELIVERED and o.endedAt >= ?1 and o.endedAt < ?2 group by o.restaurantId""")
+    List<Total> totals(Instant from, Instant to);
 
     record Rating(UUID restaurantId, Double average, Long count) {}
 

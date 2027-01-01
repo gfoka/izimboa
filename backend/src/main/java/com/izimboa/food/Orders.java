@@ -10,6 +10,8 @@ import com.izimboa.delivery.geo.GeoPoint;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -157,8 +159,8 @@ class Orders {
 
     // ---- Restaurant ----
 
-    /** {@code stamp} change dès qu'il y a du nouveau : l'écran le renvoie pour attendre la suite. */
-    record Live(String stamp, boolean accepting, boolean open, List<KitchenOrder> orders) {}
+    /** {@code now} : heure du serveur, celle du téléphone peut être fausse. {@code stamp} change dès qu'il y a du nouveau : l'écran le renvoie pour attendre la suite. */
+    record Live(String stamp, Instant now, boolean accepting, boolean open, List<KitchenOrder> orders) {}
 
     /** Ce que l'écran connaît déjà est-il dépassé ? Note au passage que l'écran est connecté. */
     @Transactional
@@ -169,7 +171,7 @@ class Orders {
     }
 
     private String stampOf(Restaurant r) {
-        return r.version() + "-" + orders.lastChange(r.id()).map(Instant::toEpochMilli).orElse(0L);
+        return r.version() + "-" + orders.lastChange(r.id(), clock.instant().minus(Duration.ofDays(1)));
     }
 
     @Transactional(readOnly = true)
@@ -177,7 +179,8 @@ class Orders {
         var r = kitchen.ofOwner(owner);
         // L'empreinte d'abord : une commande arrivée pendant la lecture sera signalée au tour suivant.
         String stamp = stampOf(r);
-        return new Live(stamp, r.accepting(), r.open(clock.instant()),
+        Instant now = clock.instant();
+        return new Live(stamp, now, r.accepting(), r.open(now),
                 orders.findByRestaurantIdAndStatusInOrderByCreatedAtAsc(r.id(), FoodOrder.ACTIVE).stream().map(this::forKitchen).toList());
     }
 
@@ -213,6 +216,28 @@ class Orders {
 
     private static java.util.function.Predicate<FoodOrder> of(Restaurant r) {
         return o -> o.restaurantId().equals(r.id());
+    }
+
+    private static final ZoneId CAMEROON = ZoneId.of("Africa/Douala");
+
+    /** Repas livrés dans le mois (heure du Cameroun) : ce qu'Izimboa garde, et ce qui revient au restaurant. */
+    record Amounts(UUID restaurantId, String name, String phone, long orders, long mealsXaf, long commissionXaf, long payoutXaf) {}
+
+    @Transactional(readOnly = true)
+    List<Amounts> amounts(YearMonth month) {
+        var from = month.atDay(1).atStartOfDay(CAMEROON).toInstant();
+        var to = month.plusMonths(1).atDay(1).atStartOfDay(CAMEROON).toInstant();
+        return orders.totals(from, to).stream().map(t -> {
+            var s = restaurants.findById(t.restaurantId()).orElseThrow().sheet();
+            return new Amounts(t.restaurantId(), s.name(), s.phone(), t.orders(), t.meals(), t.commission(), t.meals() - t.commission());
+        }).sorted(java.util.Comparator.comparingLong(Amounts::payoutXaf).reversed()).toList();
+    }
+
+    @Transactional(readOnly = true)
+    Amounts amountsOf(YearMonth month, CurrentUser owner) {
+        var r = kitchen.ofOwner(owner);
+        return amounts(month).stream().filter(a -> a.restaurantId().equals(r.id())).findFirst()
+                .orElseGet(() -> new Amounts(r.id(), r.sheet().name(), r.sheet().phone(), 0, 0, 0, 0));
     }
 
     // ---- Équipe ----
@@ -317,7 +342,7 @@ class Orders {
     record ClientOrder(UUID id, String reference, long version, FoodOrder.Status status, Place restaurant, List<LineView> lines,
                        long mealsXaf, long deliveryFeeXaf, long totalXaf, Dropoff dropoff, String note, DeliveryStepView deliveryStep,
                        Person courier, String handoverCode, boolean canCancel, FoodOrder.Actor endedBy, String reason, Integer stars,
-                       Instant createdAt, Instant answerBy, Instant readyAt, Instant endedAt) {}
+                       Instant createdAt, Instant answerBy, Instant readyAt, Instant endedAt, Instant now) {}
 
     /** {@code payoutXaf} : ce qui revient au restaurant une fois la commande livrée. */
     record KitchenOrder(UUID id, String reference, FoodOrder.Status status, List<LineView> lines, String note, String clientName,
@@ -336,7 +361,7 @@ class Orders {
         return new ClientOrder(o.id(), o.reference(), o.version(), o.status(), new Place(r.id(), s.name(), s.phone(), r.at().lat(), r.at().lng(), s.address()),
                 lineViews(o), o.mealsXaf(), o.deliveryFeeXaf(), o.totalXaf(), new Dropoff(to.at().lat(), to.at().lng(), to.address(), to.landmark()),
                 o.note(), step(o), courier(o), code, o.status() == FoodOrder.Status.SENT, o.endedBy(), o.reason(), o.stars(), o.createdAt(),
-                o.answerBy(), o.readyAt(), o.endedAt());
+                o.answerBy(), o.readyAt(), o.endedAt(), clock.instant());
     }
 
     private KitchenOrder forKitchen(FoodOrder o) {
