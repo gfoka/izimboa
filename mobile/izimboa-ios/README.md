@@ -31,15 +31,5 @@ branche `play-uploads`, dossier `izimboa-ios/screens`.
 
 ## Envoi vers l'App Store
 
-Une fois pour toutes, dans App Store Connect :
-
-1. Créer l'app : Apps › « + » › Nouvelle app, iOS, nom « Izimboa », langue française, identifiant `com.izimboa.app`
-   (l'enregistrer d'abord dans Certificates, Identifiers & Profiles si la liste ne le propose pas), SKU `izimboa-ios`.
-2. Créer une clé d'API : Utilisateurs et accès › Intégrations › Clés App Store Connect, accès « Gestionnaire d'apps ».
-   Télécharger le fichier `.p8` (une seule fois).
-3. Dans GitHub, Settings › Secrets and variables › Actions, ajouter vous-même :
-   `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_P8` (contenu du fichier .p8), `APPLE_TEAM_ID`
-   (Membership details du compte développeur). Ne jamais les mettre dans le dépôt ni dans une conversation.
-
-Ensuite : Actions › « Application Izimboa (iPhone) » › Run workflow, cocher « upload ». La version arrive dans
-TestFlight en 10 à 30 minutes ; on la teste sur un iPhone, puis on la soumet à l'examen d'Apple.
+Automatique quand les tests réussissent sur `main` : TestFlight, fiche, puis examen d'Apple. Marche à suivre et clés à fournir :
+`mobile/publication/README.md`.

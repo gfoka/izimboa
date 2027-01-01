@@ -1,7 +1,7 @@
 name: Application Izimboa (Android)
 
 # À chaque modification : compilation, tests, captures des écrans et APK de test.
-# Quand les secrets Google Play existent : version signée envoyée sur la piste de test interne.
+# Quand les secrets Google Play existent : version signée et fiche envoyées à Google Play.
 # Les captures sont aussi déposées dans la branche temporaire play-uploads (dossier izimboa-app/), pour la fiche Google Play.
 on:
   push:
@@ -18,7 +18,7 @@ on:
 
 concurrency:
   group: android-izimboa-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # une publication commencée va au bout
 
 permissions:
   contents: write
@@ -49,7 +49,7 @@ jobs:
           retention-days: 30
 
       # Publication : seulement depuis main. Les clés sont dans les secrets GitHub, jamais dans le dépôt
-      # (mobile/livreur-android/scripts/secrets-play.sh les y range).
+      # (mobile/publication/cles.sh les y range).
       - name: Version signée pour Google Play (si la clé de signature est en place)
         id: release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -61,7 +61,7 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "::warning::Rien n'est parti sur Google Play : la clé de signature manque (docs/09-configurations.md, section 11)."
+            echo "::warning::Rien n'est parti sur Google Play : la clé de signature manque (mobile/publication/README.md)."
             echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
@@ -82,17 +82,23 @@ jobs:
           path: mobile/izimboa-android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 30
 
-      - name: Envoyer sur Google Play (test interne)
+      - uses: ruby/setup-ruby@v1
         if: steps.release.outputs.play == 'true'
-        uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.izimboa.app
-          releaseFiles: mobile/izimboa-android/app/build/outputs/bundle/release/app-release.aab
-          track: internal
-          # Google n'accepte que des brouillons tant que l'application n'a jamais été publiée. Ensuite, créer la
-          # variable GitHub IZIMBOA_PLAY_STATUS = completed pour que les testeurs reçoivent chaque version.
-          status: ${{ vars.IZIMBOA_PLAY_STATUS || 'draft' }}
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: mobile/publication
+
+      # Version et fiche (textes, images, notes de version) partent ensemble : au public si l'application est dans la variable
+      # GitHub PUBLICATION_PUBLIQUE, sinon en test interne (mobile/publication/README.md).
+      - name: Envoyer la version et la fiche sur Google Play
+        if: steps.release.outputs.play == 'true'
+        working-directory: mobile/publication
+        env:
+          LC_ALL: C.UTF-8
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PUBLICATION_PUBLIQUE: ${{ vars.PUBLICATION_PUBLIQUE }}
+        run: bundle exec fastlane android publier application:izimboa-android aab:mobile/izimboa-android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Déposer les captures dans play-uploads
         if: github.event_name != 'pull_request'

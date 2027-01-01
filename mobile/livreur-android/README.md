@@ -47,6 +47,5 @@ Pour l'installer sur un téléphone : autoriser « installer des applications in
 Activer un livreur : dans Keycloak, donner le rôle `livreur` au compte.
 
 ## Google Play
-La version signée part automatiquement sur la piste de **test interne** à chaque modification sur `main`, dès que les
-secrets GitHub existent. `scripts/secrets-play.sh` les range depuis le Mac. Marche à suivre complète :
-`docs/09-configurations.md`, section 11.
+À chaque modification sur `main`, la version signée et la fiche (`store/fiche`) partent vers Google Play dès que les secrets
+GitHub existent. Marche à suivre : `mobile/publication/README.md`.

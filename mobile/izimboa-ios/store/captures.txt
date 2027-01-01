@@ -1,0 +1,7 @@
+# Captures de la fiche App Store, dans cet ordre (10 au plus). Elles sont refaites par les tests à chaque version.
+1-accueil
+2-colis
+3-suivi
+4-envois
+5h-mes-voitures
+7-connexion

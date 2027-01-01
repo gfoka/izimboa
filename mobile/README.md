@@ -6,3 +6,5 @@
 | _à venir_ | Application client Delivery, Izimboa Go | React Native + Expo (Android et iPhone) |
 
 Voir le README de chaque application.
+
+Publication sur Google Play et l'App Store : `publication/README.md`.

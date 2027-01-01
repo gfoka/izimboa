@@ -1,0 +1,2 @@
+Nouveau : Course. Louez une voiture à l'heure, au jour ou au mois, avec ou sans chauffeur, ou proposez la vôtre.
+Nouveau design : des textes plus lisibles et de plus gros boutons.

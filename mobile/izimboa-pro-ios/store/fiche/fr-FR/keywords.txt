@@ -1,0 +1,1 @@
+livreur,chauffeur,coursier,moto,livraison,course,Douala,Yaoundé,Cameroun,revenu,taxi,colis

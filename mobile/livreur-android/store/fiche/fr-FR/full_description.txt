@@ -1,0 +1,28 @@
+Izimboa Pro (anciennement Izimboa Livreur) est l'application des livreurs partenaires d'Izimboa Delivery, le service de livraison à Douala et Yaoundé.
+
+Passez en ligne d'un seul geste et recevez des courses près de vous. Chaque course arrive comme un appel, avec votre gain, la distance jusqu'au colis et le trajet, avant que vous acceptiez.
+
+CE QUE VOUS POUVEZ FAIRE
+• Passer en ligne ou hors ligne quand vous voulez
+• Recevoir les courses proches, avec le gain affiché avant d'accepter
+• Voir l'adresse de ramassage, le repère et le contact du vendeur
+• Appeler ou écrire sur WhatsApp au vendeur et au client en un geste
+• Ouvrir l'itinéraire dans votre application de navigation
+• Valider la livraison avec le code du client
+• Savoir combien encaisser quand le paiement se fait à la livraison
+• Continuer à travailler même quand le réseau coupe : vos actions sont envoyées dès le retour de la connexion
+
+PENSÉE POUR LE TERRAIN
+• Grands boutons lisibles en plein soleil
+• Une seule action à la fois : ramassé, en route, livré
+• Légère, adaptée aux téléphones de 2 Go
+• Connexion simple par code WhatsApp, sans mot de passe
+
+POSITION ET CONFIDENTIALITÉ
+Quand vous êtes en ligne, l'application utilise votre position, y compris écran éteint, pour vous proposer les courses proches et permettre au client de suivre sa livraison. Une notification reste affichée tant que le suivi est actif. Hors ligne, votre position n'est plus utilisée.
+
+DEVENIR LIVREUR
+L'application est réservée aux livreurs partenaires. Après votre première connexion, Izimboa vérifie vos documents puis active votre compte.
+
+Contact : contact@izimboa.com
+Site : https://izimboa.com

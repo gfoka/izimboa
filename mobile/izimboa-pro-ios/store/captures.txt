@@ -1,0 +1,7 @@
+# Captures de la fiche App Store, dans cet ordre (10 au plus). Elles sont refaites par les tests à chaque version.
+3-en-ligne
+4-course-proposee
+5-ramassage
+6-en-route
+7-livree
+1-connexion

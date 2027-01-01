@@ -1,39 +1,7 @@
 # Fiche Google Play : Izimboa (Android)
 
-Textes à coller dans la console Play (langue par défaut : français). Limites de Google entre parenthèses.
-Images dans ce dossier : `icon.png` (512 px), `feature.png` (1024×500), `capture-1.png` à `capture-5.png` (1080×1920).
-
-**Nom de l'application** (30) : Izimboa
-
-**Description courte** (80) :
-Colis livrés à Douala et Yaoundé, voitures à louer à l'heure, au jour, au mois
-
-**Description complète** (4000) :
-Izimboa livre vos colis à Douala et à Yaoundé, et vous aide à trouver une voiture à louer.
-
-Envoyer un colis
-• Choisissez le lieu de ramassage et le lieu de livraison : cherchez un quartier ou un carrefour, utilisez votre position, ou collez la localisation reçue sur WhatsApp.
-• Le prix s'affiche avant de commander. Option express si c'est pressé.
-• Encaissement à la livraison : le livreur récupère l'argent auprès du destinataire.
-
-Suivre en direct
-• Voyez le livreur sur la carte, du ramassage à la remise.
-• Votre destinataire reçoit le lien de suivi et son code de remise sur WhatsApp.
-• Annulation gratuite tant que le colis n'est pas ramassé.
-
-Louer une voiture
-• À l'heure, au jour ou au mois, avec ou sans chauffeur : choisissez dans le catalogue, avec photo et prix.
-• Vous envoyez votre demande, l'équipe Izimboa vous répond avec une offre.
-• Vous avez une voiture ? Proposez-la pour la période de votre choix.
-
-Simple et sûr
-• Connexion par un code reçu sur WhatsApp : aucun mot de passe à retenir.
-• Livreurs vérifiés (pièce d'identité et photo).
-
-Une question ? contact@izimboa.com
-
-**Notes de version** (500) :
-Nouveau : Course. Louez une voiture à l'heure, au jour ou au mois, avec ou sans chauffeur, ou proposez la vôtre.
+Textes, notes de version et images : dossier `fiche/`, envoyés automatiquement (`mobile/publication/README.md`).
+Google ne permet pas d'envoyer le reste : à remplir une fois dans la console Play.
 
 **Catégorie** : Cartes et navigation, ou Voyages et infos locales. **E-mail** : contact@izimboa.com. **Site** : https://izimboa.com/cm/fr/
 **Téléphone** : laisser vide. **Pays** : Cameroun. **Prix** : gratuit.
@@ -65,7 +33,4 @@ Toutes servent au **fonctionnement de l'application** et à la **gestion du comp
 
 ## Refaire les images
 
-    ./gradlew :app:testDebugUnitTest -Droborazzi.test.record=true      # depuis mobile/izimboa-android
-    T=$(mktemp -d) && mkdir $T/out
-    cp store/src/* app/build/screens/*.png ../../infra/keycloak-theme/izimboa/login/resources/fonts/*.woff2 $T
-    node store/src/render.js $T                                        # Playwright ; résultat dans $T/out
+`bash mobile/publication/images-android.sh izimboa-android`
