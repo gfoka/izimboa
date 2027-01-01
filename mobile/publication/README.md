@@ -83,6 +83,9 @@ Sur le Mac, avec Xcode 26, après la fusion dans `main`. Apple n'ouvre pas cette
 4. Grant Access : autoriser Xcode Cloud sur GitHub, **pour ce dépôt seulement**. Revenir dans Xcode, Next, Complete.
 5. Lancer la première compilation sur `main` (Start Build).
 
+Deuxième application du même dépôt : Xcode peut reprendre la liaison de la première (« already associated with a different app »).
+Quitter Xcode, déplacer `~/Library/Developer/Xcode/UserData/XcodeCloud` sur le Bureau, puis rouvrir seulement le projet de la deuxième.
+
 Le reste est automatique : au premier envoi, `fastlane/xcode_cloud.rb` crée le workflow « Publication » et désactive celui proposé par
 Xcode, qui compilerait à chaque modification.
 
