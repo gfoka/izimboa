@@ -14,7 +14,7 @@ Google ne permet pas d'envoyer le reste : à remplir une fois dans la console Pl
 - Public visé : 18 ans et plus.
 - Identifiant publicitaire : non.
 - **Accès à l'application** : la connexion passe par un code WhatsApp. Donner à Google un compte de démonstration
-  (e-mail et mot de passe, option « autre méthode » de la page de connexion). Le mot de passe est saisi par Gilles
+  (e-mail et mot de passe, bouton « Utiliser e-mail et mot de passe » de la page de connexion). Le mot de passe est saisi par Gilles
   dans la console, jamais écrit ici.
 
 ## Sécurité des données
