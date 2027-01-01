@@ -148,7 +148,7 @@ export type TeamMember = { id: string; name: string | null; login: string | null
 
 export type RideCategory = "MOTO" | "CAR";
 export type RideTariff = { category: RideCategory; active: boolean; baseXaf: number | null; perKmXaf: number | null; minimumXaf: number | null };
-export type RideSetup = { ridesOpen: boolean; rentalsOpen: boolean; driversOpen: boolean; driverSharePercent: number | null; tariffs: RideTariff[] };
+export type RideSetup = { ridesOpen: boolean; rentalsOpen: boolean; driversOpen: boolean; eat: "OPEN" | "SOON" | "HIDDEN"; driverSharePercent: number | null; tariffs: RideTariff[] };
 
 export type RideDriver = {
   userId: string; name: string | null; phone: string | null; category: RideCategory; vehicle: string; color: string; plate: string;

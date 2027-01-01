@@ -61,6 +61,9 @@ class Api(private val token: suspend () -> String?) {
     suspend fun cancel(id: String): Delivery =
         call("POST", "/v1/delivery/deliveries/$id/cancel", json.encodeToString(ReasonBody("Annulée depuis l'application Izimboa")))!!
 
+    /** Suppression définitive de son compte et de ses données (décision 87). */
+    suspend fun deleteAccount() { call<JsonObject>("DELETE", "/v1/me") }
+
     // ---- Course : trajets (décision 83) ----
 
     /** Services ouverts, décidé par le serveur. Avec la session : l'équipe voit un service encore en essai. */

@@ -89,6 +89,17 @@ final class AppModel: ObservableObject {
 
     var signedIn: Bool { auth.session != nil }
 
+    /// Supprime le compte sur le serveur, puis efface tout ce que le téléphone en gardait.
+    func deleteAccount() async throws {
+        try await service.deleteAccount()
+        auth.forget()
+        recent = nil
+        rides = []
+        rentals = []
+        homePath = []
+        deliveriesPath = []
+    }
+
     func refreshRecent() async {
         guard signedIn else { recent = nil; return }
         if let list = try? await service.mine() { recent = list }

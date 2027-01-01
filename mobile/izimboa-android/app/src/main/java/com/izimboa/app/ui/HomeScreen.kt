@@ -75,19 +75,24 @@ fun HomeScreen(
             Gap(12)
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ServiceCard("Colis", "Livré en ville dès 1\u00A0000\u00A0F", Icons.Rounded.Inventory2, Services.Parcel, Color(0xFFFFE8D6), null, onParcel, Modifier.weight(1f))
-            val rideSub = when { course?.ridesOpen == true -> "Moto, voiture et location"; course?.rentalsOpen == true -> "Location de voiture"; else -> "Moto et voiture" }
-            ServiceCard("Course", rideSub, Icons.Rounded.DirectionsCar, Services.Ride, Color(0xFFDFE9FF), if (course?.open == true) null else "Bientôt", onRide, Modifier.weight(1f))
+            ServiceCard("Colis", "Livré en ville dès 1\u00A0000\u00A0F", Icons.Rounded.Inventory2, Services.Parcel, Color(0xFFFFE8D6), onParcel, Modifier.weight(1f))
+            // Un service fermé par l'administration n'apparaît pas.
+            if (course?.open == true) {
+                val rideSub = when { !course.ridesOpen -> "Location de voiture"; course.rentalsOpen -> "Moto, voiture et location"; else -> "Moto et voiture" }
+                ServiceCard("Course", rideSub, Icons.Rounded.DirectionsCar, Services.Ride, Color(0xFFDFE9FF), onRide, Modifier.weight(1f))
+            }
         }
-        Gap(12)
-        Card(onClick = onEat) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconTile(Icons.Rounded.Restaurant, Services.Eat, Color(0xFFFDE7EB))
-                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                    Text("Manger", style = MaterialTheme.typography.titleMedium, color = Brand.Navy)
-                    Text("Les restaurants de votre quartier", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
+        if (course?.eat == "SOON") {
+            Gap(12)
+            Card(onClick = onEat) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(Icons.Rounded.Restaurant, Services.Eat, Color(0xFFFDE7EB))
+                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                        Text("Manger", style = MaterialTheme.typography.titleMedium, color = Brand.Navy)
+                        Text("Les restaurants de votre quartier", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
+                    }
+                    Pill("Bientôt", Brand.Cloud, Brand.Slate)
                 }
-                Pill("Bientôt", Brand.Cloud, Brand.Slate)
             }
         }
         Gap(28)
@@ -106,12 +111,12 @@ fun HomeScreen(
 }
 
 @Composable
-private fun ServiceCard(title: String, sub: String, icon: ImageVector, color: Color, background: Color, badge: String?, onClick: () -> Unit, modifier: Modifier) {
+private fun ServiceCard(title: String, sub: String, icon: ImageVector, color: Color, background: Color, onClick: () -> Unit, modifier: Modifier) {
     Card(modifier.fillMaxHeight(), color = background, onClick = onClick, spacing = 0.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconTile(icon, Color.White, color, 56.dp)
             Spacer(Modifier.weight(1f))
-            if (badge != null) Pill(badge, Color.White, Brand.Slate) else Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = Brand.Navy)
+            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = Brand.Navy)
         }
         Gap(28)
         Text(title, style = MaterialTheme.typography.headlineSmall, color = Brand.Navy)

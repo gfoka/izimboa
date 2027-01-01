@@ -35,4 +35,7 @@ public interface IdentityAdmin {
     void addRole(UUID id, String realmRole);
 
     void removeRole(UUID id, String realmRole);
+
+    /** Supprime le compte de connexion et ferme ses sessions. Sans effet s'il n'existe déjà plus. */
+    void delete(UUID id);
 }

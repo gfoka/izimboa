@@ -84,7 +84,7 @@ class FileActions(
     val upload: suspend (String, String?, String?, Map<Int, ByteArray>) -> Boolean,
     val submit: suspend () -> Boolean,
     val refresh: suspend () -> Unit,
-    val logout: () -> Unit,
+    val account: () -> Unit,
     val dismiss: () -> Unit,
 )
 
@@ -154,7 +154,7 @@ private fun StatusScreen(title: String, text: String, icon: ImageVector, error: 
         BottomBar {
             BigButton("Actualiser", { scope.launch { actions.refresh() } }, loading = busy)
             if (onEdit != null) SecondaryButton("Voir ou corriger mes documents", onEdit)
-            SecondaryButton("Se déconnecter", actions.logout, color = Brand.Slate)
+            SecondaryButton("Mon compte", actions.account, color = Brand.Slate)
         }
     }
 }
@@ -216,7 +216,7 @@ private fun Hub(
         BigButton(if (file.status == "ACTIVE") "Terminer" else "Envoyer mon dossier", onSubmit, enabled = file.complete, loading = busy)
         if (!file.complete) Text("Complétez les lignes marquées « À fournir » pour envoyer votre dossier.",
             style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
-        if (onClose == null) SecondaryButton("Se déconnecter", actions.logout, color = Brand.Slate)
+        if (onClose == null) SecondaryButton("Mon compte", actions.account, color = Brand.Slate)
     })
 }
 

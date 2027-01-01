@@ -66,6 +66,12 @@ class IdentityConfig {
             log.info("Rôle « {} » retiré au compte {} (en mémoire)", role, id);
         }
 
+        @Override
+        public void delete(UUID id) {
+            roles.remove(id);
+            log.info("Compte {} supprimé (en mémoire)", id);
+        }
+
         public boolean has(UUID id, String role) {
             return roles.getOrDefault(id, Set.of()).contains(role);
         }

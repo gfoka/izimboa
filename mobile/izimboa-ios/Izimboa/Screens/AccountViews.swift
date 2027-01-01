@@ -54,6 +54,10 @@ struct AccountView: View {
     @EnvironmentObject var auth: Auth
     @EnvironmentObject var model: AppModel
     @State private var error: String?
+    @State private var confirmDelete = false
+    @State private var deleting = false
+    @State private var deleted = false
+    @State private var deleteError: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -71,6 +75,7 @@ struct AccountView: View {
                             }
                         }
                     } else {
+                        if deleted { Banner(text: "Votre compte et vos données ont été supprimés.", error: false) }
                         if let error { Banner(text: error) }
                         Card(color: Brand.navy, spacing: 14) {
                             Text("Vous n'êtes pas connecté").font(Typo.title).foregroundStyle(.white)
@@ -92,13 +97,13 @@ struct AccountView: View {
                         SectionTitle("À propos")
                         LinkRow(icon: "globe", text: "Site izimboa.com", url: "https://izimboa.com/cm/fr/")
                         LinkRow(icon: "checkmark.shield.fill", text: "Politique de confidentialité", url: "https://izimboa.com/cm/fr/confidentialite/")
-                        LinkRow(icon: "trash.fill", text: "Supprimer mon compte et mes données", tint: Brand.stop, background: Brand.stopSoft,
-                                url: "https://izimboa.com/cm/fr/confidentialite/#suppression-compte")
                     }
                     if auth.session != nil {
                         SecondaryButton(title: "Se déconnecter", icon: "rectangle.portrait.and.arrow.right") {
                             Task { await auth.logout(); model.recent = nil }
                         }
+                        if let deleteError { Banner(text: deleteError) }
+                        DeleteAccountButton(busy: deleting) { deleteError = nil; confirmDelete = true }
                     }
                     Text("Izimboa \(Config.version) · Data Engineering Consulting, Douala").font(Typo.note).foregroundStyle(Brand.slate).multilineTextAlignment(.center)
                 }
@@ -107,6 +112,35 @@ struct AccountView: View {
         }
         .background(Brand.cloud)
         .toolbar(.hidden, for: .navigationBar)
+        .alert("Supprimer votre compte ?", isPresented: $confirmDelete) {
+            Button("Supprimer définitivement", role: .destructive) { Task { await delete() } }
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("Votre nom, votre numéro, vos adresses, vos documents et vos photos sont effacés tout de suite. C'est définitif. Seuls les montants et les dates des opérations passées sont gardés pour la comptabilité, sans votre nom.")
+        }
+    }
+
+    private func delete() async {
+        deleting = true
+        do { try await model.deleteAccount(); deleted = true } catch { deleteError = error.localizedDescription }
+        deleting = false
+    }
+}
+
+/// Suppression du compte, sous la déconnexion.
+private struct DeleteAccountButton: View {
+    var busy: Bool
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                if busy { ProgressView().tint(Brand.stop) } else { Image(systemName: "trash.fill") }
+                Text("Supprimer mon compte et mes données")
+            }
+            .font(Typo.body).foregroundStyle(Brand.stop).frame(maxWidth: .infinity, minHeight: 52).contentShape(Rectangle())
+        }
+        .disabled(busy)
     }
 }
 

@@ -15,6 +15,25 @@ struct RootView: View {
 
     var body: some View {
         screen
+            .confirmationDialog(accountTitle, isPresented: $model.showAccount, titleVisibility: .visible) {
+                Button("Confidentialité") { UIApplication.shared.open(Config.privacyURL) }
+                if !courier.state.online {
+                    Button("Se déconnecter") { Task { await model.signOut() } }
+                    Button("Supprimer mon compte et mes données", role: .destructive) { model.confirmDelete = true }
+                }
+                Button("Annuler", role: .cancel) {}
+            } message: {
+                Text(courier.state.online ? "Passez hors ligne pour vous déconnecter ou supprimer votre compte." : "Izimboa Pro \(Config.version)")
+            }
+            .alert("Supprimer votre compte ?", isPresented: $model.confirmDelete) {
+                Button("Supprimer définitivement", role: .destructive) { Task { await model.deleteAccount() } }
+                Button("Annuler", role: .cancel) {}
+            } message: {
+                Text("Votre nom, votre numéro, vos documents, vos photos et vos positions sont effacés tout de suite. C'est définitif. Seuls les montants et les dates des courses passées sont gardés pour la comptabilité, sans votre nom.")
+            }
+            .alert("Votre compte", isPresented: Binding(get: { model.accountNotice != nil }, set: { if !$0 { model.accountNotice = nil } })) {
+                Button("D'accord") {}
+            } message: { Text(model.accountNotice ?? "") }
             .task(id: ResumeKey(session: auth.session, active: phase == .active)) {
                 if phase == .active { await model.resume() }
             }
@@ -36,7 +55,7 @@ struct RootView: View {
                 if let f = file.file {
                     CourierFileView(model: model, state: file, file: f, onClose: nil)
                 } else {
-                    WelcomeView(session: session, message: file.message, onRetry: { Task { await file.refresh(silent: false) } }, onLogout: signOut)
+                    WelcomeView(session: session, message: file.message, onRetry: { Task { await file.refresh(silent: false) } }, onAccount: openAccount)
                 }
             } else if let ride = s.ride {
                 RideView(ride: ride, courier: courier).id(ride.id)
@@ -56,7 +75,7 @@ struct RootView: View {
             } else if model.showDriver, let p = driver.profile {
                 DriverFileView(model: model, state: driver, profile: p, fileComplete: file.file?.complete == true)
             } else {
-                HomeView(model: model, courier: courier, session: session, file: file.file, driver: driver.profile, onLogout: signOut)
+                HomeView(model: model, courier: courier, session: session, file: file.file, driver: driver.profile, onAccount: openAccount)
             }
         } else {
             LoginView(message: loginMessage) {
@@ -66,7 +85,12 @@ struct RootView: View {
         }
     }
 
-    private func signOut() { Task { await model.signOut() } }
+    private func openAccount() { model.showAccount = true }
+
+    private var accountTitle: String {
+        let s = auth.session
+        return [s?.name, s?.phone.map(formatPhone)].compactMap { $0 }.joined(separator: " · ")
+    }
 }
 
 private struct ResumeKey: Equatable { var session: Session?; var active: Bool }

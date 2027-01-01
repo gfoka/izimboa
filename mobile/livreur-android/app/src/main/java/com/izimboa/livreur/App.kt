@@ -47,7 +47,16 @@ class App : Application() {
     }
 
     /** Déconnexion : plus rien du livreur ne reste sur le téléphone. */
-    fun signOut() = auth.logoutIntent().also {
+    fun signOut() = auth.logoutIntent().also { clear() }
+
+    /** Supprime le compte sur le serveur, puis efface tout ce que le téléphone en gardait. */
+    suspend fun deleteAccount() {
+        api.deleteAccount()
+        auth.forget()
+        clear()
+    }
+
+    private fun clear() {
         stopService(android.content.Intent(this, com.izimboa.livreur.tracking.TrackingService::class.java))
         com.izimboa.livreur.push.Push.forget()
         store.clear()

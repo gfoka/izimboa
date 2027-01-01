@@ -32,7 +32,7 @@ function Course() {
     { id: "vehicles", label: "Voitures à louer", show: true },
     { id: "rentals", label: "Demandes de location", show: staff },
     { id: "rides", label: "Trajets", show: staff },
-    { id: "setup", label: "Prix et ouverture", show: staff },
+    { id: "setup", label: "Prix et services", show: staff },
   ];
   return (
     <>
@@ -578,10 +578,12 @@ function Setup() {
         <span className="field-label">Part du chauffeur (%)</span>
         <input type="number" min={1} max={100} disabled={!isAdmin} value={text(s.driverSharePercent)} onChange={(e) => patch({ driverSharePercent: num(e.target.value) })} />
       </label>
-      <h2 className="card-title">Ouverture</h2>
+      <h2 className="card-title">Ouverture des services</h2>
+      <p className="muted">Un service fermé disparaît de l&apos;application Izimboa, sans nouvelle version à publier.</p>
       <label className="check"><input type="checkbox" disabled={!isAdmin} checked={s.ridesOpen} onChange={(e) => patch({ ridesOpen: e.target.checked })} /> Trajets immédiats ouverts aux clients</label>
       <label className="check"><input type="checkbox" disabled={!isAdmin} checked={s.rentalsOpen} onChange={(e) => patch({ rentalsOpen: e.target.checked })} /> Location ouverte aux clients et aux propriétaires</label>
       <label className="check"><input type="checkbox" disabled={!isAdmin} checked={s.driversOpen} onChange={(e) => patch({ driversOpen: e.target.checked })} /> Les livreurs peuvent demander à devenir chauffeurs</label>
+      <label className="check"><input type="checkbox" disabled={!isAdmin} checked={s.eat === "SOON"} onChange={(e) => patch({ eat: e.target.checked ? "SOON" : "HIDDEN" })} /> Annoncer « Manger » avec la mention « Bientôt » (pas encore développé)</label>
       {isAdmin && <div className="actions-row"><button type="button" className="btn btn-sun" disabled={busy} onClick={save}>Enregistrer</button></div>}
     </section>
   );

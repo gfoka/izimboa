@@ -44,7 +44,7 @@ struct WelcomeView: View {
     var session: Session
     var message: String?
     var onRetry: () -> Void
-    var onLogout: () -> Void
+    var onAccount: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -74,7 +74,7 @@ struct WelcomeView: View {
             }
             BottomBar {
                 BigButton(title: "Réessayer", action: onRetry)
-                SecondaryButton(title: "Se déconnecter", action: onLogout)
+                SecondaryButton(title: "Mon compte", action: onAccount)
             }
         }
         .background(Brand.cloud.ignoresSafeArea())
@@ -89,8 +89,7 @@ struct HomeView: View {
     var session: Session
     var file: MyFile?
     var driver: DriverProfile?
-    var onLogout: () -> Void
-    @State private var menu = false
+    var onAccount: () -> Void
 
     private var s: Courier.State { courier.state }
 
@@ -116,12 +115,6 @@ struct HomeView: View {
         }
         .background((s.online ? Brand.navy : Brand.cloud).ignoresSafeArea())
         .statusBar(onDark: s.online)
-        .confirmationDialog(accountTitle, isPresented: $menu, titleVisibility: .visible) {
-            Button("Confidentialité") { UIApplication.shared.open(Config.privacyURL) }
-            Button("Supprimer mon compte et mes données") { UIApplication.shared.open(Config.accountDeletionURL) }
-            if !s.online { Button("Se déconnecter", role: .destructive, action: onLogout) }
-            Button("Annuler", role: .cancel) {}
-        } message: { Text(s.online ? "Passez hors ligne pour vous déconnecter." : "Izimboa Pro \(Config.version)") }
     }
 
     private var header: some View {
@@ -137,7 +130,7 @@ struct HomeView: View {
                 else { Pill(text: "Hors ligne", background: Brand.line, color: Brand.slate, dot: true) }
             }
             Spacer(minLength: 0)
-            Button { menu = true } label: {
+            Button(action: onAccount) {
                 Icon("ellipsis", 22).frame(width: 56, height: 56).foregroundStyle(s.online ? .white : Brand.slate).contentShape(Rectangle())
             }
             .accessibilityLabel("Mon compte")
@@ -163,7 +156,6 @@ struct HomeView: View {
         Note(icon: "location.fill", text: "Votre position est partagée seulement quand vous êtes en ligne.", color: Brand.slate, tint: Brand.slate).padding(6)
     }
 
-    private var accountTitle: String { [session.name, session.phone.map(formatPhone)].compactMap { $0 }.joined(separator: " · ") }
 }
 
 private struct Note: View {

@@ -233,7 +233,8 @@ class RideIntegrationTest extends PostgresIntegrationTest {
     void sansPrixLesTrajetsRestentFermesEtFermeSaufPourLEquipe() throws Exception {
         settings(true, null, true);
         mvc.perform(get("/v1/rides/config")).andExpect(status().isOk()).andExpect(jsonPath("$.ridesOpen").value(false))
-                .andExpect(jsonPath("$.rentalsOpen").value(true)).andExpect(jsonPath("$.testing").value(false));
+                .andExpect(jsonPath("$.rentalsOpen").value(true)).andExpect(jsonPath("$.testing").value(false))
+                .andExpect(jsonPath("$.eat").value("HIDDEN"));
         settings(false, 80, true);
         mvc.perform(get("/v1/rides/config").with(client)).andExpect(jsonPath("$.ridesOpen").value(false));
         mvc.perform(get("/v1/rides/config").with(admin)).andExpect(jsonPath("$.ridesOpen").value(true))
@@ -241,6 +242,10 @@ class RideIntegrationTest extends PostgresIntegrationTest {
         send(post("/v1/rides"), client, "{\"category\":\"CAR\"," + TRIP + "}").andExpect(status().isForbidden());
         send(put("/v1/rides/admin/settings"), user(UUID.randomUUID(), "operateur"),
                 "{\"ridesOpen\":true,\"rentalsOpen\":true,\"driversOpen\":true}").andExpect(status().isForbidden());
+        send(put("/v1/rides/admin/settings"), admin, "{\"ridesOpen\":false,\"rentalsOpen\":true,\"driversOpen\":true,\"eat\":\"SOON\"}").andExpect(status().isOk());
+        send(put("/v1/rides/admin/settings"), admin, "{\"ridesOpen\":false,\"rentalsOpen\":true,\"driversOpen\":true,\"eat\":\"OPEN\"}").andExpect(status().isUnprocessableContent());
+        mvc.perform(get("/v1/rides/config")).andExpect(jsonPath("$.eat").value("SOON"));
+        send(put("/v1/rides/admin/settings"), admin, "{\"ridesOpen\":false,\"rentalsOpen\":true,\"driversOpen\":true,\"eat\":\"HIDDEN\"}").andExpect(status().isOk());
         send(post("/v1/rides/quotes"), admin, """
                 {"pickup":{"lat":3.8660,"lng":11.5160},"dropoff":{"lat":4.05,"lng":9.70}}""").andExpect(status().isUnprocessableContent());
     }

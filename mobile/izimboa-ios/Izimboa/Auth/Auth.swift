@@ -84,6 +84,12 @@ final class Auth: NSObject, ObservableObject {
         _ = try? await openBrowser(comps.url!)
     }
 
+    /// Compte supprimé : ses sessions n'existent plus sur le serveur, il reste à oublier les jetons du téléphone.
+    func forget() {
+        tokens = nil
+        session = nil
+    }
+
     /// Jeton d'accès valide (renouvelé si besoin), ou nil si la session est perdue.
     func accessToken() async -> String? {
         guard let t = tokens else { return nil }

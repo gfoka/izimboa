@@ -1,8 +1,10 @@
 package com.izimboa.livreur
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -20,6 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.izimboa.livreur.ui.AccountDialogs
+import com.izimboa.livreur.ui.AccountStep
 import com.izimboa.livreur.ui.CourierFileScreen
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -65,6 +69,8 @@ class MainActivity : ComponentActivity() {
         var showDriver by rememberSaveable { mutableStateOf(false) }
         var showFile by rememberSaveable { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
+        var accountStep by remember { mutableStateOf<AccountStep?>(null) }
+        var accountNotice by remember { mutableStateOf<String?>(null) }
         var loginMessage by remember { mutableStateOf<String?>(null) }
 
         val login = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -89,14 +95,14 @@ class MainActivity : ComponentActivity() {
         val delivery = state.delivery
         val offer = state.offer
         val file = fileState.file
-        val doLogout = { app.signOut()?.let { logout.launch(it) }; Unit }
+        val openAccount = { accountStep = AccountStep.MENU }
         val fileActions = remember {
             com.izimboa.livreur.ui.FileActions(
                 saveProfile = { f, l, e -> app.file.saveProfile(f, l, e) },
                 upload = { code, number, expires, pages -> app.file.upload(code, number, expires, pages) },
                 submit = { app.file.submit() },
                 refresh = { app.file.refresh() },
-                logout = { app.signOut()?.let { logout.launch(it) } },
+                account = openAccount,
                 dismiss = { app.file.clearMessage() },
             )
         }
@@ -127,7 +133,7 @@ class MainActivity : ComponentActivity() {
             !isCourier && file == null -> NotCourierScreen(
                 name = s.name,
                 phone = s.phone,
-                onLogout = doLogout,
+                onAccount = openAccount,
                 onRetry = { scope.launch { app.file.refresh(); app.auth.reloadRoles() } },
                 message = fileState.message,
             )
@@ -182,12 +188,32 @@ class MainActivity : ComponentActivity() {
                         } else permissions.launch(needed.toTypedArray())
                     }
                 },
-                onLogout = { app.signOut()?.let { logout.launch(it) } },
+                onAccount = openAccount,
                 onDismiss = { app.courier.clearMessage(); loginMessage = null },
                 reminder = {
                     file?.let { f -> com.izimboa.livreur.ui.FileReminder(f) { showFile = true } }
                     driver?.let { p -> com.izimboa.livreur.ui.DriverReminder(p) { showDriver = true } }
                 },
+            )
+        }
+        accountStep?.let { step ->
+            AccountDialogs(
+                step = step, title = listOfNotNull(s?.name, s?.phone).joinToString(" · "), notice = accountNotice,
+                onPrivacy = {
+                    accountStep = null
+                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://izimboa.com/cm/fr/confidentialite/"))) }
+                },
+                onLogout = { accountStep = null; app.signOut()?.let { logout.launch(it) } },
+                onAskDelete = { accountStep = AccountStep.CONFIRM },
+                onDelete = {
+                    accountStep = AccountStep.DELETING
+                    scope.launch {
+                        accountNotice = runCatching { app.deleteAccount() }
+                            .fold({ "Votre compte et vos données ont été supprimés." }, { it.message })
+                        accountStep = AccountStep.NOTICE
+                    }
+                },
+                onDismiss = { accountStep = null },
             )
         }
     }

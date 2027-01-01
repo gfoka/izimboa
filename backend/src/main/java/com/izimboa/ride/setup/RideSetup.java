@@ -1,6 +1,8 @@
 package com.izimboa.ride.setup;
 
 import com.izimboa.common.CurrentUser;
+import com.izimboa.common.ServiceStates;
+import com.izimboa.common.ServiceStates.State;
 import com.izimboa.delivery.DeliveryProblem;
 import com.izimboa.ride.Category;
 import com.izimboa.ride.Texts;
@@ -17,11 +19,13 @@ public class RideSetup {
 
     private final RideSettingsRepository settings;
     private final RideTariffRepository tariffs;
+    private final ServiceStates services;
     private final Clock clock;
 
-    RideSetup(RideSettingsRepository settings, RideTariffRepository tariffs, Clock clock) {
+    RideSetup(RideSettingsRepository settings, RideTariffRepository tariffs, ServiceStates services, Clock clock) {
         this.settings = settings;
         this.tariffs = tariffs;
+        this.services = services;
         this.clock = clock;
     }
 
@@ -57,10 +61,10 @@ public class RideSetup {
     }
 
     /**
-     * Ce que lisent les applications au démarrage. Sans prix fixé, les trajets restent « bientôt ». {@code testing} : service fermé au public, mais visible par ce
-     * membre de l'équipe.
+     * Ce que lisent les applications au démarrage. Sans prix fixé, les trajets restent fermés. {@code testing} : service fermé au public, mais visible par ce
+     * membre de l'équipe. Un service fermé n'apparaît pas ; {@code eat} : Manger.
      */
-    record ConfigView(boolean ridesOpen, boolean rentalsOpen, boolean testing, List<Category> categories) {}
+    record ConfigView(boolean ridesOpen, boolean rentalsOpen, boolean testing, State eat, List<Category> categories) {}
 
     @Transactional(readOnly = true)
     ConfigView config(CurrentUser user) {
@@ -68,19 +72,19 @@ public class RideSetup {
         var categories = Arrays.stream(Category.values()).filter(c -> price(c, 1000).isPresent()).toList();
         boolean staff = user != null && user.isStaff();
         return new ConfigView((s.ridesOpen() || staff) && !categories.isEmpty(), s.rentalsOpen() || staff,
-                staff && !(s.ridesOpen() && s.rentalsOpen()), categories);
+                staff && !(s.ridesOpen() && s.rentalsOpen()), services.of(ServiceStates.EAT), categories);
     }
 
     // ---- Administration ----
 
     record TariffView(Category category, boolean active, Long baseXaf, Long perKmXaf, Long minimumXaf) {}
 
-    record SetupView(boolean ridesOpen, boolean rentalsOpen, boolean driversOpen, Integer driverSharePercent, List<TariffView> tariffs) {}
+    record SetupView(boolean ridesOpen, boolean rentalsOpen, boolean driversOpen, State eat, Integer driverSharePercent, List<TariffView> tariffs) {}
 
     @Transactional(readOnly = true)
     SetupView view() {
         var s = load();
-        return new SetupView(s.ridesOpen(), s.rentalsOpen(), s.driversOpen(), s.driverSharePercent(), Arrays.stream(Category.values())
+        return new SetupView(s.ridesOpen(), s.rentalsOpen(), s.driversOpen(), services.of(ServiceStates.EAT), s.driverSharePercent(), Arrays.stream(Category.values())
                 .map(c -> tariffs.findById(c).orElseThrow())
                 .map(t -> new TariffView(t.category(), t.active(), t.baseXaf(), t.perKmXaf(), t.minimumXaf())).toList());
     }
@@ -101,9 +105,11 @@ public class RideSetup {
                 throw DeliveryProblem.invalid("Fixez les trois prix avant de proposer cette catégorie.");
             }
         }
+        if (in.eat() == State.OPEN) throw DeliveryProblem.invalid("Manger n'est pas encore développé : annoncez-le « Bientôt » ou masquez-le.");
         tariffs.flush();
         load().update(in.ridesOpen(), in.rentalsOpen(), in.driversOpen(), in.driverSharePercent(), admin.id(), clock.instant());
         settings.flush();
+        if (in.eat() != null) services.set(ServiceStates.EAT, in.eat(), admin.id());
         return view();
     }
 

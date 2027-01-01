@@ -96,6 +96,9 @@ private fun Root(app: App) {
     val session by app.auth.session.collectAsState()
     val stack = remember { mutableStateListOf<Route>(Route.Home) }
     var loginError by remember { mutableStateOf<String?>(null) }
+    var deleting by remember { mutableStateOf(false) }
+    var accountNotice by remember { mutableStateOf<String?>(null) }
+    var deleteError by remember { mutableStateOf<String?>(null) }
     var recent by remember { mutableStateOf<List<DeliverySummary>?>(null) }
     var course by remember { mutableStateOf<RideConfig?>(null) }
     var rides by remember { mutableStateOf<List<Ride>>(emptyList()) }
@@ -158,6 +161,21 @@ private fun Root(app: App) {
                     name = session?.name, phone = session?.phone, signedIn = session != null,
                     onLogin = { login.launch(app.auth.loginIntent()) },
                     onLogout = { app.auth.logoutIntent()?.let { logout.launch(it) }; recent = null },
+                    onDelete = {
+                        scope.launch {
+                            deleting = true
+                            deleteError = null
+                            runCatching { app.api.deleteAccount() }
+                                .onSuccess {
+                                    app.auth.forget()
+                                    recent = null; rides = emptyList(); rentals = emptyList()
+                                    accountNotice = "Votre compte et vos données ont été supprimés."
+                                }
+                                .onFailure { deleteError = it.message }
+                            deleting = false
+                        }
+                    },
+                    deleting = deleting, notice = accountNotice, deleteError = deleteError,
                 )
                 Route.NewParcel -> ParcelScreen(app.api, session?.phone, onBack = ::back,
                     onCreated = { d -> back(); go(Route.Delivery(d.id, justCreated = true)) })
