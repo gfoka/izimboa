@@ -68,14 +68,14 @@ struct ParcelView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     Card {
-                        SectionTitle("Ramassage")
+                        SectionTitle("Ramassage", icon: "storefront.fill")
                         PlaceButton(value: pickup, empty: "Où le livreur récupère-t-il le colis ?", color: Brand.navy, error: err("pickup")) { picking = .pickup }
                         Field(label: "Précisions (facultatif)", text: $pickupDetails, placeholder: "Immeuble, étage, repère…")
                         Field(label: "Téléphone au ramassage", text: $pickupPhone, placeholder: "6 99 12 34 56", keyboard: .phonePad,
                               error: err("pickupPhone"), hint: "Le livreur appelle ce numéro en arrivant.")
                     }
                     Card {
-                        SectionTitle("Livraison")
+                        SectionTitle("Livraison", icon: "house.fill", tint: ServiceColor.parcel)
                         PlaceButton(value: dropoff, empty: "Où faut-il livrer ?", color: ServiceColor.parcel, error: err("dropoff")) { picking = .dropoff }
                         Field(label: "Repère (facultatif)", text: $dropoffDetails, placeholder: "Face à la pharmacie, portail bleu…")
                         Field(label: "Nom du destinataire", text: $recipientName, error: err("recipientName"))
@@ -92,7 +92,7 @@ struct ParcelView: View {
                         }
                     }
                     Card {
-                        SectionTitle("Prix")
+                        SectionTitle("Prix", icon: "banknote.fill")
                         priceContent
                     }
                     if let error { Banner(text: error) { self.error = nil } }
@@ -100,10 +100,9 @@ struct ParcelView: View {
                 .padding(16)
             }
             .scrollDismissesKeyboard(.interactively)
-            VStack {
+            BottomBar {
                 BigButton(title: orderTitle, loading: busy, enabled: quote?.onRequest != true) { Task { await order() } }
             }
-            .padding(16).background(Color.white)
         }
         .background(Brand.cloud)
         .onAppear {
@@ -132,7 +131,7 @@ struct ParcelView: View {
                     .font(Typo.bodySmall).foregroundStyle(Brand.slate)
             }
         } else {
-            Text("Calcul du prix…").font(Typo.bodySmall).foregroundStyle(Brand.slate)
+            Loading(text: "Calcul du prix…")
         }
     }
 
@@ -194,14 +193,14 @@ struct PlaceButton: View {
         VStack(alignment: .leading, spacing: 4) {
             Button(action: action) {
                 HStack(spacing: 12) {
-                    Image(systemName: "mappin.and.ellipse").foregroundStyle(color)
-                        .frame(width: 36, height: 36).background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
-                    Text(value?.label ?? empty).font(Typo.body).foregroundStyle(value == nil ? Brand.slate : Brand.ink)
+                    IconTile(icon: "mappin.and.ellipse", tint: color, background: color.opacity(0.12), size: 40)
+                    Text(value?.label ?? empty).font(value == nil ? Typo.body : Typo.bodyStrong).foregroundStyle(value == nil ? Brand.slate : Brand.ink)
                         .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.right").foregroundStyle(Brand.slate)
+                    Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).foregroundStyle(Brand.slate)
                 }
                 .padding(14)
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(error != nil ? Brand.stop : Brand.line, lineWidth: 1.5))
+                .background(value == nil ? Brand.cloud : .white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(error != nil ? Brand.stop : Brand.line, lineWidth: error != nil ? 2 : 1))
             }
             if let error { Text(error).font(Typo.bodySmall).foregroundStyle(Brand.stop) }
         }

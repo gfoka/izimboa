@@ -1,6 +1,8 @@
 package com.izimboa.app.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,18 +18,30 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.izimboa.app.data.Statuses
 import java.text.NumberFormat
@@ -65,8 +79,8 @@ fun statusColors(status: String): Pair<Color, Color> = when (status) {
     "DELIVERED" -> Brand.GoSoft to Brand.Go
     "FAILED" -> Brand.StopSoft to Brand.Stop
     "CANCELLED", "RETURNED" -> Brand.Cloud to Brand.Slate
-    "CREATED" -> Brand.SunSoft to Color(0xFF8A4B0B)
-    else -> Color(0xFFE8F0FB) to Brand.Navy
+    "CREATED" -> Brand.SunSoft to Brand.SunText
+    else -> Brand.BlueSoft to Brand.Navy
 }
 
 @Composable
@@ -79,15 +93,80 @@ fun StatusPill(status: String, short: Boolean = true) {
 @Composable
 fun ScreenHeader(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().background(Color.White).statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp),
+        modifier.fillMaxWidth().background(Brand.Cloud).statusBarsPadding().padding(start = if (onBack != null) 12.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Brand.Navy) }
-        } else {
+            Surface(onClick = onBack, shape = CircleShape, color = Color.White, border = BorderStroke(1.dp, Brand.Line), modifier = Modifier.size(48.dp)) {
+                Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour", tint = Brand.Navy) }
+            }
             Spacer(Modifier.width(12.dp))
         }
-        Text(title, style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
+        Text(title, style = MaterialTheme.typography.headlineSmall, color = Brand.Navy, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(vertical = 8.dp))
+    }
+}
+
+/** Chargement en cours. */
+@Composable
+fun Loading(text: String = "Chargement…") {
+    Row(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        CircularProgressIndicator(Modifier.size(24.dp), color = Brand.Sun, strokeWidth = 3.dp)
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = Brand.Slate, modifier = Modifier.padding(start = 12.dp))
+    }
+}
+
+/** Rien à afficher : dire pourquoi, et quoi faire. */
+@Composable
+fun EmptyState(icon: ImageVector, title: String, text: String, tint: Color = Brand.SunText, background: Color = Brand.SunSoft, action: @Composable () -> Unit = {}) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        IconTile(icon, tint, background, 88.dp)
+        Gap(20)
+        Text(title, style = MaterialTheme.typography.headlineMedium, color = Brand.Navy, textAlign = TextAlign.Center)
+        Gap(8)
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = Brand.Slate, textAlign = TextAlign.Center)
+        Gap(24)
+        action()
+    }
+}
+
+/** Code à donner au livreur ou au chauffeur : quatre cases, lisibles à bout de bras. */
+@Composable
+fun CodeCard(title: String, code: String, text: String) {
+    Card(color = Brand.Navy, spacing = 14.dp) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)
+        Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$title : ${code.toCharArray().joinToString(" ")}" },
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            code.forEach { c ->
+                Box(Modifier.weight(1f).height(68.dp).background(Brand.Navy2, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
+                    Text(c.toString(), style = MaterialTheme.typography.displaySmall, color = Color.White)
+                }
+            }
+        }
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
+    }
+}
+
+/** Ligne à toucher, avec son icône (compte, aide, liens). */
+@Composable
+fun LinkRow(icon: ImageVector, text: String, detail: String? = null, tint: Color = Brand.Navy, background: Color = Brand.BlueSoft, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconTile(icon, tint, background, 42.dp)
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = if (tint == Brand.Stop) tint else Brand.Ink)
+            detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Brand.Slate) }
+        }
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Brand.Slate)
+    }
+}
+
+/** Initiale d'une personne dans un rond. */
+@Composable
+fun Avatar(name: String?, background: Color = Brand.Navy, size: Dp = 56.dp) {
+    Box(Modifier.size(size).background(background, CircleShape), contentAlignment = Alignment.Center) {
+        val initial = name?.trim()?.firstOrNull()?.uppercase()
+        if (initial != null) Text(initial, style = MaterialTheme.typography.headlineSmall, color = Color.White)
+        else Icon(Icons.Rounded.Person, contentDescription = null, tint = Color.White)
     }
 }
 
@@ -112,29 +191,36 @@ fun Field(
             singleLine = singleLine,
             isError = error != null,
             keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brand.Navy, unfocusedBorderColor = Brand.Line, focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
             modifier = Modifier.fillMaxWidth(),
         )
         val below = error ?: hint
         if (below != null) {
-            Text(below, style = MaterialTheme.typography.bodyMedium, color = if (error != null) Brand.Stop else Brand.Slate, modifier = Modifier.padding(start = 6.dp, top = 4.dp))
+            Text(below, style = MaterialTheme.typography.bodySmall, color = if (error != null) Brand.Stop else Brand.Slate, modifier = Modifier.padding(start = 6.dp, top = 4.dp))
         }
     }
 }
 
-/** Titre de section, petit et lisible. */
+/** Titre de section, avec une icône quand il ouvre une carte. */
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleMedium, color = Brand.Navy, modifier = modifier)
+fun SectionTitle(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, tint: Color = Brand.Navy) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(10.dp))
+        }
+        Text(text, style = MaterialTheme.typography.titleMedium, color = Brand.Navy)
+    }
 }
 
-/** Ligne « libellé … montant » d'un détail de prix. */
+/** Ligne « libellé … montant » d'un détail de prix. Le montant ne se coupe jamais. */
 @Composable
 fun PriceLine(label: String, value: String, strong: Boolean = false) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = if (strong) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium, color = if (strong) Brand.Navy else Brand.Slate)
-        Text(value, style = if (strong) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium, color = Brand.Navy)
+    val style = if (strong) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = style, color = if (strong) Brand.Navy else Brand.Slate, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        Text(value, style = if (strong) MaterialTheme.typography.titleLarge else style.copy(fontWeight = FontWeight.Medium), color = Brand.Navy, maxLines = 1)
     }
 }
 

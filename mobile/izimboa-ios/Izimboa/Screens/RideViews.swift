@@ -25,15 +25,15 @@ struct CourseView: View {
         let rides = model.course?.ridesOpen == true
         if model.course?.testing == true { Banner(text: "Service en essai : seule l'équipe Izimboa le voit.", error: false) }
         if rides {
-            CourseEntry(icon: "car.fill", title: "Commander un trajet", text: "Moto ou voiture, tout de suite. Le prix est affiché avant de commander.", strong: true) {
+            CourseEntry(icon: categoryIcon("MOTO"), title: "Commander un trajet", text: "Moto ou voiture, au prix affiché.", strong: true) {
                 model.openSigned(.newRide, reason: "Pour commander un trajet, connectez-vous une seule fois.")
             }
         }
         if model.course?.rentalsOpen == true {
-            CourseEntry(icon: "calendar", title: "Louer une voiture", text: "À l'heure, au jour ou au mois, avec ou sans chauffeur. Choisissez dans le catalogue.", strong: !rides) {
+            CourseEntry(icon: "calendar", title: "Louer une voiture", text: "À l'heure, au jour ou au mois, avec ou sans chauffeur.", strong: !rides) {
                 model.homePath.append(.catalog)
             }
-            CourseEntry(icon: "key.fill", title: "Proposer ma voiture", text: "Vous la prêtez pour une période, aux prix que vous fixez.", strong: false) {
+            CourseEntry(icon: "key.fill", title: "Proposer ma voiture", text: "Vous fixez la période et les prix.", strong: false) {
                 model.openSigned(.myCars, reason: "Pour proposer votre voiture, connectez-vous une seule fois.")
             }
             if !rides {
@@ -44,7 +44,7 @@ struct CourseView: View {
 
     @ViewBuilder private var history: some View {
         if !model.rides.isEmpty {
-            SectionTitle("Mes trajets")
+            SectionTitle("Mes trajets").padding(.top, 10)
             ForEach(model.rides.prefix(10)) { r in
                 Button { model.homePath.append(.ride(r.id)) } label: {
                     HistoryRow(icon: categoryIcon(r.category), title: "Vers \(r.dropoff.address)", sub: "\(formatDateTime(r.createdAt)) · \(fcfa(r.priceXaf))",
@@ -53,7 +53,7 @@ struct CourseView: View {
             }
         }
         if !model.rentals.isEmpty {
-            SectionTitle("Mes locations")
+            SectionTitle("Mes locations").padding(.top, 10)
             ForEach(model.rentals.prefix(10)) { r in
                 Button { model.homePath.append(.rental(r.id)) } label: {
                     HistoryRow(icon: "calendar", title: r.vehicleName ?? "Véhicule à trouver", sub: "\(formatDateTime(r.startAt)) · \(r.duration)",
@@ -76,18 +76,18 @@ private struct CourseEntry: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: icon).font(.system(size: 28)).frame(width: 38)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(Typo.title)
-                    Text(text).font(Typo.bodySmall).opacity(0.85).multilineTextAlignment(.leading)
+            Card(color: strong ? ServiceColor.ride : .white) {
+                HStack(spacing: 14) {
+                    IconTile(icon: icon, tint: strong ? ServiceColor.ride : Brand.navy, background: strong ? .white : Brand.blueSoft, size: 56)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(Typo.title).foregroundStyle(strong ? Color.white : Brand.navy)
+                        Text(text).font(Typo.bodySmall).foregroundStyle(strong ? Color.white : Brand.slate)
+                    }
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.system(size: 16, weight: .semibold)).foregroundStyle(strong ? Color.white : Brand.slate)
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
             }
-            .foregroundStyle(strong ? Color.white : Brand.navy)
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-            .background(strong ? ServiceColor.ride : Color.white, in: RoundedRectangle(cornerRadius: 20))
         }
     }
 }
@@ -100,16 +100,17 @@ private struct HistoryRow: View {
     var live: Bool
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon).font(.system(size: 22)).foregroundStyle(ServiceColor.ride).frame(width: 32)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(Typo.titleSmall).foregroundStyle(Brand.ink).lineLimit(1)
-                Text(sub).font(Typo.bodySmall).foregroundStyle(Brand.slate).lineLimit(1)
-                Text(status).font(.system(size: 16, weight: .bold)).foregroundStyle(live ? Brand.go : Brand.slate)
+        Card {
+            HStack(alignment: .top, spacing: 14) {
+                IconTile(icon: icon, tint: ServiceColor.ride, background: ServiceColor.rideSoft, size: 46)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(Typo.titleSmall).foregroundStyle(Brand.navy).lineLimit(1)
+                    Text(sub).font(Typo.bodySmall).foregroundStyle(Brand.slate).lineLimit(1)
+                    Pill(text: status, background: live ? Brand.goSoft : Brand.cloud, foreground: live ? Brand.go : Brand.slate, dot: live).padding(.top, 6)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
         }
-        .padding(14).background(Color.white, in: RoundedRectangle(cornerRadius: 16))
     }
 }
 
@@ -158,9 +159,8 @@ struct NewRideView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     Card {
-                        SectionTitle("Départ")
-                        PlaceButton(value: pickup, empty: "Où le chauffeur vous retrouve-t-il ?", color: Brand.navy) { picking = .pickup }
-                        SectionTitle("Arrivée")
+                        SectionTitle("Votre trajet", icon: "point.topleft.down.curvedto.point.bottomright.up")
+                        PlaceButton(value: pickup, empty: "Où êtes-vous ?", color: Brand.navy) { picking = .pickup }
                         PlaceButton(value: dropoff, empty: "Où allez-vous ?", color: ServiceColor.ride) { picking = .dropoff }
                         Field(label: "Repère au départ (facultatif)", text: $note, placeholder: "Portail bleu, devant la pharmacie…")
                         if auth.session?.phone == nil {
@@ -169,7 +169,7 @@ struct NewRideView: View {
                         }
                     }
                     Card {
-                        SectionTitle("Moto ou voiture")
+                        SectionTitle("Moto ou voiture", icon: categoryIcon("MOTO"))
                         options
                     }
                     if let error { Banner(text: error) { self.error = nil } }
@@ -177,11 +177,10 @@ struct NewRideView: View {
                 .padding(16)
             }
             .scrollDismissesKeyboard(.interactively)
-            VStack {
+            BottomBar {
                 BigButton(title: chosen.map { "Commander · \(fcfa($0.priceXaf))" } ?? "Commander", loading: busy,
                           enabled: chosen != nil || pickup == nil || dropoff == nil) { Task { await order() } }
             }
-            .padding(16).background(Color.white)
         }
         .background(Brand.cloud)
         .onAppear {
@@ -206,7 +205,7 @@ struct NewRideView: View {
             }
             Text("Vous payez en espèces au chauffeur, à l'arrivée.").font(Typo.bodySmall).foregroundStyle(Brand.slate)
         } else {
-            Text("Calcul du prix…").font(Typo.bodySmall).foregroundStyle(Brand.slate)
+            Loading(text: "Calcul du prix…")
         }
     }
 
@@ -251,14 +250,14 @@ private struct OptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: categoryIcon(option.category)).font(.system(size: 26)).foregroundStyle(ServiceColor.ride).frame(width: 36)
-                Text(categoryName(option.category)).font(Typo.title)
-                Spacer()
+                IconTile(icon: categoryIcon(option.category), tint: selected ? .white : ServiceColor.ride, background: selected ? ServiceColor.ride : ServiceColor.rideSoft)
+                Text(categoryName(option.category)).font(Typo.titleSmall)
+                Spacer(minLength: 0)
                 Text(fcfa(option.priceXaf)).font(Typo.title)
             }
-            .foregroundStyle(Brand.navy).padding(16)
-            .background(selected ? ServiceColor.ride.opacity(0.10) : Color.white, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(selected ? ServiceColor.ride : Brand.line, lineWidth: 2))
+            .foregroundStyle(Brand.navy).padding(14)
+            .background(selected ? Color(hex: 0xEDF3FF) : .white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(selected ? ServiceColor.ride : Brand.line, lineWidth: selected ? 2 : 1))
         }
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -296,7 +295,7 @@ struct RideView: View {
                 }
             } else {
                 VStack {
-                    if let error { Banner(text: error) } else { Text("Chargement…").font(Typo.body).foregroundStyle(Brand.slate) }
+                    if let error { Banner(text: error) } else { Loading() }
                     Spacer()
                 }
                 .padding(16)
@@ -340,7 +339,7 @@ struct RideView: View {
             HStack {
                 Text(r.label).font(Typo.title).foregroundStyle(Brand.navy)
                 Spacer()
-                if driver != nil { Pill(text: "En direct", background: Brand.goSoft, foreground: Brand.go) }
+                if driver != nil { Pill(text: "En direct", background: Brand.goSoft, foreground: Brand.go, dot: true) }
             }
             if r.status == "REQUESTED" {
                 Text("Nous proposons votre trajet aux chauffeurs les plus proches. Gardez l'application ouverte.").font(Typo.bodySmall).foregroundStyle(Brand.slate)
@@ -355,27 +354,42 @@ struct RideView: View {
 
     private func driverCard(_ r: Ride, _ d: RideDriver) -> some View {
         Card {
-            HStack(alignment: .top) {
+            HStack(spacing: 14) {
+                Avatar(name: d.name)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(d.name ?? "Votre chauffeur").font(Typo.title).foregroundStyle(Brand.navy)
-                    if let n = d.rating { Text("★ \(km(n))").font(Typo.bodySmall).foregroundStyle(Brand.slate) }
-                    Text([d.vehicle, d.color].compactMap { $0 }.joined(separator: " · ")).font(Typo.body).foregroundStyle(Brand.ink)
-                    if let p = d.plate { Pill(text: p, background: Brand.sunSoft, foreground: Brand.navy) }
+                    if let n = d.rating {
+                        HStack(spacing: 5) {
+                            Image(systemName: "star.fill").font(.system(size: 15)).foregroundStyle(Brand.sun)
+                            Text(km(n)).font(Typo.label).foregroundStyle(Brand.ink)
+                        }
+                        .accessibilityElement(children: .ignore).accessibilityLabel("Note \(km(n)) sur 5")
+                    }
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 if r.active, let phone = d.phone { CallButton(phone: phone) }
             }
-            if r.active { Text("Vérifiez la plaque avant de monter.").font(Typo.bodySmall).foregroundStyle(Brand.slate) }
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text([d.vehicle, d.color].compactMap { $0 }.joined(separator: " · ")).font(Typo.titleTiny).foregroundStyle(Brand.navy)
+                    if r.active { Text("Vérifiez la plaque avant de monter.").font(Typo.note).foregroundStyle(Brand.slate) }
+                }
+                Spacer(minLength: 0)
+                // La plaque comme sur le véhicule : c'est elle que le client compare.
+                if let p = d.plate {
+                    Text(p).font(Typo.titleSmall).foregroundStyle(Brand.navy).lineLimit(1).fixedSize()
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 8))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Brand.navy, lineWidth: 2))
+                }
+            }
+            .padding(14).background(Brand.cloud, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
     }
 
     @ViewBuilder private func code(_ r: Ride) -> some View {
         if let code = r.startCode, !code.isEmpty, r.active, r.status != "REQUESTED" {
-            Card(color: Brand.navy) {
-                Text("Code de départ").font(Typo.titleSmall).foregroundStyle(.white)
-                Text(code.map(String.init).joined(separator: " ")).font(.system(size: 38, weight: .black)).foregroundStyle(.white)
-                Text("Donnez-le au chauffeur quand vous êtes à bord, pour démarrer le trajet.").font(Typo.bodySmall).foregroundStyle(.white.opacity(0.85))
-            }
+            CodeCard(title: "Code de départ", code: code, text: "Donnez-le au chauffeur quand vous êtes à bord, pour démarrer le trajet.")
         }
     }
 
@@ -385,7 +399,7 @@ struct RideView: View {
             HStack {
                 ForEach(1...5, id: \.self) { n in
                     Button { act { try await model.service.rateRide(r.id, RatingBody(stars: n)) } } label: {
-                        Image(systemName: n <= (r.stars ?? 0) ? "star.fill" : "star").font(.system(size: 32)).foregroundStyle(Brand.sun)
+                        Image(systemName: n <= (r.stars ?? 0) ? "star.fill" : "star").font(.system(size: 34)).foregroundStyle(Brand.sun)
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
                     .disabled(busy || r.stars != nil)
@@ -397,8 +411,9 @@ struct RideView: View {
 
     private func trip(_ r: Ride) -> some View {
         Card {
-            StopLine(label: "Départ", address: r.pickup.address, landmark: r.note, color: Brand.navy)
-            StopLine(label: "Arrivée", address: r.dropoff.address, color: ServiceColor.ride)
+            RouteLine(stops: [RouteStop(label: "Départ", address: r.pickup.address, detail: r.note, color: Brand.navy),
+                              RouteStop(label: "Arrivée", address: r.dropoff.address, color: ServiceColor.ride)])
+            Separator()
             PriceLine(label: "\(categoryName(r.category)) · \(distanceText(r.distanceMeters))", value: fcfa(r.priceXaf), strong: true)
             Text("En espèces au chauffeur, à l'arrivée.").font(Typo.bodySmall).foregroundStyle(Brand.slate)
         }
@@ -424,11 +439,8 @@ struct CallButton: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        Button {
+        RoundAction(icon: "phone.fill", label: "Appeler", color: ServiceColor.ride) {
             if let url = URL(string: "tel:" + phone.filter { $0.isNumber || $0 == "+" }) { openURL(url) }
-        } label: {
-            Label("Appeler", systemImage: "phone.fill").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
-                .padding(.horizontal, 16).frame(minHeight: 48).background(ServiceColor.ride, in: Capsule())
         }
     }
 }

@@ -9,12 +9,14 @@ on:
     paths:
       - "mobile/izimboa-pro-ios/**"
       - "mobile/izimboa-ios/Izimboa/Auth/**" # connexion partagée
+      - "mobile/izimboa-ios/Izimboa/Fonts/**" # polices partagées
       - ".github/workflows/ios-izimboa-pro.yml"
   # Pull request : compilation et tests seulement, rien n'est publié.
   pull_request:
     paths:
       - "mobile/izimboa-pro-ios/**"
       - "mobile/izimboa-ios/Izimboa/Auth/**" # connexion partagée
+      - "mobile/izimboa-ios/Izimboa/Fonts/**" # polices partagées
       - ".github/workflows/ios-izimboa-pro.yml"
   workflow_dispatch:
     inputs:

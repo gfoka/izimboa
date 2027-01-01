@@ -21,7 +21,7 @@ brew install xcodegen
 cd mobile/izimboa-ios && xcodegen generate && open Izimboa.xcodeproj
 ```
 
-Mode démonstration (sans réseau, pour les captures) : argument de lancement `-demoScreen home|parcel|delivery|deliveries|course|newRide|ride|catalog|car|rentCar|rental|myCars|account|login`.
+Mode démonstration (sans réseau, pour les captures) : argument de lancement `-demoScreen home|parcel|delivery|deliveries|course|newRide|ride|catalog|car|rentCar|rental|myCars|account|login|soon`.
 
 ## Intégration continue
 

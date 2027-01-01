@@ -14,10 +14,10 @@ enum class Status { CREATED, ASSIGNED, PICKED_UP, IN_TRANSIT, DELIVERED, FAILED,
 
 /** L'unique action principale proposée au livreur à chaque étape (« une seule action à la fois »). */
 enum class NextAction(val label: String) {
-    PICK_UP("J'AI RAMASSÉ LE COLIS"),
-    DEPART("JE PARS LIVRER"),
-    ENTER_CODE("ARRIVÉ : SAISIR LE CODE"),
-    AFTER_FAILURE("NOUVELLE TENTATIVE"),
+    PICK_UP("J'ai ramassé le colis"),
+    DEPART("Je pars livrer"),
+    ENTER_CODE("Arrivé : saisir le code"),
+    AFTER_FAILURE("Nouvelle tentative"),
     NONE(""),
 }
 

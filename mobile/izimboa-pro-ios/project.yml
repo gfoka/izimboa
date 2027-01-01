@@ -22,6 +22,9 @@ targets:
       # Connexion Izimboa et trousseau : le même code que l'application grand public.
       - path: ../izimboa-ios/Izimboa/Auth
         group: Partage
+      # Polices : les mêmes fichiers que l'application grand public.
+      - path: ../izimboa-ios/Izimboa/Fonts
+        group: Partage
     info:
       path: IzimboaPro/Info.plist
       properties:

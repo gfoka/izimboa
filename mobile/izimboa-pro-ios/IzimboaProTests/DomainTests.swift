@@ -1,4 +1,7 @@
 import XCTest
+#if canImport(UIKit)
+import UIKit
+#endif
 @testable import IzimboaPro
 
 final class DomainTests: XCTestCase {
@@ -87,4 +90,12 @@ final class DomainTests: XCTestCase {
         XCTAssertTrue(form.contains("name=\"page-1\"; filename=\"page-1.jpg\"\r\nContent-Type: image/jpeg\r\n\r\nAA\r\n--b\r\n"))
         XCTAssertTrue(form.hasSuffix("BB\r\n--b--\r\n"))
     }
+
+    #if canImport(UIKit)
+    func testPolicesEmbarquees() {
+        for name in ["Outfit-SemiBold", "Outfit-Bold", "Outfit-ExtraBold", "Inter-Regular", "Inter-Medium", "Inter-SemiBold", "Inter-Bold"] {
+            XCTAssertNotNil(UIFont(name: name, size: 16), name)
+        }
+    }
+    #endif
 }

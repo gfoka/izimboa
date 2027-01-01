@@ -48,8 +48,9 @@ struct PlacePickerView: View {
                         .font(Typo.bodySmall).submitLabel(.search).focused($searching)
                         .onSubmit { Task { await search(quick: false) } }
                 }
-                .padding(.horizontal, 14).frame(minHeight: 50)
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.line, lineWidth: 1.5))
+                .padding(.horizontal, 16).frame(minHeight: 54)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(searching ? Brand.navy : Brand.line, lineWidth: searching ? 2 : 1))
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         Chip(text: "Ma position", icon: "location.fill") { Task { await useMyPosition() } }
@@ -59,7 +60,6 @@ struct PlacePickerView: View {
                 if let message { Text(message).font(Typo.bodySmall).foregroundStyle(Brand.stop) }
             }
             .padding(.horizontal, 16).padding(.bottom, 12)
-            .background(Color.white)
 
             ZStack(alignment: .top) {
                 Map(coordinateRegion: $region)
@@ -83,12 +83,11 @@ struct PlacePickerView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 10) {
+            BottomBar {
                 Text(label.isEmpty ? "Cherchez le lieu ou déplacez la carte pour placer l'épingle." : "\(label) · glissez la carte pour ajuster")
-                    .font(Typo.bodySmall).foregroundStyle(Brand.slate).lineLimit(2)
+                    .font(Typo.bodySmall).foregroundStyle(Brand.slate).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
                 BigButton(title: "Valider ce lieu", loading: busy) { onDone(Picked(at: current, label: label.isEmpty ? "Point sur la carte" : label)) }
             }
-            .padding(16).background(Color.white)
         }
         .background(Brand.cloud)
         .task(id: query) {
@@ -144,9 +143,9 @@ private struct Chip: View {
     var action: () -> Void
     var body: some View {
         Button(action: action) {
-            Label(text, systemImage: icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(Brand.navy)
-                .padding(.horizontal, 12).frame(minHeight: 38)
-                .overlay(Capsule().stroke(Brand.line, lineWidth: 1.5))
+            Label(text, systemImage: icon).font(Typo.label).foregroundStyle(Brand.navy)
+                .padding(.horizontal, 14).frame(minHeight: 44).background(Color.white, in: Capsule())
+                .overlay(Capsule().strokeBorder(Brand.line, lineWidth: 1))
         }
     }
 }

@@ -2,19 +2,19 @@ package com.izimboa.livreur.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.TwoWheeler
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.TwoWheeler
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -70,14 +70,14 @@ fun DriverFileScreen(
     if (screen == "vehicle") {
         Page("Votre véhicule", onBack = { screen = "hub" }, content = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Choice(Icons.Filled.TwoWheeler, "Moto", category == "MOTO", Modifier.weight(1f)) { category = "MOTO" }
-                Choice(Icons.Filled.DirectionsCar, "Voiture", category == "CAR", Modifier.weight(1f)) { category = "CAR" }
+                Choice(Icons.Rounded.TwoWheeler, "Moto", category == "MOTO", Modifier.weight(1f)) { category = "MOTO" }
+                Choice(Icons.Rounded.DirectionsCar, "Voiture", category == "CAR", Modifier.weight(1f)) { category = "CAR" }
             }
             Field("Marque et modèle", vehicle, { vehicle = it.take(80) }, KeyboardType.Text, KeyboardCapitalization.Words)
             Field("Couleur", color, { color = it.take(30) }, KeyboardType.Text, KeyboardCapitalization.Sentences)
             Field("Plaque", plate, { plate = it.take(20) }, KeyboardType.Ascii, KeyboardCapitalization.Characters)
             Text("Le client voit ces informations pour reconnaître votre véhicule.", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
-        }, bottom = { BigButton("CONTINUER", { screen = "hub" }, enabled = vehicleDone) })
+        }, bottom = { BigButton("Continuer", { screen = "hub" }, enabled = vehicleDone) })
         return
     }
     if (screen.startsWith("doc:")) {
@@ -101,22 +101,20 @@ fun DriverFileScreen(
                 style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
         }
         if (message != null) Banner(message, onClose = actions.dismiss)
-        if (!fileComplete) Row_("Votre identité", "À compléter d'abord", done = false, onClick = onOpenFile)
-        Row_("Votre véhicule", if (vehicleDone) "$vehicle · $plate" else "Moto ou voiture, plaque", vehicleDone) { screen = "vehicle" }
+        val required = documents.filter { it.type.mandatory }
+        StepsDone(required.count { documentState(it).second } + (if (vehicleDone) 1 else 0) + (if (fileComplete) 1 else 0), required.size + 2)
+        TaskRow(Icons.Rounded.Person, "Votre identité", if (fileComplete) "Fournie" else "À compléter d'abord", fileComplete, onOpenFile)
+        TaskRow(if (chosen == "CAR") Icons.Rounded.DirectionsCar else Icons.Rounded.TwoWheeler, "Votre véhicule",
+            if (vehicleDone) "$vehicle · $plate" else "Moto ou voiture, plaque", vehicleDone) { screen = "vehicle" }
         documents.forEach { req ->
-            val (label, done) = when (req.state) {
-                "OK" -> "Fourni" to true
-                "EXPIRING_SOON" -> "Expire bientôt : renouvelez-le" to true
-                "EXPIRED" -> "Expiré : à renouveler" to false
-                else -> (if (req.type.mandatory) "À fournir" else "Facultatif") to false
-            }
-            Row_(req.type.name, label, done) { screen = "doc:${req.type.code}" }
+            val (label, done) = documentState(req)
+            TaskRow(documentIcon(req.type.code), req.type.name, label, done) { screen = "doc:${req.type.code}" }
         }
     }, bottom = {
         val sent = (profile.status == "PENDING" || profile.status == "APPROVED") && !vehicleChanged
         if (profile.status == "SUSPENDED" || sent) SecondaryButton("Retour à l'accueil", onClose)
         else {
-            BigButton("ENVOYER MA DEMANDE", {
+            BigButton("Envoyer ma demande", {
                 scope.launch { if (chosen != null) actions.submit(DriverBody(chosen, vehicle.trim(), color.trim(), plate.trim())) }
             }, enabled = vehicleDone && profile.documentsReady, loading = busy)
             if (!vehicleDone || !profile.documentsReady) Text("Complétez les lignes marquées « À fournir » pour envoyer votre demande.",
@@ -128,9 +126,9 @@ fun DriverFileScreen(
 @Composable
 private fun Choice(icon: ImageVector, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Column(
-        modifier.clip(RoundedCornerShape(20.dp)).background(if (selected) Brand.SunSoft else Color.White)
-            .border(3.dp, if (selected) Brand.Sun else Brand.Line, RoundedCornerShape(20.dp))
-            .clickableNoRipple(onClick).semantics { role = Role.RadioButton; this.selected = selected }.padding(20.dp),
+        modifier.clip(RoundedCornerShape(24.dp)).background(if (selected) Brand.SunSoft else Color.White)
+            .border(if (selected) 3.dp else 1.dp, if (selected) Brand.Sun else Brand.Line, RoundedCornerShape(24.dp))
+            .clickable(onClick = onClick).semantics { role = Role.RadioButton; this.selected = selected }.padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(icon, contentDescription = null, tint = Brand.Navy, modifier = Modifier.size(48.dp))
@@ -144,14 +142,15 @@ private fun Choice(icon: ImageVector, label: String, selected: Boolean, modifier
 fun DriverReminder(p: DriverProfile, onOpen: () -> Unit) {
     if (!p.available) return
     val text = when {
-        p.canDrive -> "Passagers : vous êtes autorisé."
-        p.status == "NONE" -> "Nouveau : transportez aussi des passagers, en moto ou en voiture."
+        p.canDrive -> "Vous êtes autorisé."
+        p.status == "NONE" -> "En plus des colis, en moto ou en voiture."
         p.status == "REFUSED" -> "Votre demande de chauffeur est à corriger."
-        p.status == "SUSPENDED" -> "Vos trajets de passagers sont suspendus."
+        p.status == "SUSPENDED" -> "Vos trajets sont suspendus."
         p.status == "APPROVED" && !p.documentsReady -> "Un document de chauffeur est à renouveler."
         else -> "Demande de chauffeur en cours de vérification."
     }
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).clickableNoRipple(onOpen).padding(16.dp)) {
-        Text("$text  Toucher ici ›", style = MaterialTheme.typography.bodyLarge, color = Brand.Navy)
-    }
+    ReminderCard(
+        Icons.Rounded.DirectionsCar, if (p.status == "NONE") "Transportez des passagers" else "Passagers", text,
+        warn = p.status in setOf("REFUSED", "SUSPENDED") || (p.status == "APPROVED" && !p.documentsReady), onOpen,
+    )
 }

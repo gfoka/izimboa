@@ -4,12 +4,17 @@ import SwiftUI
 struct IzimboaApp: App {
     @StateObject private var model = AppModel.make()
 
+    init() { Fonts.register() }
+
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(model)
                 .environmentObject(model.auth)
                 .tint(Brand.navy)
+                .font(Typo.body)
+                // Au-delà, les boutons et les montants ne tiennent plus sur un petit iPhone.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .preferredColorScheme(.light)
         }
     }
@@ -136,6 +141,7 @@ final class AppModel: ObservableObject {
         case "rentCar": homePath = [.course, .rentCar(Demo.cars[0])]
         case "rental": homePath = [.course, .rental(Demo.rental.id)]
         case "myCars": homePath = [.course, .myCars]
+        case "soon": homePath = [.soon("Manger")]
         case "login": homePath = [.login(reason: "Pour envoyer un colis, connectez-vous.", then: .parcel)]
         default: break
         }
@@ -215,5 +221,7 @@ struct RouteView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        // Comme sur Android : les onglets laissent la place au bouton du bas, surtout sur un petit iPhone.
+        .toolbar(.hidden, for: .tabBar)
     }
 }
