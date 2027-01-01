@@ -43,6 +43,24 @@ enum Demo {
     static let owned = OwnedCar(
         id: "demo-o1", name: "Toyota Prado", city: "Douala", plate: "LT 123 AB", driverOption: "OPTIONAL", dayPriceXaf: 60000, availableFrom: "2026-12-01",
         availableTo: "2027-02-28", status: "DRAFT", active: true, photos: ["VEHICLE"], missingPhotos: ["REGISTRATION", "OWNER_ID"])
+
+    // Manger
+    static let place = Picked(at: LatLng(lat: 4.06, lng: 9.765), label: "Bonanjo, Douala")
+    static let menu = RestaurantMenu(
+        restaurant: Restaurant(id: "demo-m1", name: "Chez Mama", cuisine: "Camerounaise", description: "Cuisine du jour, faite maison.", address: "Rue Joss, Akwa",
+                               open: true, prepMinutes: 25, rating: 4.6, ratingCount: 32, distanceMeters: 1400, deliveryFeeXaf: 1000),
+        dishes: [Dish(id: "p1", section: "Plats", name: "Ndolè viande et plantain", description: "Plantain mûr ou vert", priceXaf: 2500, available: true),
+                 Dish(id: "p2", section: "Plats", name: "Poulet DG", priceXaf: 3500, available: true),
+                 Dish(id: "p3", section: "Plats", name: "Eru", priceXaf: 2000, available: false),
+                 Dish(id: "p4", section: "Boissons", name: "Jus de bissap", priceXaf: 500, available: true)])
+    static let basket = Basket(menu: menu, quantities: ["p1": 2, "p4": 1])
+    static let meal = FoodOrder(
+        id: "demo-c1", reference: "MA-7K3P9Q", version: 3, status: "ON_THE_WAY",
+        restaurant: OrderPlace(name: "Chez Mama", phone: "+237699000001", lat: 4.0511, lng: 9.7679, address: "Rue Joss, Akwa"),
+        lines: [OrderLine(name: "Ndolè viande et plantain", quantity: 2, priceXaf: 2500), OrderLine(name: "Jus de bissap", quantity: 1, priceXaf: 500)],
+        mealsXaf: 5500, deliveryFeeXaf: 1000, totalXaf: 6500, dropoff: OrderDropoff(lat: 4.06, lng: 9.765, address: "Bonanjo, Douala", landmark: "Portail bleu"),
+        deliveryStep: "ON_THE_WAY", courier: OrderCourier(name: "Jean M.", phone: "+237677123456"), handoverCode: "4821", canCancel: false,
+        createdAt: "2027-01-04T12:05:00Z", readyAt: "2027-01-04T12:30:00Z")
 }
 
 final class DemoService: IzimboaService {
@@ -81,4 +99,15 @@ final class DemoService: IzimboaService {
     func saveCar(_ id: String?, _ body: CarBody) async throws -> OwnedCar { Demo.owned }
     func uploadCarPhoto(_ id: String, kind: String, jpeg: Data) async throws -> OwnedCar { Demo.owned }
     func submitCar(_ id: String) async throws -> OwnedCar { Demo.owned }
+
+    // Fermé, comme pour le public : les images de la fiche App Store ne montrent pas Manger.
+    func foodConfig() async throws -> FoodConfig { FoodConfig(open: false, testing: false) }
+    func restaurants(near at: LatLng) async throws -> [Restaurant] { [Demo.menu.restaurant] }
+    func menu(_ id: String, near at: LatLng) async throws -> RestaurantMenu { Demo.menu }
+    func createOrder(_ body: NewFoodOrder, idempotencyKey: String) async throws -> FoodOrder { Demo.meal }
+    func foodOrders() async throws -> [FoodOrder] { [Demo.meal] }
+    func foodOrder(_ id: String, known: Int64?) async throws -> FoodOrder { Demo.meal }
+    func mealPosition(_ id: String) async throws -> LivePosition? { LivePosition(lat: 4.056, lng: 9.772) }
+    func cancelOrder(_ id: String) async throws -> FoodOrder { Demo.meal }
+    func rateOrder(_ id: String, _ body: RatingBody) async throws -> FoodOrder { Demo.meal }
 }

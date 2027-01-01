@@ -36,6 +36,10 @@ enum Route: Hashable {
     case rentCar(RentalCar?)
     case rental(String)
     case myCars
+    case food
+    case menu(String)
+    case basket(String)
+    case meal(String)
     case soon(String)
     case login(reason: String, then: LoginThen)
 }
@@ -43,6 +47,7 @@ enum Route: Hashable {
 enum LoginThen: Hashable {
     case parcel, newRide, myCars, none
     case rentCar(RentalCar?)
+    case basket(String)
 
     var route: Route? {
         switch self {
@@ -50,6 +55,7 @@ enum LoginThen: Hashable {
         case .newRide: return .newRide
         case .myCars: return .myCars
         case let .rentCar(car): return .rentCar(car)
+        case let .basket(id): return .basket(id)
         case .none: return nil
         }
     }
@@ -69,6 +75,11 @@ final class AppModel: ObservableObject {
     @Published var course: RideConfig?
     @Published var rides: [Ride] = []
     @Published var rentals: [Rental] = []
+    /// Manger : ouvert ou fermé par le serveur, commandes, adresse de livraison, et un panier par restaurant.
+    @Published var food: FoodConfig?
+    @Published var meals: [FoodOrder] = []
+    @Published var mealPlace: Picked?
+    @Published var baskets: [String: Basket] = [:]
     @Published var period = RentalPeriod()
     @Published var city: String?
 
@@ -96,6 +107,9 @@ final class AppModel: ObservableObject {
         recent = nil
         rides = []
         rentals = []
+        meals = []
+        mealPlace = nil
+        baskets = [:]
         homePath = []
         deliveriesPath = []
     }
@@ -113,6 +127,26 @@ final class AppModel: ObservableObject {
         }
         if let list = try? await service.rides() { rides = list }
         if let list = try? await service.rentals() { rentals = list }
+    }
+
+    func refreshFood() async {
+        if let c = try? await service.foodConfig() { food = c }
+        guard signedIn else { meals = []; return }
+        guard food?.open == true || !meals.isEmpty else { return }
+        if let list = try? await service.foodOrders() { meals = list }
+        if mealPlace == nil, let d = meals.first?.dropoff { mealPlace = Picked(at: LatLng(lat: d.lat, lng: d.lng), label: d.address) }
+    }
+
+    /// Lit la carte d'un restaurant en gardant ce qui est déjà au panier.
+    func loadMenu(_ id: String) async throws {
+        guard let at = mealPlace?.at else { return }
+        let menu = try await service.menu(id, near: at)
+        if baskets[id] == nil { baskets[id] = Basket(menu: menu) } else { baskets[id]?.menu = menu }
+    }
+
+    func ordered(_ order: FoodOrder, from restaurantId: String) {
+        baskets[restaurantId] = nil
+        homePath = [.food, .meal(order.id)]
     }
 
     func openCourse() { homePath = course?.open == true ? [.course] : [.soon("Course")] }
@@ -152,6 +186,11 @@ final class AppModel: ObservableObject {
         case "rentCar": homePath = [.course, .rentCar(Demo.cars[0])]
         case "rental": homePath = [.course, .rental(Demo.rental.id)]
         case "myCars": homePath = [.course, .myCars]
+        case "food", "menu", "basket", "meal":
+            mealPlace = Demo.place
+            baskets = [Demo.menu.restaurant.id: Demo.basket]
+            homePath = [.food] + (screen == "menu" ? [.menu(Demo.menu.restaurant.id)] : screen == "basket" ? [.basket(Demo.menu.restaurant.id)]
+                                  : screen == "meal" ? [.meal(Demo.meal.id)] : [])
         case "soon": homePath = [.soon("Manger")]
         case "login": homePath = [.login(reason: "Pour envoyer un colis, connectez-vous.", then: .parcel)]
         default: break
@@ -190,6 +229,7 @@ struct RootView: View {
         .task(id: auth.session) {
             await model.refreshRecent()
             await model.refreshCourse()
+            await model.refreshFood()
         }
     }
 }
@@ -223,6 +263,14 @@ struct RouteView: View {
                 RentalView(id: id)
             case .myCars:
                 MyCarsView()
+            case .food:
+                FoodView()
+            case let .menu(id):
+                MenuView(restaurantId: id)
+            case let .basket(id):
+                BasketView(restaurantId: id)
+            case let .meal(id):
+                MealView(id: id)
             case let .soon(service):
                 ComingSoonView(service: service)
             case let .login(reason, then):

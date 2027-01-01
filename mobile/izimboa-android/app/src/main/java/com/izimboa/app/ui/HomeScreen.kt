@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.izimboa.app.data.DeliverySummary
+import com.izimboa.app.data.FoodConfig
+import com.izimboa.app.data.FoodOrder
 import com.izimboa.app.data.Ride
 import com.izimboa.app.data.RideConfig
 
@@ -55,25 +57,17 @@ fun HomeScreen(
     onOpenRide: (String) -> Unit,
     onOpenDelivery: (String) -> Unit,
     onAllDeliveries: () -> Unit,
+    food: FoodConfig? = null,
+    activeOrder: FoodOrder? = null,
+    onOpenOrder: (String) -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(Brand.Cloud).verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 16.dp)) {
         Gap(20)
         Text(if (name.isNullOrBlank()) "Bonjour" else "Bonjour $name", style = MaterialTheme.typography.headlineLarge, color = Brand.Navy)
         Text("Que voulez-vous faire aujourd'hui ?", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
         Gap(20)
-        if (activeRide != null) {
-            Card(color = Services.Ride, onClick = { onOpenRide(activeRide.id) }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconTile(vehicleIcon(activeRide.category), Color.White, Color.White.copy(alpha = 0.2f))
-                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                        Text(activeRide.label, style = MaterialTheme.typography.titleMedium, color = Color.White)
-                        Text("Vers ${activeRide.dropoff.address}", style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color.White)
-                }
-            }
-            Gap(12)
-        }
+        if (activeRide != null) ActiveCard(vehicleIcon(activeRide.category), Services.Ride, activeRide.label, "Vers ${activeRide.dropoff.address}") { onOpenRide(activeRide.id) }
+        if (activeOrder != null) ActiveCard(Icons.Rounded.Restaurant, Services.Eat, activeOrder.label, activeOrder.restaurant.name) { onOpenOrder(activeOrder.id) }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ServiceCard("Colis", "Livré en ville dès 1\u00A0000\u00A0F", Icons.Rounded.Inventory2, Services.Parcel, Color(0xFFFFE8D6), onParcel, Modifier.weight(1f))
             // Un service fermé par l'administration n'apparaît pas.
@@ -82,16 +76,17 @@ fun HomeScreen(
                 ServiceCard("Course", rideSub, Icons.Rounded.DirectionsCar, Services.Ride, Color(0xFFDFE9FF), onRide, Modifier.weight(1f))
             }
         }
-        if (course?.eat == "SOON") {
+        if (food?.open == true || course?.eat == "SOON") {
             Gap(12)
             Card(onClick = onEat) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconTile(Icons.Rounded.Restaurant, Services.Eat, Color(0xFFFDE7EB))
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                         Text("Manger", style = MaterialTheme.typography.titleMedium, color = Brand.Navy)
-                        Text("Les restaurants de votre quartier", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
+                        Text(if (food?.open == true) "Commandez, le restaurant vous répond en direct" else "Les restaurants de votre quartier", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
                     }
-                    Pill("Bientôt", Brand.Cloud, Brand.Slate)
+                    if (food?.open == true) Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Brand.Slate)
+                    else Pill("Bientôt", Brand.Cloud, Brand.Slate)
                 }
             }
         }
@@ -108,6 +103,22 @@ fun HomeScreen(
         } else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { recent.take(3).forEach { DeliveryRow(it) { onOpenDelivery(it.id) } } }
         Gap(24)
     }
+}
+
+/** Trajet ou commande en cours, à retrouver d'un appui. */
+@Composable
+private fun ActiveCard(icon: ImageVector, color: Color, title: String, text: String, onClick: () -> Unit) {
+    Card(color = color, onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(icon, Color.White, Color.White.copy(alpha = 0.2f))
+            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(text, style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color.White)
+        }
+    }
+    Gap(12)
 }
 
 @Composable

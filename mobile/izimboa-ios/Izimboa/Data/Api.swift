@@ -40,13 +40,24 @@ protocol IzimboaService {
     func saveCar(_ id: String?, _ body: CarBody) async throws -> OwnedCar
     func uploadCarPhoto(_ id: String, kind: String, jpeg: Data) async throws -> OwnedCar
     func submitCar(_ id: String) async throws -> OwnedCar
+
+    // Manger (décision 89)
+    func foodConfig() async throws -> FoodConfig
+    func restaurants(near at: LatLng) async throws -> [Restaurant]
+    func menu(_ id: String, near at: LatLng) async throws -> RestaurantMenu
+    func createOrder(_ body: NewFoodOrder, idempotencyKey: String) async throws -> FoodOrder
+    func foodOrders() async throws -> [FoodOrder]
+    func foodOrder(_ id: String, known: Int64?) async throws -> FoodOrder
+    func mealPosition(_ id: String) async throws -> LivePosition?
+    func cancelOrder(_ id: String) async throws -> FoodOrder
+    func rateOrder(_ id: String, _ body: RatingBody) async throws -> FoodOrder
 }
 
 /// Client de l'API Izimboa (api.izimboa.com). Réseau mobile instable : délais courts, l'écran propose de réessayer.
 final class Api: IzimboaService {
     private let token: () async -> String?
     private let session: URLSession
-    /// Photos : plus de temps sur un réseau mobile lent.
+    /// Photos sur un réseau mobile lent, et suivi en direct (le serveur répond quand la commande avance) : plus de temps.
     private let uploads: URLSession
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
@@ -165,6 +176,31 @@ final class Api: IzimboaService {
     }
     func submitCar(_ id: String) async throws -> OwnedCar { try await required(call("POST", "/v1/rentals/mine/\(id)/submit")) }
 
+    // ---- Manger (décision 89) ----
+
+    private func point(_ at: LatLng) -> [URLQueryItem] { [URLQueryItem(name: "lat", value: "\(at.lat)"), URLQueryItem(name: "lng", value: "\(at.lng)")] }
+    /// Photo publique d'un restaurant ou d'un plat : chemin donné par l'API.
+    static func photoURL(_ path: String) -> URL? { URL(string: path, relativeTo: Config.apiURL) }
+
+    func foodConfig() async throws -> FoodConfig { try await required(call("GET", "/v1/food/config")) }
+    /// Restaurants qui livrent à cette adresse, ouverts d'abord.
+    func restaurants(near at: LatLng) async throws -> [Restaurant] { try await call("GET", "/v1/food/restaurants", query: point(at)) ?? [] }
+    func menu(_ id: String, near at: LatLng) async throws -> RestaurantMenu { try await required(call("GET", "/v1/food/restaurants/\(id)", query: point(at))) }
+    func createOrder(_ body: NewFoodOrder, idempotencyKey: String) async throws -> FoodOrder {
+        try await required(call("POST", "/v1/food/orders", body: body, headers: ["Idempotency-Key": idempotencyKey]))
+    }
+    func foodOrders() async throws -> [FoodOrder] { try await call("GET", "/v1/food/orders") ?? [] }
+    /// known : version déjà affichée ; la réponse attend alors que la commande avance, 25 secondes au plus.
+    func foodOrder(_ id: String, known: Int64?) async throws -> FoodOrder {
+        let wait = known.map { [URLQueryItem(name: "wait", value: "25"), URLQueryItem(name: "known", value: "\($0)")] }
+        return try await required(call("GET", "/v1/food/orders/\(id)", query: wait ?? [], slow: wait != nil))
+    }
+    func mealPosition(_ id: String) async throws -> LivePosition? { try await call("GET", "/v1/food/orders/\(id)/courier-position") }
+    func cancelOrder(_ id: String) async throws -> FoodOrder {
+        try await required(call("POST", "/v1/food/orders/\(id)/cancel"))
+    }
+    func rateOrder(_ id: String, _ body: RatingBody) async throws -> FoodOrder { try await required(call("POST", "/v1/food/orders/\(id)/rating", body: body)) }
+
     // ---- Interne ----
 
     private struct Empty: Codable {}
@@ -175,13 +211,13 @@ final class Api: IzimboaService {
     }
 
     private func call<T: Decodable>(_ method: String, _ path: String, query: [URLQueryItem] = [], auth: Bool = true,
-                                    headers: [String: String] = [:]) async throws -> T? {
-        try await call(method, path, query: query, body: Optional<Empty>.none, auth: auth, headers: headers)
+                                    headers: [String: String] = [:], slow: Bool = false) async throws -> T? {
+        try await call(method, path, query: query, body: Optional<Empty>.none, auth: auth, headers: headers, slow: slow)
     }
 
     private func call<T: Decodable, B: Encodable>(_ method: String, _ path: String, query: [URLQueryItem] = [], body: B?,
                                                   auth: Bool = true, headers: [String: String] = [:],
-                                                  form: (data: Data, type: String)? = nil) async throws -> T? {
+                                                  form: (data: Data, type: String)? = nil, slow: Bool = false) async throws -> T? {
         var comps = URLComponents(url: Config.apiURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
         if !query.isEmpty { comps.queryItems = query }
         var req = URLRequest(url: comps.url!)
@@ -201,7 +237,7 @@ final class Api: IzimboaService {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await (form == nil ? session : uploads).data(for: req)
+            (data, response) = try await (form == nil && !slow ? session : uploads).data(for: req)
         } catch {
             throw ApiError(status: 0, code: "network", message: "Pas de réseau. Vérifiez votre connexion et réessayez.")
         }

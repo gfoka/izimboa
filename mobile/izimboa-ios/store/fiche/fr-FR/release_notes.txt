@@ -1,2 +1,1 @@
-Nouveau : supprimez votre compte et toutes vos données directement dans l'application, depuis l'écran Compte.
-L'accueil montre seulement les services ouverts.
+Améliorations et corrections.

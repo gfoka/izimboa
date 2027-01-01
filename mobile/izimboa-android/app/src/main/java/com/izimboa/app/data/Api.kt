@@ -34,6 +34,8 @@ class Api(private val token: suspend () -> String?) {
         .build()
     /** Photos : plus de temps sur un réseau mobile lent. */
     private val upload = http.newBuilder().writeTimeout(90, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
+    /** Suivi en direct : le serveur répond dès qu'il y a du nouveau, au plus tard après 25 secondes. */
+    private val waiting = http.newBuilder().readTimeout(40, TimeUnit.SECONDS).build()
     private val jsonType = "application/json".toMediaType()
 
     // ---- Lieux et prix (publics) ----
@@ -85,9 +87,9 @@ class Api(private val token: suspend () -> String?) {
         return call("GET", "/v1/rentals/vehicles?unit=${period.unit.name}&quantity=${period.quantity}&startAt=${period.startAt}$cityParam") ?: emptyList()
     }
 
-    /** Photo publique d'un véhicule ; null si elle n'a pas pu être chargée (l'écran montre un dessin). */
-    suspend fun carPhoto(id: String): ByteArray? = runCatching {
-        http.newCall(Request.Builder().url(BuildConfig.API_URL + "/v1/rentals/vehicles/$id/photo").build()).executeAsync()
+    /** Photo publique (véhicule, restaurant, plat) ; null si elle n'a pas pu être chargée (l'écran montre un dessin). */
+    suspend fun photo(path: String): ByteArray? = runCatching {
+        http.newCall(Request.Builder().url(BuildConfig.API_URL + path).build()).executeAsync()
             .use { if (it.isSuccessful) it.body.bytes() else null }
     }.getOrNull()
 
@@ -111,8 +113,25 @@ class Api(private val token: suspend () -> String?) {
     }
     suspend fun submitCar(id: String): OwnedCar = call("POST", "/v1/rentals/mine/$id/submit", "{}")!!
 
+    // ---- Manger (décision 89) ----
+
+    suspend fun foodConfig(): FoodConfig = call("GET", "/v1/food/config")!!
+    /** Restaurants qui livrent à cette adresse, ouverts d'abord. */
+    suspend fun restaurants(at: LatLng): List<Restaurant> = call("GET", "/v1/food/restaurants?lat=${at.lat}&lng=${at.lng}") ?: emptyList()
+    suspend fun menu(id: String, at: LatLng): RestaurantMenu = call("GET", "/v1/food/restaurants/$id?lat=${at.lat}&lng=${at.lng}")!!
+    suspend fun createOrder(body: NewFoodOrder, idempotencyKey: String): FoodOrder =
+        call("POST", "/v1/food/orders", json.encodeToString(body), headers = mapOf("Idempotency-Key" to idempotencyKey))!!
+    suspend fun foodOrders(): List<FoodOrder> = call("GET", "/v1/food/orders") ?: emptyList()
+    /** [known] : version déjà affichée ; la réponse attend alors que la commande avance. */
+    suspend fun foodOrder(id: String, known: Long? = null): FoodOrder =
+        call("GET", "/v1/food/orders/$id" + (known?.let { "?wait=25&known=$it" } ?: ""), wait = known != null)!!
+    suspend fun mealPosition(id: String): LivePosition? = call("GET", "/v1/food/orders/$id/courier-position")
+    suspend fun cancelOrder(id: String): FoodOrder = call("POST", "/v1/food/orders/$id/cancel", "{}")!!
+    suspend fun rateOrder(id: String, body: RatingBody): FoodOrder = call("POST", "/v1/food/orders/$id/rating", json.encodeToString(body))!!
+
     private suspend inline fun <reified T> call(
         method: String, path: String, body: String? = null, auth: Boolean = true, headers: Map<String, String> = emptyMap(), form: RequestBody? = null,
+        wait: Boolean = false,
     ): T? {
         val req = Request.Builder()
             .url(BuildConfig.API_URL + path)
@@ -123,7 +142,7 @@ class Api(private val token: suspend () -> String?) {
             .method(method, form ?: body?.toRequestBody(jsonType))
             .build()
         val response = try {
-            (if (form != null) upload else http).newCall(req).executeAsync()
+            (if (form != null) upload else if (wait) waiting else http).newCall(req).executeAsync()
         } catch (e: IOException) {
             throw ApiException(0, "network", "Pas de réseau. Vérifiez votre connexion et réessayez.")
         }

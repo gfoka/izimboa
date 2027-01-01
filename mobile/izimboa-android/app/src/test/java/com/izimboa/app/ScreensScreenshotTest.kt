@@ -19,7 +19,17 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.izimboa.app.data.Api
+import com.izimboa.app.data.Basket
 import com.izimboa.app.data.DeliverySummary
+import com.izimboa.app.data.Dish
+import com.izimboa.app.data.FoodConfig
+import com.izimboa.app.data.FoodOrder
+import com.izimboa.app.data.LatLng
+import com.izimboa.app.data.OrderCourier
+import com.izimboa.app.data.OrderLine
+import com.izimboa.app.data.OrderPlace
+import com.izimboa.app.data.Restaurant
+import com.izimboa.app.data.RestaurantMenu
 import com.izimboa.app.data.DrivenBy
 import com.izimboa.app.data.OwnedCar
 import com.izimboa.app.data.Rental
@@ -32,7 +42,12 @@ import com.izimboa.app.data.RideDriver
 import com.izimboa.app.data.RidePlace
 import com.izimboa.app.ui.AccountScreen
 import com.izimboa.app.ui.ComingSoonScreen
+import com.izimboa.app.ui.BasketScreen
+import com.izimboa.app.ui.FoodList
+import com.izimboa.app.ui.FoodOrderDetails
 import com.izimboa.app.ui.HomeScreen
+import com.izimboa.app.ui.MenuList
+import com.izimboa.app.ui.Picked
 import com.izimboa.app.ui.IzimboaTheme
 import com.izimboa.app.ui.LoginScreen
 import com.izimboa.app.ui.ParcelScreen
@@ -146,4 +161,33 @@ class ScreensScreenshotTest {
         HomeScreen("Gilles", recent, course = RideConfig(ridesOpen = true, rentalsOpen = true), activeRide = ride, {}, {}, {}, {}, {}, {})
     }
     @Test @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.15f) fun petitSuivi() = shot("20-petit-suivi") { RideDetails(ride, true, false, null, {}, {}, {}, {}) }
+
+    // Manger (décision 89)
+    private val restaurant = Restaurant("m1", "Chez Mama", "Camerounaise", "Cuisine du jour, faite maison.", "Rue Joss, Akwa", open = true, prepMinutes = 25,
+        rating = 4.6, ratingCount = 32, distanceMeters = 1400, deliveryFeeXaf = 1000)
+    private val basket = Basket(RestaurantMenu(restaurant, listOf(
+        Dish("p1", "Plats", "Ndolè viande et plantain", "Plantain mûr ou vert", 2500), Dish("p2", "Plats", "Poulet DG", null, 3500),
+        Dish("p3", "Plats", "Eru", null, 2000, available = false), Dish("p4", "Boissons", "Jus de bissap", null, 500))), mapOf("p1" to 2, "p4" to 1))
+    private val home = Picked(LatLng(4.06, 9.765), "Bonanjo, Douala")
+    private val meal = FoodOrder("c1", "MA-7K3P9Q", 3, "ON_THE_WAY", OrderPlace("Chez Mama", "+237699000001", 4.0511, 9.7679, "Rue Joss, Akwa"),
+        listOf(OrderLine("Ndolè viande et plantain", 2, 2500), OrderLine("Jus de bissap", 1, 500)), 5500, 1000, 6500, Stop(4.06, 9.765, "Bonanjo, Douala", "Portail bleu"),
+        deliveryStep = "ON_THE_WAY", courier = OrderCourier("Jean M.", "+237677123456"), handoverCode = "4821", createdAt = "2027-01-04T12:05:00Z", readyAt = "2027-01-04T12:30:00Z")
+
+    @Test fun accueilManger() = shot("21-accueil-manger") {
+        HomeScreen("Gilles", recent, RideConfig(rentalsOpen = true, eat = "OPEN"), null, {}, {}, {}, {}, {}, {}, food = FoodConfig(open = true), activeOrder = meal)
+    }
+    @Test fun restaurants() = shot("22-restaurants") {
+        FoodList(api, false, home, listOf(restaurant, restaurant.copy(id = "m2", name = "Le Braisé", cuisine = "Poisson et poulet braisés", open = false, rating = null)), null,
+            listOf(meal.copy(status = "DELIVERED")), {}, {}, {}, {})
+    }
+    @Test fun carteDuRestaurant() = shot("23-carte") { MenuList(api, basket, {}, {}, {}) }
+    @Test fun panier() = shot("24-panier") { BasketScreen(api, basket, home, "Gilles", "+237600000000", {}, {}, {}) }
+    @Test fun commandeEnvoyee() = shot("25-commande-envoyee") {
+        FoodOrderDetails(meal.copy(status = "SENT", deliveryStep = "NONE", courier = null, handoverCode = null, canCancel = true), false, null, {}, {}, {}, {})
+    }
+    @Test fun repasEnRoute() = shot("26-repas-en-route") { FoodOrderDetails(meal, false, null, {}, {}, {}, {}) }
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.15f) fun petiteCarte() = shot("27-petite-carte") { MenuList(api, basket, {}, {}, {}) }
+    @Test fun commandeRefusee() = shot("28-commande-refusee") {
+        FoodOrderDetails(meal.copy(status = "REFUSED", reason = "Plus de ndolè", endedBy = "RESTAURANT", courier = null), false, null, {}, {}, {}, {})
+    }
 }

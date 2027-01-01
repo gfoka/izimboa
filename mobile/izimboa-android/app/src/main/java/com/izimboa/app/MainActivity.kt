@@ -28,19 +28,25 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.izimboa.app.data.Basket
 import com.izimboa.app.data.DeliverySummary
+import com.izimboa.app.data.FoodConfig
+import com.izimboa.app.data.FoodOrder
+import com.izimboa.app.data.LatLng
 import com.izimboa.app.data.Rental
 import com.izimboa.app.data.RentalCar
 import com.izimboa.app.data.RentalPeriod
 import com.izimboa.app.data.Ride
 import com.izimboa.app.data.RideConfig
 import com.izimboa.app.ui.AccountScreen
+import com.izimboa.app.ui.BasketScreen
 import com.izimboa.app.ui.Brand
 import com.izimboa.app.ui.CarScreen
 import com.izimboa.app.ui.CatalogScreen
@@ -48,12 +54,16 @@ import com.izimboa.app.ui.ComingSoonScreen
 import com.izimboa.app.ui.CourseScreen
 import com.izimboa.app.ui.DeliveriesScreen
 import com.izimboa.app.ui.DeliveryScreen
+import com.izimboa.app.ui.FoodOrderScreen
+import com.izimboa.app.ui.FoodScreen
 import com.izimboa.app.ui.HomeScreen
 import com.izimboa.app.ui.IzimboaTheme
 import com.izimboa.app.ui.LoginScreen
+import com.izimboa.app.ui.MenuScreen
 import com.izimboa.app.ui.MyCarsScreen
 import com.izimboa.app.ui.NewRideScreen
 import com.izimboa.app.ui.ParcelScreen
+import com.izimboa.app.ui.Picked
 import com.izimboa.app.ui.RentalRequestScreen
 import com.izimboa.app.ui.RentalScreen
 import com.izimboa.app.ui.RideScreen
@@ -75,6 +85,10 @@ sealed interface Route {
     data class RentCar(val car: RentalCar?) : Route
     data class Rental(val id: String) : Route
     data object MyCars : Route
+    data object Food : Route
+    data class Menu(val restaurantId: String) : Route
+    data class BasketOf(val restaurantId: String) : Route
+    data class Meal(val id: String) : Route
     data class Soon(val service: String) : Route
     data class Login(val reason: String, val then: Route) : Route
 }
@@ -105,6 +119,12 @@ private fun Root(app: App) {
     var rentals by remember { mutableStateOf<List<Rental>>(emptyList()) }
     var period by remember { mutableStateOf(RentalPeriod()) }
     var city by remember { mutableStateOf<String?>(null) }
+    var food by remember { mutableStateOf<FoodConfig?>(null) }
+    var meals by remember { mutableStateOf<List<FoodOrder>>(emptyList()) }
+    /** Où livrer les repas : choisi une fois, ou l'adresse de la dernière commande. */
+    var mealPlace by remember { mutableStateOf<Picked?>(null) }
+    /** Un panier par restaurant : en regarder un autre n'efface rien. */
+    val baskets = remember { mutableStateMapOf<String, Basket>() }
     val route = stack.last()
 
     fun go(r: Route) { stack.add(r) }
@@ -139,6 +159,13 @@ private fun Root(app: App) {
             if (route == Route.Course) rentals = runCatching { app.api.rentals() }.getOrNull() ?: rentals
         }
     }
+    // Manger : ouvert ou fermé par le serveur ; commandes relues à chaque retour sur l'accueil ou sur Manger.
+    LaunchedEffect(session, route) {
+        if (route != Route.Home && route != Route.Food) return@LaunchedEffect
+        food = runCatching { app.api.foodConfig() }.getOrNull() ?: food
+        meals = if (session == null) emptyList() else runCatching { app.api.foodOrders() }.getOrNull() ?: meals
+        if (mealPlace == null) mealPlace = meals.firstOrNull()?.dropoff?.let { Picked(LatLng(it.lat, it.lng), it.address ?: "Dernière adresse") }
+    }
     BackHandler(enabled = stack.size > 1) { back() }
 
     val tabs = route == Route.Home || route == Route.Deliveries || route == Route.Account
@@ -149,10 +176,11 @@ private fun Root(app: App) {
                     name = session?.name, recent = recent, course = course, activeRide = rides.firstOrNull { it.active },
                     onParcel = { needsLogin(Route.NewParcel, "Pour envoyer un colis, connectez-vous une seule fois.") },
                     onRide = { go(if (course?.open == true) Route.Course else Route.Soon("Course")) },
-                    onEat = { go(Route.Soon("Manger")) },
+                    onEat = { go(if (food?.open == true) Route.Food else Route.Soon("Manger")) },
                     onOpenRide = { go(Route.Ride(it)) },
                     onOpenDelivery = { go(Route.Delivery(it)) },
                     onAllDeliveries = { tab(Route.Deliveries) },
+                    food = food, activeOrder = meals.firstOrNull { it.active }, onOpenOrder = { go(Route.Meal(it)) },
                 )
                 Route.Deliveries -> if (session == null) {
                     LoginScreen("Pour retrouver vos envois,", loginError, onLogin = { login.launch(app.auth.loginIntent()) }, onBack = null)
@@ -168,7 +196,7 @@ private fun Root(app: App) {
                             runCatching { app.api.deleteAccount() }
                                 .onSuccess {
                                     app.auth.forget()
-                                    recent = null; rides = emptyList(); rentals = emptyList()
+                                    recent = null; rides = emptyList(); rentals = emptyList(); meals = emptyList(); mealPlace = null; baskets.clear()
                                     accountNotice = "Votre compte et vos données ont été supprimés."
                                 }
                                 .onFailure { deleteError = it.message }
@@ -198,6 +226,19 @@ private fun Root(app: App) {
                     onCreated = { rental -> stack.clear(); stack.add(Route.Home); stack.add(Route.Course); go(Route.Rental(rental.id)) })
                 is Route.Rental -> RentalScreen(app.api, r.id, onBack = ::back)
                 Route.MyCars -> MyCarsScreen(app.api, session?.name, session?.phone, onBack = ::back)
+                Route.Food -> FoodScreen(app.api, testing = food?.testing == true, place = mealPlace, onPlace = { mealPlace = it }, orders = meals,
+                    onOpen = { go(Route.Menu(it)) }, onOpenOrder = { go(Route.Meal(it)) }, onBack = ::back)
+                is Route.Menu -> mealPlace?.let { place ->
+                    MenuScreen(app.api, r.restaurantId, place, baskets[r.restaurantId], onBasket = { baskets[r.restaurantId] = it },
+                        onNext = { needsLogin(Route.BasketOf(r.restaurantId), "Pour commander, connectez-vous une seule fois.") }, onBack = ::back)
+                }
+                is Route.BasketOf -> {
+                    val place = mealPlace
+                    val basket = baskets[r.restaurantId]
+                    if (place != null && basket != null) BasketScreen(app.api, basket, place, session?.name, session?.phone, onBasket = { baskets[r.restaurantId] = it },
+                        onCreated = { o -> baskets.remove(r.restaurantId); stack.clear(); stack.add(Route.Home); stack.add(Route.Food); go(Route.Meal(o.id)) }, onBack = ::back)
+                }
+                is Route.Meal -> FoodOrderScreen(app.api, r.id, onBack = ::back, onAgain = { stack.clear(); stack.add(Route.Home); stack.add(Route.Food) })
                 is Route.Soon -> ComingSoonScreen(r.service, onBack = ::back)
                 is Route.Login -> LoginScreen(r.reason, loginError, onLogin = { login.launch(app.auth.loginIntent()) }, onBack = ::back)
             }
