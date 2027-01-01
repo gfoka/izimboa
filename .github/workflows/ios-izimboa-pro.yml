@@ -118,8 +118,6 @@ jobs:
           xcrun simctl list devices available | grep -E "iPhone 1[6-9]" | head -5
       - name: Projet Xcode
         run: xcodegen generate
-      - name: Projet Xcode dans le journal
-        run: echo "PROJET $(tar cJf - IzimboaPro.xcodeproj | base64 | tr -d '\n')"
       - name: Parcours sur un petit iPhone (SE)
         run: |
           set -o pipefail

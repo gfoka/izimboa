@@ -48,10 +48,6 @@ pendant au moins 30 minutes, bouton silencieux, appareil photo, batterie sur une
 
 ## Envoi vers l'App Store
 
-1. App Store Connect : Apps › « + » › Nouvelle app, iOS, nom « Izimboa Pro », français, identifiant `com.izimboa.pro`
-   (à enregistrer d'abord dans Certificates, Identifiers & Profiles, avec la capacité « Time Sensitive Notifications »), SKU `izimboa-pro-ios`.
-2. Secrets GitHub `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_P8`, `APPLE_TEAM_ID` : les mêmes que pour l'application
-   Izimboa (voir `mobile/izimboa-ios/README.md`). Ne jamais les mettre dans le dépôt ni dans une conversation.
-3. Ensuite l'envoi est automatique : `publication-iphone.yml` part quand « Izimboa Pro (iPhone) » réussit sur `main`.
-
-Textes de la fiche : `store/fiche-app-store.md`.
+Automatique quand les tests réussissent sur `main` : compilation par Xcode Cloud, TestFlight, fiche, puis examen d'Apple. Marche à suivre et
+clés à fournir : `mobile/publication/README.md`. Fiche App Store Connect : « Izimboa Pro », identifiant `com.izimboa.pro`, avec la capacité
+« Time Sensitive Notifications ». Textes : `store/fiche`.

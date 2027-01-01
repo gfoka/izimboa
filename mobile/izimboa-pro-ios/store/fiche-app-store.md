@@ -1,46 +1,6 @@
-# Fiche App Store : Izimboa Pro (iPhone)
+# App Store Connect : ce qui se remplit à la main (Izimboa Pro, iPhone)
 
-Textes à coller dans App Store Connect (langue principale : français). Limites d'Apple entre parenthèses.
-
-**Nom** (30) : Izimboa Pro
-
-**Sous-titre** (30) : Livreurs et chauffeurs
-
-**Texte promotionnel** (170) :
-Passez en ligne et recevez des courses près de vous à Douala et Yaoundé. Votre gain s'affiche avant d'accepter.
-
-**Mots-clés** (100, séparés par des virgules) :
-livreur,chauffeur,coursier,moto,livraison,course,Douala,Yaoundé,Cameroun,revenu,taxi,colis
-
-**Description** (4000) :
-Izimboa Pro est l'application des livreurs et chauffeurs Izimboa à Douala et à Yaoundé.
-
-Recevoir des courses
-• Passez en ligne d'un seul geste : les courses proches de vous sonnent sur votre téléphone, même écran éteint.
-• Votre gain, la distance et le montant à encaisser s'affichent avant d'accepter. Vous êtes libre de refuser.
-
-Livrer simplement
-• Une seule grande action à chaque étape, lisible en plein soleil.
-• Appel, WhatsApp et itinéraire en un geste.
-• Le colis est remis contre le code du client : pas de contestation.
-• Plus de réseau ? Vos étapes sont gardées sur le téléphone et partent toutes seules.
-
-Transporter des passagers
-• Ajoutez votre moto ou votre voiture et vos documents : une fois vérifié par Izimboa, vous recevez aussi des trajets.
-
-Devenir livreur
-• Créez votre compte avec un code reçu sur WhatsApp, photographiez votre pièce d'identité, Izimboa vérifie et active votre compte.
-
-La localisation est utilisée seulement quand vous êtes en ligne, y compris en arrière-plan. Son utilisation prolongée peut
-réduire l'autonomie de la batterie.
-
-Une question ? contact@izimboa.com
-
-**URL d'assistance** : https://izimboa.com/cm/fr/contact/
-**Politique de confidentialité** : https://izimboa.com/cm/fr/confidentialite/
-**Catégorie** : Économie et entreprise (secondaire : Navigation)
-**Droits d'auteur** : 2026 Data Engineering Consulting Sarl
-**Prix** : gratuit. Disponibilité : Cameroun.
+Les textes de la fiche partent du dossier `fiche`. Prix : gratuit. Disponibilité : Cameroun.
 
 ## Confidentialité de l'app (« étiquette nutritionnelle »)
 

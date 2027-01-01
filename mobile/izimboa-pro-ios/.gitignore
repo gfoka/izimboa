@@ -1,4 +1,6 @@
-IzimboaPro.xcodeproj/
+# IzimboaPro.xcodeproj est dans le dépôt parce que Xcode Cloud l'exige, mais project.yml fait foi : le projet est refait à chaque compilation.
+xcuserdata/
+*.xcworkspace/
 IzimboaPro/Info.plist
 IzimboaPro/IzimboaPro.entitlements
 build/
