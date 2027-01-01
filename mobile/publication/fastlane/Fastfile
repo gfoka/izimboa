@@ -217,7 +217,9 @@ platform :ios do
     cle, identifiant, app = apple(nom)
     if options[:essai].to_s == "true"
       manque = examen(nom).nil? ? " Il manque encore le contact ou le compte de démonstration pour l'examen d'Apple." : ""
-      manque += " Xcode Cloud n'est pas encore relié." unless xcode_cloud(nom, app).produit
+      xcode = xcode_cloud(nom, app)
+      manque += " Xcode Cloud n'est pas encore relié." unless xcode.produit
+      manque += " #{xcode.dernier_envoi}"
       annoncer("#{nom} : clé acceptée par Apple, application trouvée, rien n'a été changé.#{manque}")
     else
       envoyer_fiche(nom, cle, identifiant, derniere_version_testflight(cle, identifiant), soumettre: false)

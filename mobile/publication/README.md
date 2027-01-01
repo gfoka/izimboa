@@ -85,6 +85,9 @@ Sur le Mac, avec Xcode 26, après la fusion dans `main`. Apple n'ouvre pas cette
 Le reste est automatique : au premier envoi, `fastlane/xcode_cloud.rb` crée le workflow « Publication » et désactive celui proposé par
 Xcode, qui compilerait à chaque modification.
 
+`PrivacyInfo.xcprivacy`, dans chaque application iPhone, déclare à Apple les données collectées : à garder identique à
+`store/fiche-app-store.md`. Si une version n'arrive pas dans TestFlight, « Essayer les clés » affiche la réponse d'Apple.
+
 Le projet `.xcodeproj` est dans le dépôt parce que Xcode Cloud l'exige, mais `project.yml` fait foi : il est refait à chaque compilation.
 
 ## Une nouvelle application

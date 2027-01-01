@@ -31,7 +31,17 @@ class XcodeCloud
     erreur!("Compilation #{numero} : #{resultat}. #{problemes(execution['id'])}") unless resultat == "SUCCEEDED"
     compile = execution.dig("attributes", "sourceCommit", "commitSha")
     erreur!("Xcode Cloud a compilé #{compile} au lieu de #{commit} : main a changé entre-temps, relancez") if compile && compile != commit
-    attendre("la version dans TestFlight", 45) { version_prete(execution["id"]) }
+    attendre("la version dans TestFlight", 45) { version_prete(numero) }
+  end
+
+  # Où en est le dernier envoi chez Apple, avec ses reproches : pour comprendre sans ouvrir App Store Connect.
+  def dernier_envoi
+    envoi = envois({ state: "PROCESSING,FAILED,COMPLETE" }).first
+    return "Aucune version envoyée à Apple pour l'instant." unless envoi
+    version, numero = envoi["attributes"].values_at("cfBundleShortVersionString", "cfBundleVersion")
+    build = builds(numero)["data"].first
+    "Dernier envoi : version #{version} (#{numero}), #{etat_envoi(envoi)}. " \
+      "TestFlight : #{build ? build.dig('attributes', 'processingState') : 'version absente'}. #{reproches(envoi)}".strip
   end
 
   private
@@ -94,14 +104,38 @@ class XcodeCloud
     }, tries: 1).body["data"]
   end
 
-  def version_prete(execution)
-    reponse = lire("v1/ciBuildRuns/#{execution}/builds", include: "preReleaseVersion")
+  # Xcode Cloud donne à la version le numéro de la compilation. On la cherche par ce numéro dans TestFlight : la liste des
+  # versions rattachées à la compilation (ciBuildRuns/…/builds) n'a rien donné, et elle ne dit pas pourquoi Apple refuse un envoi.
+  def version_prete(numero)
+    envoi = envois({ cfBundleVersion: numero }).first
+    erreur!("Apple a refusé la version #{numero}. #{reproches(envoi)}") if envoi && etat_envoi(envoi) == "FAILED"
+    reponse = builds(numero)
     build = reponse["data"].first
+    suivi = "version #{numero} : envoi #{envoi ? etat_envoi(envoi) : 'absent'}, TestFlight #{build ? build.dig('attributes', 'processingState') : 'absente'}"
+    info(suivi) unless suivi == @suivi
+    @suivi = suivi
     return unless build
     etat = build.dig("attributes", "processingState")
     erreur!("Apple a refusé la version (#{etat}) : le détail est dans l'e-mail envoyé par Apple") if %w[FAILED INVALID].include?(etat)
     version = (reponse["included"] || []).find { |i| i["type"] == "preReleaseVersions" }&.dig("attributes", "version")
     [version, build["id"]] if etat == "VALID" && version
+  end
+
+  def envois(filtre)
+    lire("v1/apps/#{@app_id}/buildUploads", filter: filtre, sort: "-uploadedDate", limit: 1)["data"]
+  end
+
+  def builds(numero)
+    lire("v1/builds", filter: { app: @app_id, version: numero }, include: "preReleaseVersion", sort: "-uploadedDate", limit: 1)
+  end
+
+  def etat_envoi(envoi)
+    envoi.dig("attributes", "state", "state")
+  end
+
+  def reproches(envoi)
+    %w[errors warnings].flat_map { |genre| envoi.dig("attributes", "state", genre) || [] }
+                       .map { |r| r.values_at("code", "description").compact.join(" : ") }.uniq.first(20).join("\n")
   end
 
   # Ce que Xcode Cloud reproche au code, pour corriger sans ouvrir App Store Connect.

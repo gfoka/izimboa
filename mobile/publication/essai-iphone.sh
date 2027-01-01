@@ -30,3 +30,6 @@ xcodebuild archive -project "$NOM.xcodeproj" -scheme "$NOM" -configuration Relea
 VERSION=$(/usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleShortVersionString" "$T/$NOM.xcarchive/Info.plist")
 case "$VERSION" in *.987) echo "$APPLICATION : la version de publication se construit ($VERSION)." ;;
   *) echo "::error::$APPLICATION : version $VERSION, le numéro de Xcode Cloud n'est pas repris."; exit 1 ;; esac
+# Sans ce fichier, Apple peut refuser la version : il déclare les données collectées et l'usage de certaines fonctions d'iOS.
+plutil -lint "$T/$NOM.xcarchive/Products/Applications/$NOM.app/PrivacyInfo.xcprivacy" || {
+  echo "::error::$APPLICATION : PrivacyInfo.xcprivacy absent ou illisible (modèle : mobile/izimboa-ios/Izimboa/PrivacyInfo.xcprivacy)."; exit 1; }
