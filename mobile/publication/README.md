@@ -56,7 +56,8 @@ Aucune clé dans une conversation ni dans le dépôt. Les fichiers vont dans le 
      Comptes de service › créer `play-publication` (aucun rôle) › Clés › Ajouter une clé › JSON.
      Ranger le fichier sous le nom `play-service-account.json`.
    - Console Play › Utilisateurs et autorisations › Inviter l'adresse e-mail de ce compte, pour les deux applications, avec :
-     voir les informations, publier en production, publier sur les pistes de test, gérer la présence sur le Play Store.
+     voir les informations, publier en production, publier sur les pistes de test, gérer la présence sur le Play Store,
+     créer et modifier les versions provisoires d'applications (sans elle, une application jamais publiée refuse les envois).
 3. **Clé App Store Connect** : Utilisateurs et accès › Intégrations › Clés d'équipe › « + », accès **Admin**. Ranger `AuthKey_….p8`,
    téléchargeable une seule fois, et noter l'**Issuer ID** (même page).
 4. **Envoyer les clés à GitHub** : `bash mobile/publication/cles.sh`. Le script demande aussi le contact et le compte de
@@ -81,6 +82,9 @@ Sur le Mac, avec Xcode 26, après la fusion dans `main`. Apple n'ouvre pas cette
 3. Menu Integrate › Xcode Cloud › Create Workflow (ou rapport « Cloud » › Get Started) : choisir l'application, Next, garder le workflow proposé, Next.
 4. Grant Access : autoriser Xcode Cloud sur GitHub, **pour ce dépôt seulement**. Revenir dans Xcode, Next, Complete.
 5. Lancer la première compilation sur `main` (Start Build).
+
+Deuxième application du même dépôt : Xcode peut reprendre la liaison de la première (« already associated with a different app »).
+Quitter Xcode, déplacer `~/Library/Developer/Xcode/UserData/XcodeCloud` sur le Bureau, puis rouvrir seulement le projet de la deuxième.
 
 Le reste est automatique : au premier envoi, `fastlane/xcode_cloud.rb` crée le workflow « Publication » et désactive celui proposé par
 Xcode, qui compilerait à chaque modification.

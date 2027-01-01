@@ -9,7 +9,8 @@ module Fiches
     "izimboa-android" => { magasin: :google, dossier: "izimboa-android", identifiant: "com.izimboa.app" },
     "izimboa-pro-android" => { magasin: :google, dossier: "livreur-android", identifiant: "com.izimboa.livreur" },
     "izimboa-ios" => { magasin: :apple, dossier: "izimboa-ios", identifiant: "com.izimboa.app" },
-    "izimboa-pro-ios" => { magasin: :apple, dossier: "izimboa-pro-ios", identifiant: "com.izimboa.pro" }
+    "izimboa-pro-ios" => { magasin: :apple, dossier: "izimboa-pro-ios", identifiant: "com.izimboa.pro",
+                           demo: "APPSTORE_DEMO_PRO" } # un compte livreur ; sans « demo », APPSTORE_DEMO
   }.freeze
 
   TEXTES = {

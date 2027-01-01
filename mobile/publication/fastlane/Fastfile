@@ -103,8 +103,9 @@ platform :ios do
 
   # Compte de démonstration et contact demandés par Apple. Rien n'est envoyé tant que tout n'est pas là.
   def examen(nom)
+    demo = Fiches.application(nom).fetch(:demo, "APPSTORE_DEMO")
     champs = { first_name: "APPSTORE_REVIEW_FIRST_NAME", last_name: "APPSTORE_REVIEW_LAST_NAME", phone_number: "APPSTORE_REVIEW_PHONE",
-               email_address: "APPSTORE_REVIEW_EMAIL", demo_user: "APPSTORE_DEMO_USER", demo_password: "APPSTORE_DEMO_PASSWORD" }
+               email_address: "APPSTORE_REVIEW_EMAIL", demo_user: "#{demo}_USER", demo_password: "#{demo}_PASSWORD" }
     return nil if champs.values.any? { |variable| ENV[variable].to_s.strip.empty? }
     champs.transform_values { |variable| ENV[variable].strip }
           .merge(notes: File.read(File.join(Fiches.store(nom), "notes-examen.txt"), encoding: "UTF-8").strip)
