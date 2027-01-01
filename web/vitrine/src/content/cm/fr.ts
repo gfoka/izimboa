@@ -96,7 +96,7 @@ const fr: Dict = {
       intro:
         "Créez votre compte vendeur, indiquez le départ et l'arrivée, voyez le prix tout de suite. Le livreur Izimboa le plus proche vient chercher le colis, votre client le suit en direct et nous vous reversons l'argent encaissé le jour même.",
       status: "Ouvert à Douala et Yaoundé",
-      photo: "moto",
+      photo: "customer",
       stepsTitle: "Comment ça marche",
       steps: [
         { title: "Créez votre compte vendeur", text: "Gratuit, en deux minutes, avec un code reçu sur WhatsApp ou votre e-mail. Aucun abonnement : vous payez seulement les livraisons." },

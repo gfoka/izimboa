@@ -48,7 +48,7 @@ async function resolve(params: Params) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const courier = await resolveCourier(params);
-  if (courier) return pathMetadata({ country: courier.country, lang: courier.lang, paths: courier.alt, meta: courier.page.meta, photo: "moto" });
+  if (courier) return pathMetadata({ country: courier.country, lang: courier.lang, paths: courier.alt, meta: courier.page.meta, photo: "rider" });
   const { country, lang, page, alt } = await resolve(params);
   const s = page.sub;
   const meta =

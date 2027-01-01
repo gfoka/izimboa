@@ -29,16 +29,16 @@ export const metadata: Metadata = {
     siteName: "Izimboa",
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: ogImage(PHOTOS.douala), width: 1200, height: 630, alt: PHOTOS.douala.alt.fr }],
+    images: [{ url: ogImage(PHOTOS.valley), width: 1200, height: 630, alt: PHOTOS.valley.alt.fr }],
   },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [ogImage(PHOTOS.douala)] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [ogImage(PHOTOS.valley)] },
 };
 
 export default function RootPage() {
   return (
     <main className="chooser">
       <JsonLd data={organizationLd("fr")} />
-      <Photo name="douala" lang="fr" sizes="100vw" priority className="chooser-img" />
+      <Photo name="valley" lang="fr" sizes="100vw" priority className="chooser-img" />
       <div className="chooser-scrim" aria-hidden="true" />
       <div className="chooser-card">
         <Logo />

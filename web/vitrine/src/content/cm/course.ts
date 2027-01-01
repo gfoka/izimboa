@@ -28,7 +28,7 @@ export const COURSE: Record<Lang, ProductContent> = {
         ? "Un trajet en ville ? Commandez une moto ou une voiture et partez. Besoin d'une voiture plus longtemps ? Choisissez-la dans le catalogue et louez-la, avec ou sans chauffeur."
         : "Besoin d'une voiture pour quelques heures, quelques jours ou plusieurs mois ? Envoyez votre demande de location dès maintenant, avec ou sans chauffeur. Les trajets immédiats, en moto ou en voiture, arrivent bientôt dans l'application Izimboa.",
     status: RIDES_LIVE ? "Ouvert à Douala et Yaoundé" : "Demandes de location ouvertes, trajets immédiats bientôt",
-    photo: "street",
+    photo: "driver",
     heroPoints: ["Chauffeurs et véhicules vérifiés", "Prix affiché avant de commander un trajet", "Location avec ou sans chauffeur"],
     heroPrimary: { label: "Demander une voiture", href: "#demande" },
     heroSecondary: { label: "Voir les voitures à louer", href: "#voitures" },
@@ -179,7 +179,7 @@ export const COURSE: Record<Lang, ProductContent> = {
         ? "A trip across town? Order a motorbike or a car and go. Need a car for longer? Pick one from the catalogue and rent it, with or without a driver."
         : "Need a car for a few hours, a few days or several months? Send your rental request now, with or without a driver. Immediate motorbike and car rides are coming soon to the Izimboa app.",
     status: RIDES_LIVE ? "Open in Douala and Yaoundé" : "Rental requests open, immediate rides coming soon",
-    photo: "street",
+    photo: "driver",
     heroPoints: ["Verified drivers and vehicles", "Ride price shown before you order", "Rental with or without a driver"],
     heroPrimary: { label: "Request a car", href: "#demande" },
     heroSecondary: { label: "See cars for rent", href: "#voitures" },

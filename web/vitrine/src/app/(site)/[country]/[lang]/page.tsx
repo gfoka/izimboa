@@ -11,7 +11,7 @@ type Params = Promise<{ country: string; lang: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { country, lang } = await params;
   const dict = getDict(country, lang as Lang);
-  return pageMetadata({ country, lang: lang as Lang, key: "home", meta: dict.home.meta, photo: "douala" });
+  return pageMetadata({ country, lang: lang as Lang, key: "home", meta: dict.home.meta, photo: "rider" });
 }
 
 export default async function HomePage({ params }: { params: Params }) {
