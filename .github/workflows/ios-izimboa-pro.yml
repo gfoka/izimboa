@@ -1,0 +1,146 @@
+name: Izimboa Pro (iPhone)
+
+# À chaque modification : génération du projet Xcode, compilation, tests et captures des écrans (iPhone 6,9 pouces,
+# la taille demandée par l'App Store). Les captures vont aussi dans la branche play-uploads (dossier izimboa-pro-ios/).
+# Envoi vers TestFlight et l'App Store : publication-iphone.yml, qui lit le nom de ce workflow et celui de ses captures.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/izimboa-pro-ios/**"
+      - "mobile/izimboa-ios/Izimboa/Auth/**" # connexion partagée
+      - "mobile/izimboa-ios/Izimboa/Fonts/**" # polices partagées
+      - ".github/workflows/ios-izimboa-pro.yml"
+  # Pull request : compilation et tests seulement, rien n'est publié.
+  pull_request:
+    paths:
+      - "mobile/izimboa-pro-ios/**"
+      - "mobile/izimboa-ios/Izimboa/Auth/**" # connexion partagée
+      - "mobile/izimboa-ios/Izimboa/Fonts/**" # polices partagées
+      - ".github/workflows/ios-izimboa-pro.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-izimboa-pro-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: macos-26-intel # Xcode 26, exigé par l'App Store
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile/izimboa-pro-ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          # Téléchargement direct : Homebrew met dix minutes sur ces Mac.
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          echo "a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "iPhone 1[6-9]" | head -5
+      - name: Projet Xcode
+        run: xcodegen generate
+      - name: Tests et captures
+        run: |
+          set -o pipefail
+          DEVICE=$(xcrun simctl list devices available | grep -oE "iPhone 1[6-9] Pro Max" | sort -r | head -1)
+          echo "Simulateur : $DEVICE"
+          # Simulateur prêt avant les tests : sinon le premier lancement tombe pendant son démarrage et échoue.
+          xcrun simctl boot "$DEVICE" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEVICE" -b | tail -n 3
+          mkdir -p "$RUNNER_TEMP/screens"
+          TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/screens" xcodebuild test \
+            -project IzimboaPro.xcodeproj -scheme IzimboaPro \
+            -destination "platform=iOS Simulator,name=$DEVICE" \
+            -resultBundlePath "$RUNNER_TEMP/IzimboaPro.xcresult" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/test.log" 2>&1 || {
+              grep -E " error: |error: |Test Case .* failed|XCTAssert" "$RUNNER_TEMP/test.log" | sort -u | head -80 || true
+              tail -n 60 "$RUNNER_TEMP/test.log"; exit 1; }
+          grep -E "Test Case .*(passed|failed)|Executed" "$RUNNER_TEMP/test.log" | tail -n 40
+          ls -la "$RUNNER_TEMP/screens"
+      - name: Publier les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: izimboa-pro-ios-screens-${{ github.run_number }}
+          path: ${{ runner.temp }}/screens
+          retention-days: 30
+      # Relecture d'une pull request sans télécharger l'archive : les captures réduites, en base64.
+      - name: Captures dans le journal
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          cd "$RUNNER_TEMP"
+          for f in screens/*.png; do
+            [ -f "$f" ] || continue
+            sips -s format jpeg -s formatOptions 70 --resampleWidth 560 "$f" --out "$RUNNER_TEMP/small.jpg" > /dev/null
+            echo "CAPTURE $f $(base64 -i "$RUNNER_TEMP/small.jpg" | tr -d '\n')"
+          done
+      - name: Déposer les captures dans play-uploads
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          set -e
+          cp -r "$RUNNER_TEMP/screens" /tmp/ios-pro-screens
+          git fetch origin play-uploads --depth 1
+          git checkout -f -B play-uploads origin/play-uploads
+          mkdir -p izimboa-pro-ios/screens
+          cp /tmp/ios-pro-screens/*.png izimboa-pro-ios/screens/
+          git add izimboa-pro-ios/screens
+          if git diff --cached --quiet; then echo "Captures inchangées."; exit 0; fi
+          git -c user.name="izimboa-ci" -c user.email="ci@izimboa.com" commit -m "Captures d'Izimboa Pro iPhone (run ${{ github.run_number }})"
+          git push origin play-uploads
+
+  # Relecture seulement : le plus petit écran, où un bouton ou un montant pourrait être coupé. En parallèle, pour ne pas attendre.
+  petit-ecran:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile/izimboa-pro-ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          # Téléchargement direct : Homebrew met dix minutes sur ces Mac.
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          echo "a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "iPhone 1[6-9]" | head -5
+      - name: Projet Xcode
+        run: xcodegen generate
+      - name: Parcours sur un petit iPhone (SE)
+        run: |
+          set -o pipefail
+          RUNTIME=$(xcrun simctl list runtimes available | grep -oE "com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+" | sort -V | tail -1)
+          DEVICE=$(xcrun simctl create "Petit iPhone" com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation "$RUNTIME")
+          # Simulateur prêt avant les tests : sinon le premier lancement tombe pendant son démarrage et échoue.
+          xcrun simctl boot "$DEVICE" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEVICE" -b | tail -n 3
+          mkdir -p "$RUNNER_TEMP/petit"
+          TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/petit" xcodebuild test \
+            -project IzimboaPro.xcodeproj -scheme IzimboaPro -destination "platform=iOS Simulator,id=$DEVICE" \
+            -only-testing:IzimboaProUITests/FlowTests/testLivraisonDuDebutALaFin \
+            -only-testing:IzimboaProUITests/FlowTests/testRefuserUneCourse \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/petit.log" 2>&1 || {
+              grep -E "error: |Test Case .* failed" "$RUNNER_TEMP/petit.log" | sort -u | head -40 || true; tail -n 40 "$RUNNER_TEMP/petit.log"; exit 1; }
+          grep -E "Test Case .*(passed|failed)" "$RUNNER_TEMP/petit.log"
+      # Relecture d'une pull request sans télécharger l'archive : les captures réduites, en base64.
+      - name: Captures dans le journal
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          cd "$RUNNER_TEMP"
+          for f in petit/*.png; do
+            [ -f "$f" ] || continue
+            sips -s format jpeg -s formatOptions 70 --resampleWidth 560 "$f" --out "$RUNNER_TEMP/small.jpg" > /dev/null
+            echo "CAPTURE $f $(base64 -i "$RUNNER_TEMP/small.jpg" | tr -d '\n')"
+          done
