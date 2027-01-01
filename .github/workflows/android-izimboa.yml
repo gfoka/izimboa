@@ -107,7 +107,7 @@ jobs:
           set -e
           cp -r mobile/izimboa-android/app/build/screens /tmp/screens
           git fetch origin play-uploads --depth 1
-          git checkout -B play-uploads origin/play-uploads
+          git checkout -f -B play-uploads origin/play-uploads
           mkdir -p izimboa-app/screens
           cp /tmp/screens/*.png izimboa-app/screens/
           git add izimboa-app/screens
