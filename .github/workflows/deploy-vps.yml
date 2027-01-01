@@ -21,6 +21,7 @@ env:
   VPS_HOST: 212.47.78.167
   VPS_USER: deploy
   VPS_DIR: /srv/izimboa
+  IMAGE: ghcr.io/gfoka/izimboa-api
 
 jobs:
   test-api:
@@ -51,6 +52,9 @@ jobs:
     needs: test-api
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -87,8 +91,31 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           cp infra/vps/known_hosts ~/.ssh/known_hosts
 
-      - name: Envoyer l'image de l'API sur le serveur
-        run: docker save izimboa-api:latest izimboa-api:${{ github.sha }} | gzip | ssh "$VPS_USER@$VPS_HOST" 'gunzip | docker load'
+      # Le serveur télécharge lui-même l'image, et seulement les couches qui changent : l'envoi direct depuis GitHub passait
+      # parfois sous 100 Ko/s. Le jeton, passé par l'entrée standard, n'est valable que le temps de cette tâche.
+      - name: Publier l'image de l'API (registre de GitHub)
+        timeout-minutes: 5
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          printf '%s' "$JETON" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag izimboa-api:latest "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:${{ github.sha }}"
+
+      - name: Télécharger l'image de l'API sur le serveur
+        timeout-minutes: 8
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          printf '%s' "$JETON" | ssh -o ServerAliveInterval=15 "$VPS_USER@$VPS_HOST" "
+            set -e
+            export DOCKER_CONFIG=\$(mktemp -d); trap 'rm -rf \$DOCKER_CONFIG' EXIT
+            docker login ghcr.io -u '${{ github.actor }}' --password-stdin
+            docker pull -q '$IMAGE:${{ github.sha }}'
+            docker tag '$IMAGE:${{ github.sha }}' izimboa-api:latest
+            docker tag '$IMAGE:${{ github.sha }}' 'izimboa-api:${{ github.sha }}'
+            docker rmi '$IMAGE:${{ github.sha }}' > /dev/null
+            rm -f '$VPS_DIR/.izimboa-api.tar.gz'"
 
       - name: Copier les fichiers sur le serveur
         run: |
