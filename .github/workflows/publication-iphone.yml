@@ -169,4 +169,6 @@ jobs:
           APPSTORE_REVIEW_EMAIL: ${{ secrets.APPSTORE_REVIEW_EMAIL }}
           APPSTORE_DEMO_USER: ${{ secrets.APPSTORE_DEMO_USER }}
           APPSTORE_DEMO_PASSWORD: ${{ secrets.APPSTORE_DEMO_PASSWORD }}
+          APPSTORE_DEMO_PRO_USER: ${{ secrets.APPSTORE_DEMO_PRO_USER }}
+          APPSTORE_DEMO_PRO_PASSWORD: ${{ secrets.APPSTORE_DEMO_PRO_PASSWORD }}
         run: bundle exec fastlane ios publier "application:$APPLICATION" "version:$VERSION" "captures:$CAPTURES"

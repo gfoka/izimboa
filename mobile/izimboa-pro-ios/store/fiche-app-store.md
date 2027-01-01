@@ -11,10 +11,11 @@ autres données de diagnostic (modèle du téléphone, version, réglage de la l
 
 ## Informations pour l'examen d'Apple
 
-Prévoir un **compte livreur de démonstration déjà activé** (e-mail + mot de passe) et l'indiquer dans « Informations de connexion ».
+Prévoir un **compte livreur de démonstration déjà activé** (e-mail + mot de passe) et le ranger avec `cles.sh` (secrets
+`APPSTORE_DEMO_PRO_…`) : l'envoi remplit « Informations de connexion ».
 Notes à l'examinateur :
-« Izimboa Pro est réservée aux livreurs et chauffeurs d'Izimboa au Cameroun. Connexion : choisir “Autre méthode”, puis l'e-mail et le
-mot de passe ci-dessus. La localisation en arrière-plan sert à proposer les courses proches et à montrer l'arrivée du livreur au
+« Izimboa Pro est réservée aux livreurs et chauffeurs d'Izimboa au Cameroun. Connexion : choisir « Utiliser e-mail et mot de passe », puis l'e-mail
+et le mot de passe ci-dessus. La localisation en arrière-plan sert à proposer les courses proches et à montrer l'arrivée du livreur au
 client ; elle démarre quand le livreur touche “Passer en ligne” et s'arrête quand il passe hors ligne. »
 
 Apple demande souvent une vidéo de la localisation en arrière-plan sur un vrai iPhone : passer en ligne, éteindre l'écran, recevoir une course.

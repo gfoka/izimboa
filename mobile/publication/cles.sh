@@ -121,6 +121,18 @@ else
       printf '%s' "$DEMO_MDP" | ranger APPSTORE_DEMO_PASSWORD
     fi
   fi
+  if [ "$COPIE" = non ]; then
+    read -r -p "   E-mail du compte livreur de démonstration, pour Izimboa Pro (Entrée pour passer) : " DEMO
+    if [ -n "$DEMO" ]; then
+      read -r -s -p "   Son mot de passe (rien ne s'affiche) : " DEMO_MDP; echo
+      if [ -z "$DEMO_MDP" ]; then
+        echo "   Mot de passe vide : rien n'est envoyé."
+      else
+        printf '%s' "$DEMO" | ranger APPSTORE_DEMO_PRO_USER
+        printf '%s' "$DEMO_MDP" | ranger APPSTORE_DEMO_PRO_PASSWORD
+      fi
+    fi
+  fi
 fi
 
 for depot in "${DEPOTS[@]}"; do echo; echo "Secrets présents dans $depot :"; gh secret list -R "$depot"; done
