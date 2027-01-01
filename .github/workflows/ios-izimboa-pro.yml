@@ -39,7 +39,7 @@ jobs:
       - name: Outils
         run: |
           # Téléchargement direct : Homebrew met dix minutes sur ces Mac.
-          curl -sSfL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
           echo "a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
@@ -89,7 +89,7 @@ jobs:
           set -e
           cp -r "$RUNNER_TEMP/screens" /tmp/ios-pro-screens
           git fetch origin play-uploads --depth 1
-          git checkout -B play-uploads origin/play-uploads
+          git checkout -f -B play-uploads origin/play-uploads
           mkdir -p izimboa-pro-ios/screens
           cp /tmp/ios-pro-screens/*.png izimboa-pro-ios/screens/
           git add izimboa-pro-ios/screens
@@ -110,7 +110,7 @@ jobs:
       - name: Outils
         run: |
           # Téléchargement direct : Homebrew met dix minutes sur ces Mac.
-          curl -sSfL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
           echo "a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"

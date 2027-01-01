@@ -34,7 +34,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Outils
         run: |
-          brew install xcodegen
+          # Téléchargement direct : Homebrew recompile l'outil sur ces Mac, c'est long et cela échoue parfois.
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          echo "a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
           xcodebuild -version
           xcrun simctl list devices available | grep -E "iPhone 1[6-9]" | head -5
       - name: Projet Xcode
@@ -99,7 +103,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Projet Xcode
-        run: brew install xcodegen && xcodegen generate
+        run: |
+          # Téléchargement direct : Homebrew recompile l'outil sur ces Mac, c'est long et cela échoue parfois.
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          echo "a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
       - name: Captures sur un petit iPhone
         run: |
           DEVICE=$(xcrun simctl list devices available | grep -oE "iPhone (SE \(3rd generation\)|1[6-9]e)" | sort -r | head -1)
