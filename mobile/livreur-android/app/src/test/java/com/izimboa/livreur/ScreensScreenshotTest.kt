@@ -2,9 +2,12 @@ package com.izimboa.livreur
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.izimboa.livreur.data.Delivery
+import com.izimboa.livreur.data.MyFile
 import com.izimboa.livreur.data.Offer
 import com.izimboa.livreur.data.OfferDelivery
 import com.izimboa.livreur.data.Pricing
@@ -25,6 +28,11 @@ import com.izimboa.livreur.ui.RideScreen
 import com.izimboa.livreur.domain.Status
 import com.izimboa.livreur.ui.DeliveryScreen
 import com.izimboa.livreur.ui.NotCourierScreen
+import com.izimboa.livreur.ui.CourierFileScreen
+import com.izimboa.livreur.ui.DocumentStep
+import com.izimboa.livreur.ui.FileActions
+import com.izimboa.livreur.ui.FileReminder
+import com.izimboa.livreur.ui.GpsStatus
 import com.izimboa.livreur.ui.HomeScreen
 import com.izimboa.livreur.ui.IzimboaTheme
 import com.izimboa.livreur.ui.LoginScreen
@@ -60,7 +68,9 @@ class ScreensScreenshotTest {
     @Test fun connexion() = shot("1-connexion") { LoginScreen(onLogin = {}, message = null) }
     @Test fun nonActive() = shot("1b-non-active") { NotCourierScreen(name = null, onLogout = {}, onRetry = {}, phone = "+237699123456") }
     @Test fun horsLigne() = shot("2-hors-ligne") { HomeScreen("Jean", false, false, null, {}, {}, {}) }
-    @Test fun enLigne() = shot("3-en-ligne") { HomeScreen("Jean", true, false, null, {}, {}, {}) }
+    @Test fun enLigne() = shot("3-en-ligne") { HomeScreen("Jean", true, false, null, {}, {}, {}, gps = position()) }
+
+    private fun position() = System.currentTimeMillis().let { GpsStatus(true, it - 4000, it - 6000, null) }
 
     @Test fun course() = shot("4-course-proposee") {
         OfferScreen(
@@ -102,5 +112,41 @@ class ScreensScreenshotTest {
     }
     @Test fun inviteChauffeur() = shot("2b-hors-ligne-chauffeur") {
         HomeScreen("Jean", false, false, null, {}, {}, {}, reminder = { DriverReminder(profile("NONE")) {} })
+    }
+
+    // Dossier du livreur
+    private val file = MyFile("DRAFT", firstName = "Jean", lastName = "Mbarga", documents = listOf(doc("CNI", "Carte d'identité", "MISSING")),
+        complete = false, canWork = false)
+    private val fileActions = FileActions({ _, _, _ -> true }, { _, _, _, _ -> true }, { true }, {}, {}, {})
+    @Test fun dossier() = shot("13-dossier") { CourierFileScreen(file, false, null, fileActions, null) }
+    @Test fun dossierEnvoye() = shot("14-dossier-envoye") { CourierFileScreen(file.copy(status = "PENDING"), false, null, fileActions, null) }
+    @Test fun document() = shot("15-document") { DocumentStep(documents[0], false, null, {}, {}, { _, _, _ -> }) }
+
+    // Écrans ouverts par un appui
+    @Test fun codeClient() = tap("16-code", "Arrivé : saisir le code") { DeliveryScreen(delivery.copy(status = Status.IN_TRANSIT), false, null, {}, {}, {}, {}, {}, {}, {}, {}) }
+    @Test fun probleme() = tap("17-probleme", "Signaler un problème") { DeliveryScreen(delivery.copy(status = Status.IN_TRANSIT), false, null, {}, {}, {}, {}, {}, {}, {}, {}) }
+    @Test fun clientAbsent() = tap("18-client-absent", "Signaler un problème") { RideScreen(ride.copy(status = "ARRIVED"), false, null, rideActions) }
+    @Test fun vehicule() = tap("19-vehicule", "Votre véhicule") {
+        DriverFileScreen(profile("NONE"), documents, true, false, null, DriverActions({ _, _, _, _ -> true }, { true }, {}), {}, {})
+    }
+
+    // Petit téléphone (5 pouces) avec un texte agrandi dans les réglages : tout doit rester lisible et accessible.
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.15f) fun petitEnLigne() = shot("20-petit-en-ligne") { HomeScreen("Jean", true, false, null, {}, {}, {}, gps = position()) }
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.15f) fun petitHorsLigne() = shot("21-petit-hors-ligne") {
+        HomeScreen("Jean", false, false, null, {}, {}, {}, reminder = { FileReminder(file) {}; DriverReminder(profile("NONE")) {} })
+    }
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.15f) fun petitCourse() = shot("22-petit-course") {
+        OfferScreen(
+            Offer("o1", 8, 450, 12975, OfferDelivery("d1", "IZ-7K3P9Q", true, 4.05, 9.76, "Rue Joss, Akwa",
+                "Face à la pharmacie du Port", "Bonamoussadi, carrefour Kotto", "Derrière la boulangerie", 6200, 1500, 15000)),
+            receivedAt = System.currentTimeMillis(), busy = false, onAccept = {}, onDecline = {}, onExpired = {},
+        )
+    }
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.15f) fun petitCode() = tap("23-petit-code", "Arrivé : saisir le code") { DeliveryScreen(delivery.copy(status = Status.IN_TRANSIT), false, null, {}, {}, {}, {}, {}, {}, {}, {}) }
+
+    private fun tap(name: String, on: String, content: @Composable () -> Unit) {
+        compose.setContent { IzimboaTheme(content) }
+        compose.onNodeWithText(on).performClick()
+        compose.onRoot().captureRoboImage("build/screens/$name.png")
     }
 }

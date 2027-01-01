@@ -1,7 +1,9 @@
 package com.izimboa.app
 
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -12,9 +14,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -79,7 +82,8 @@ sealed interface Route {
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        // Fonds clairs partout : icônes de la barre d'état toujours foncées, même si le téléphone est en thème sombre.
+        enableEdgeToEdge(SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT), SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT))
         super.onCreate(savedInstanceState)
         val app = application as App
         setContent { IzimboaTheme { Root(app) } }
@@ -181,11 +185,13 @@ private fun Root(app: App) {
             }
         }
         if (tabs) {
+            HorizontalDivider(color = Brand.Line)
             NavigationBar(containerColor = Color.White) {
-                val colors = NavigationBarItemDefaults.colors(selectedIconColor = Brand.Navy, selectedTextColor = Brand.Navy, indicatorColor = Brand.SunSoft)
-                NavigationBarItem(route == Route.Home, { tab(Route.Home) }, { Icon(Icons.Filled.Home, null) }, label = { Text("Accueil") }, colors = colors)
-                NavigationBarItem(route == Route.Deliveries, { tab(Route.Deliveries) }, { Icon(Icons.Filled.Inventory2, null) }, label = { Text("Mes envois") }, colors = colors)
-                NavigationBarItem(route == Route.Account, { tab(Route.Account) }, { Icon(Icons.Filled.Person, null) }, label = { Text("Compte") }, colors = colors)
+                val colors = NavigationBarItemDefaults.colors(selectedIconColor = Brand.Navy, selectedTextColor = Brand.Navy, indicatorColor = Brand.SunSoft,
+                    unselectedIconColor = Brand.Slate, unselectedTextColor = Brand.Slate)
+                NavigationBarItem(route == Route.Home, { tab(Route.Home) }, { Icon(Icons.Rounded.Home, null) }, label = { Text("Accueil") }, colors = colors)
+                NavigationBarItem(route == Route.Deliveries, { tab(Route.Deliveries) }, { Icon(Icons.Rounded.Inventory2, null) }, label = { Text("Mes envois") }, colors = colors)
+                NavigationBarItem(route == Route.Account, { tab(Route.Account) }, { Icon(Icons.Rounded.Person, null) }, label = { Text("Compte") }, colors = colors)
             }
         }
     }

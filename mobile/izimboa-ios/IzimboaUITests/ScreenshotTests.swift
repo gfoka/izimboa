@@ -4,10 +4,14 @@ import XCTest
 final class ScreenshotTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
-    private func shot(_ screen: String, _ name: String, wait: TimeInterval = 4) {
+    private func shot(_ screen: String, _ name: String, wait: TimeInterval = 4, largeText: Bool = false) {
         let app = XCUIApplication()
         app.launchArguments = ["-demoScreen", screen]
+        // Taille de texte agrandie dans les réglages : rien ne doit être coupé.
+        if largeText { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"] }
         app.launch()
+        // Sur une machine lente, l'application met parfois plus de temps à s'afficher que le délai ci-dessous.
+        XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 180), "Écran vide : \(screen)")
         sleep(UInt32(wait))
         let image = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: image)
@@ -35,4 +39,10 @@ final class ScreenshotTests: XCTestCase {
     func test5hMesVoitures() { shot("myCars", "5h-mes-voitures") }
     func test6Compte() { shot("account", "6-compte") }
     func test7Connexion() { shot("login", "7-connexion") }
+    func test8Bientot() { shot("soon", "8-bientot") }
+    func test9TexteAgrandi() {
+        shot("home", "9-texte-agrandi-accueil", largeText: true)
+        shot("ride", "9-texte-agrandi-trajet", wait: 6, largeText: true)
+        shot("newRide", "9-texte-agrandi-commande", largeText: true)
+    }
 }

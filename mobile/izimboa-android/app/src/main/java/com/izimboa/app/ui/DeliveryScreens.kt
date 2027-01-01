@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,8 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,19 +71,13 @@ fun DeliveriesScreen(api: Api, onOpen: (String) -> Unit, onNew: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Brand.Cloud)) {
         ScreenHeader("Mes envois", onBack = null)
         PullToRefreshBox(isRefreshing = refreshing, onRefresh = { scope.launch { refreshing = true; load(); refreshing = false } }, modifier = Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 error?.let { item { Box(Modifier.padding(vertical = 12.dp)) { Banner(it) { error = null } } } }
                 val l = list
                 when {
-                    l == null -> item { Text("Chargement…", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate, modifier = Modifier.padding(vertical = 24.dp)) }
+                    l == null -> item { Loading() }
                     l.isEmpty() -> item {
-                        Column(Modifier.padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Aucun envoi pour l'instant", style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
-                            Gap(8)
-                            Text("Votre premier colis part en quelques minutes.", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
-                            Gap(20)
-                            BigButton("Envoyer un colis", onClick = onNew)
-                        }
+                        EmptyState(Icons.Rounded.Inventory2, "Aucun envoi pour l'instant", "Votre premier colis part en quelques minutes.") { BigButton("Envoyer un colis", onClick = onNew) }
                     }
                     else -> items(l, key = { it.id }) { d -> DeliveryRow(d) { onOpen(d.id) } }
                 }
@@ -92,12 +89,10 @@ fun DeliveriesScreen(api: Api, onOpen: (String) -> Unit, onNew: () -> Unit) {
 /** Suivi d'un envoi : étapes, livreur en direct sur la carte, code de remise, prix, annulation. */
 @Composable
 fun DeliveryScreen(api: Api, id: String, justCreated: Boolean, onBack: () -> Unit) {
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var d by remember { mutableStateOf<Delivery?>(null) }
     var courier by remember { mutableStateOf<LivePosition?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    var confirmCancel by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
     // Actualisation : toutes les 10 s tant que la livraison est en cours (position du livreur comprise).
@@ -120,7 +115,7 @@ fun DeliveryScreen(api: Api, id: String, justCreated: Boolean, onBack: () -> Uni
         val x = d
         if (x == null) {
             Box(Modifier.fillMaxSize().padding(16.dp)) {
-                if (error != null) Banner(error!!) else Text("Chargement…", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
+                if (error != null) Banner(error!!) else Loading()
             }
             return@Column
         }
@@ -131,74 +126,72 @@ fun DeliveryScreen(api: Api, id: String, justCreated: Boolean, onBack: () -> Uni
                 courier?.let { add(MapPin(LatLng(it.lat, it.lng), Brand.Go.toArgb(), "Livreur")) }
             }
             TrackingMap(pins, Modifier.fillMaxWidth().height(230.dp))
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                if (justCreated) Banner("Livraison commandée. Nous cherchons le livreur le plus proche, et votre destinataire reçoit le suivi sur WhatsApp.", error = false)
-                error?.let { Banner(it) { error = null } }
-                Card {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(Statuses.of(x.status), style = MaterialTheme.typography.titleLarge, color = Brand.Navy, modifier = Modifier.weight(1f))
-                        if (courier != null) Pill("Livreur en direct", Brand.GoSoft, Brand.Go)
-                    }
-                    Progress(x.status)
-                    x.timeline.lastOrNull()?.let { Text("Mis à jour à ${formatTime(it.at)}", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate) }
+            DeliveryDetails(x, live = courier != null, justCreated = justCreated, busy = busy, error = error, onDismiss = { error = null }, onCancel = {
+                scope.launch {
+                    busy = true
+                    try { d = api.cancel(x.id) } catch (e: ApiException) { error = e.message }
+                    busy = false
                 }
-                if (!x.handoverCode.isNullOrBlank() && x.status !in Statuses.final) {
-                    Card(color = Brand.Navy) {
-                        Text("Code de remise", style = MaterialTheme.typography.titleMedium, color = Color.White)
-                        Text(x.handoverCode.toCharArray().joinToString(" "), color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Black)
-                        Text("Le destinataire le donne au livreur à la remise. Il l'a reçu sur WhatsApp ; ne le donnez qu'à lui.",
-                            style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
-                    }
-                }
-                Card {
-                    StopLine("Ramassage", x.pickup.address, x.pickup.landmark, Brand.Navy)
-                    StopLine("Livraison", x.dropoff.address, x.dropoff.landmark, Services.Parcel)
-                    Text(listOfNotNull(x.recipientName, formatPhone(x.recipientPhone).ifBlank { null }).joinToString(" · "),
-                        style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
-                    x.packageDescription?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Brand.Slate) }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        x.recipientPhone?.let { phone ->
-                            TextButton(onClick = { dial(context, phone) }) {
-                                Icon(Icons.Filled.Call, contentDescription = null, modifier = Modifier.size(18.dp)); Box(Modifier.width(6.dp)); Text("Appeler le destinataire")
-                            }
-                        }
-                        x.trackingUrl?.let { url ->
-                            TextButton(onClick = { share(context, x, url) }) {
-                                Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp)); Box(Modifier.width(6.dp)); Text("Envoyer le suivi")
-                            }
-                        }
-                    }
-                }
-                Card {
-                    SectionTitle("Prix")
-                    PriceLine("Course", fcfa(x.pricing.basePrice))
-                    if (x.pricing.expressSurcharge > 0) PriceLine("Express", fcfa(x.pricing.expressSurcharge))
-                    if (x.pricing.codCommission > 0) PriceLine("Commission sur l'encaissement", fcfa(x.pricing.codCommission))
-                    PriceLine("Frais Izimboa", fcfa(x.pricing.totalFee), strong = true)
-                    if (x.pricing.codAmount > 0) PriceLine("À encaisser auprès du destinataire", fcfa(x.pricing.codAmount))
-                }
-                if (x.status in Statuses.cancellable) {
-                    if (confirmCancel) {
-                        Card(color = Brand.StopSoft) {
-                            Text("Annuler cette livraison ? C'est gratuit tant que le colis n'est pas ramassé.", style = MaterialTheme.typography.bodyLarge, color = Brand.Stop)
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                SecondaryButton("Garder", { confirmCancel = false }, Modifier.weight(1f))
-                                BigButton("Annuler", color = Brand.Stop, contentColor = Color.White, loading = busy, modifier = Modifier.weight(1f), onClick = {
-                                    scope.launch {
-                                        busy = true
-                                        try { d = api.cancel(x.id); confirmCancel = false } catch (e: ApiException) { error = e.message }
-                                        busy = false
-                                    }
-                                })
-                            }
-                        }
-                    } else {
-                        SecondaryButton("Annuler la livraison", { confirmCancel = true }, color = Brand.Stop)
-                    }
-                }
-                Gap(8)
+            })
+        }
+    }
+}
+
+/** Tout ce qui est sous la carte : état, code, adresses, prix, annulation. */
+@Composable
+fun DeliveryDetails(x: Delivery, live: Boolean, justCreated: Boolean, busy: Boolean, error: String?, onDismiss: () -> Unit, onCancel: () -> Unit) {
+    val context = LocalContext.current
+    var confirmCancel by remember { mutableStateOf(false) }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (justCreated) Banner("Livraison commandée. Nous cherchons le livreur le plus proche, et votre destinataire reçoit le suivi sur WhatsApp.", error = false)
+        error?.let { Banner(it, onClose = onDismiss) }
+        Card {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(Statuses.of(x.status), style = MaterialTheme.typography.titleLarge, color = Brand.Navy, modifier = Modifier.weight(1f))
+                if (live) Pill("En direct", Brand.GoSoft, Brand.Go, dot = true)
+            }
+            Progress(x.status)
+            x.timeline.lastOrNull()?.let { Text("Mis à jour à ${formatTime(it.at)}", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate) }
+        }
+        if (!x.handoverCode.isNullOrBlank() && x.status !in Statuses.final) {
+            CodeCard("Code de remise", x.handoverCode, "Le destinataire le donne au livreur à la remise. Il l'a reçu sur WhatsApp ; ne le donnez qu'à lui.")
+        }
+        Card {
+            RouteLine(listOf(
+                RouteStop("Ramassage", x.pickup.address ?: "", x.pickup.landmark, Brand.Navy),
+                RouteStop("Livraison", x.dropoff.address ?: "", x.dropoff.landmark, Services.Parcel),
+            ))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Brand.Line))
+            Text(listOfNotNull(x.recipientName, formatPhone(x.recipientPhone).ifBlank { null }).joinToString(" · "),
+                style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
+            x.packageDescription?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Brand.Slate) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                x.recipientPhone?.let { phone -> SecondaryButton("Appeler", { dial(context, phone) }, Modifier.weight(1f), icon = Icons.Rounded.Call) }
+                x.trackingUrl?.let { url -> SecondaryButton("Suivi", { share(context, x, url) }, Modifier.weight(1f), icon = Icons.Rounded.Share) }
             }
         }
+        Card {
+            SectionTitle("Prix", icon = Icons.Rounded.Payments)
+            PriceLine("Course", fcfa(x.pricing.basePrice))
+            if (x.pricing.expressSurcharge > 0) PriceLine("Express", fcfa(x.pricing.expressSurcharge))
+            if (x.pricing.codCommission > 0) PriceLine("Commission sur l'encaissement", fcfa(x.pricing.codCommission))
+            PriceLine("Frais Izimboa", fcfa(x.pricing.totalFee), strong = true)
+            if (x.pricing.codAmount > 0) PriceLine("À encaisser auprès du destinataire", fcfa(x.pricing.codAmount))
+        }
+        if (x.status in Statuses.cancellable) {
+            if (confirmCancel) {
+                Card(color = Brand.StopSoft) {
+                    Text("Annuler cette livraison ? C'est gratuit tant que le colis n'est pas ramassé.", style = MaterialTheme.typography.bodyLarge, color = Brand.Stop)
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SecondaryButton("Garder", { confirmCancel = false }, Modifier.weight(1f))
+                        BigButton("Annuler", onCancel, Modifier.weight(1f), color = Brand.Stop, contentColor = Color.White, loading = busy)
+                    }
+                }
+            } else {
+                SecondaryButton("Annuler la livraison", { confirmCancel = true }, color = Brand.Stop)
+            }
+        }
+        Gap(8)
     }
 }
 
@@ -214,16 +207,7 @@ private fun Progress(status: String) {
 }
 
 @Composable
-internal fun StopLine(label: String, address: String?, landmark: String?, color: Color) {
-    Row(verticalAlignment = Alignment.Top) {
-        Box(Modifier.padding(top = 6.dp)) { Dot(color, 12) }
-        Column(Modifier.padding(start = 10.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
-            Text(address ?: "", style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
-            landmark?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Brand.Slate) }
-        }
-    }
-}
+internal fun StopLine(label: String, address: String?, detail: String?, color: Color) = RouteLine(listOf(RouteStop(label, address ?: "", detail, color)))
 
 internal fun dial(context: Context, phone: String) {
     runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.filter { it.isDigit() || it == '+' }))) }

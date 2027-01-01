@@ -69,4 +69,11 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(r.label, "Aucun chauffeur disponible")
         XCTAssertEqual(distanceText(r.distanceMeters), "4,2 km")
     }
+
+    /// Une police absente ne provoque aucune erreur : iOS affiche la sienne à la place, sans prévenir.
+    func testFontsAreEmbedded() {
+        for name in ["Outfit-SemiBold", "Outfit-Bold", "Outfit-ExtraBold", "Inter-Regular", "Inter-Medium", "Inter-SemiBold", "Inter-Bold"] {
+            XCTAssertNotNil(UIFont(name: name, size: 17), name)
+        }
+    }
 }

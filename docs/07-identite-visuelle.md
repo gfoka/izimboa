@@ -28,3 +28,14 @@
 ## Typographie
 - **Outfit** : titres et logo
 - **Inter** : textes et interfaces
+
+## Applications mobiles (Android et iPhone)
+Les mêmes règles partout : Izimboa Pro, Izimboa Android, Izimboa iPhone (`ui/Theme.kt`, `ui/Components.kt`, `UI/Theme.swift`).
+- **Polices embarquées** (licence OFL, `mobile/licences/`) : Outfit pour les titres, montants et boutons ; Inter pour les textes.
+- **Jamais de texte orange `#F28C28` sur fond clair** (illisible au soleil) : utiliser `#9A4A00`. L'orange sert aux boutons, avec un texte bleu nuit.
+- **Bouton principal** : orange, pleine largeur, 60 points de haut au moins, en bas de l'écran. Désactivé : gris. Vert pour accepter, rouge pour annuler.
+- **Cartes** : fond blanc, coins de 24, bord fin `#E1E7EF`, sans ombre (une ombre disparaît en plein soleil).
+- **Icône dans un carré teinté** devant chaque ligne importante ; Course en bleu `#2F6FED`, Colis en orange `#E0640E`, Manger en rouge `#D9344E`.
+- **Phrases normales**, pas de texte tout en majuscules.
+- **Code à 4 chiffres** : une case par chiffre, sur fond bleu nuit.
+- Chaque écran doit tenir sur un téléphone de 5 pouces avec un texte agrandi.

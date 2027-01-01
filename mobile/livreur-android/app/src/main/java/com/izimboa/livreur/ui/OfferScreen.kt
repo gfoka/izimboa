@@ -9,9 +9,12 @@ import android.os.VibratorManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,14 +22,16 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.TwoWheeler
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.TwoWheeler
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,8 +49,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.izimboa.livreur.data.Offer
 import com.izimboa.livreur.domain.distance
 import com.izimboa.livreur.domain.fcfa
@@ -68,46 +73,96 @@ fun OfferScreen(offer: Offer, receivedAt: Long, busy: Boolean, onAccept: () -> U
     Ring(offer.offerId)
 
     val d = offer.delivery
-    Column(Modifier.fillMaxSize().background(Brand.Navy).statusBarsPadding().navigationBarsPadding().padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("NOUVELLE COURSE", style = MaterialTheme.typography.titleMedium, color = Brand.Sun)
-                if (d.express) {
-                    Spacer(Modifier.height(6.dp))
-                    Pill("EXPRESS", Brand.Sun, Brand.Navy)
-                }
+    OfferLayout(
+        title = "Nouvelle course", badge = if (d.express) "Express" else null, left = left, total = offer.secondsLeft,
+        earning = offer.courierEarning, vehicle = Icons.Rounded.TwoWheeler,
+        toPickup = distance(offer.distanceToPickupMeters) to "jusqu'au colis", trip = distance(d.distanceMeters) to "de course",
+        stops = listOf(
+            RouteStop("Ramassage", d.pickupAddress, d.pickupLandmark, Brand.Sun),
+            RouteStop("Livraison", d.dropoffAddress, d.dropoffLandmark, Color.White),
+        ),
+        cash = d.codAmount, busy = busy, onAccept = onAccept, onDecline = onDecline,
+    )
+}
+
+/** Proposition d'un colis ou d'un passager : même écran, pour décider en deux secondes. */
+@Composable
+internal fun OfferLayout(
+    title: String, badge: String?, left: Int, total: Int, earning: Long, vehicle: ImageVector,
+    toPickup: Pair<String, String>, trip: Pair<String, String>, stops: List<RouteStop>, cash: Long,
+    busy: Boolean, onAccept: () -> Unit, onDecline: () -> Unit,
+) {
+    SystemBars(darkTop = true)
+    BoxWithConstraints(Modifier.fillMaxSize().background(Brand.Navy).statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 14.dp)) {
+    // Petit téléphone : tout est resserré pour que le gain et les deux adresses se lisent sans défiler.
+    val small = maxHeight < 720.dp
+    Column {
+        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(title, style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                if (badge != null) Pill(badge, Brand.Sun, Brand.Navy)
             }
-            Countdown(left, offer.secondsLeft.coerceAtLeast(1))
+            Countdown(left, total.coerceAtLeast(1))
         }
-
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Spacer(Modifier.height(8.dp))
-            Text("Vous gagnez", style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.8f))
-            Text(fcfa(offer.courierEarning), style = MaterialTheme.typography.displayLarge, color = Color.White)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Fact(Icons.Filled.TwoWheeler, "${distance(offer.distanceToPickupMeters)} jusqu'au colis")
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(if (small) 8.dp else 12.dp)) {
+            Column(Modifier.padding(horizontal = 4.dp).padding(top = if (small) 2.dp else 14.dp, bottom = if (small) 0.dp else 4.dp)) {
+                Text("Vous gagnez", style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.8f))
+                // Le montant tient toujours sur une ligne, même à cinq chiffres sur un petit téléphone.
+                BasicText(fcfa(earning), style = MaterialTheme.typography.displayLarge.copy(color = Brand.Sun), maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 34.sp, maxFontSize = if (small) 42.sp else 58.sp))
             }
-            Fact(Icons.Filled.Place, "Course de ${distance(d.distanceMeters)}")
-
-            Stop("RAMASSAGE", d.pickupAddress, d.pickupLandmark, Brand.Sun)
-            Stop("LIVRAISON", d.dropoffAddress, d.dropoffLandmark, Color.White)
-
-            if (d.codAmount > 0) {
-                Row(
-                    Modifier.fillMaxWidth().background(Brand.SunSoft, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Filled.Payments, contentDescription = null, tint = Brand.Navy, modifier = Modifier.size(28.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text("À encaisser : ${fcfa(d.codAmount)}", style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
-                }
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Metric(vehicle, toPickup.first, toPickup.second, small, Modifier.weight(1f))
+                Metric(Icons.Rounded.Route, trip.first, trip.second, small, Modifier.weight(1f))
             }
+            Box(Modifier.fillMaxWidth().background(Brand.Navy2, RoundedCornerShape(24.dp)).padding(if (small) 14.dp else 20.dp)) { RouteLine(stops, onDark = true) }
+            if (cash > 0) CashCard("À encaisser à la livraison", cash)
         }
+        Spacer(Modifier.height(if (small) 10.dp else 14.dp))
+        val accept = @Composable { m: Modifier -> BigButton("Accepter", onAccept, m, color = Brand.GoOnDark, contentColor = Color.White, icon = Icons.Rounded.Check, loading = busy) }
+        val decline = @Composable { m: Modifier -> SecondaryButton("Refuser", onDecline, m, color = Color.White, enabled = !busy) }
+        if (small) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            decline(Modifier.weight(0.75f).height(72.dp))
+            accept(Modifier.weight(1.25f))
+        } else {
+            accept(Modifier)
+            Spacer(Modifier.height(10.dp))
+            decline(Modifier)
+        }
+    }
+    }
+}
 
-        Spacer(Modifier.height(12.dp))
-        BigButton("ACCEPTER", onAccept, color = Brand.Go, contentColor = Color.White, icon = Icons.Filled.Check, loading = busy)
-        Spacer(Modifier.height(10.dp))
-        SecondaryButton("Refuser", onDecline, color = Color.White, enabled = !busy)
+@Composable
+private fun Metric(icon: ImageVector, value: String, label: String, small: Boolean, modifier: Modifier) {
+    val box = modifier.fillMaxHeight().background(Brand.Navy2, RoundedCornerShape(if (small) 18.dp else 24.dp))
+    if (small) Row(box.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = Brand.Sun, modifier = Modifier.size(24.dp))
+        Column(Modifier.padding(start = 10.dp)) {
+            Text(value, style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f))
+        }
+    } else Column(box.padding(horizontal = 18.dp, vertical = 16.dp)) {
+        Icon(icon, contentDescription = null, tint = Brand.Sun, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.height(8.dp))
+        Text(value, style = MaterialTheme.typography.headlineMedium, color = Color.White)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f))
+    }
+}
+
+/** Argent liquide à prendre au client : toujours la même carte, pour la reconnaître d'un coup d'œil. */
+@Composable
+internal fun CashCard(label: String, amount: Long, detail: String? = null) {
+    Row(
+        Modifier.fillMaxWidth().background(Brand.SunSoft, RoundedCornerShape(24.dp)).padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconTile(Icons.Rounded.Payments, tint = Brand.Navy, background = Brand.Sun, size = 52.dp)
+        Column(Modifier.padding(start = 16.dp)) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = Brand.SunText)
+            Text(fcfa(amount), style = MaterialTheme.typography.headlineLarge, color = Brand.Navy)
+            if (detail != null) Text(detail, style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
+        }
     }
 }
 
@@ -119,32 +174,10 @@ internal fun Countdown(left: Int, total: Int) {
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(76.dp)) {
         CircularProgressIndicator(
             progress = { left / total.toFloat() },
-            modifier = Modifier.size(76.dp), color = if (left <= 10) Brand.Stop else Brand.Sun,
-            trackColor = Color.White.copy(alpha = 0.15f), strokeWidth = 7.dp,
+            modifier = Modifier.size(76.dp), color = if (left <= 10) Brand.StopOnDark else Brand.Sun,
+            trackColor = Brand.Navy2, strokeWidth = 7.dp,
         )
         Text("$left", style = MaterialTheme.typography.headlineMedium, color = Color.White)
-    }
-}
-
-@Composable
-internal fun Fact(icon: ImageVector, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = Brand.Sun, modifier = Modifier.size(26.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(text, style = MaterialTheme.typography.titleMedium, color = Color.White)
-    }
-}
-
-@Composable
-internal fun Stop(label: String, address: String, landmark: String?, dot: Color) {
-    Row {
-        Box(Modifier.padding(top = 6.dp).size(14.dp).background(dot, androidx.compose.foundation.shape.CircleShape))
-        Spacer(Modifier.width(12.dp))
-        Column {
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.65f))
-            Text(address, style = MaterialTheme.typography.titleLarge, color = Color.White)
-            if (landmark != null) Text(landmark, style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.85f))
-        }
     }
 }
 

@@ -49,16 +49,28 @@ jobs:
           set -o pipefail
           DEVICE=$(xcrun simctl list devices available | grep -oE "iPhone 1[6-9] Pro Max" | sort -r | head -1)
           echo "Simulateur : $DEVICE"
+          # Simulateur prêt avant les tests : sinon le premier lancement tombe pendant son démarrage et échoue sur une machine lente.
+          xcrun simctl boot "$DEVICE" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEVICE" -b | tail -n 3
           mkdir -p "$RUNNER_TEMP/screens"
           TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/screens" xcodebuild test \
             -project Izimboa.xcodeproj -scheme Izimboa \
             -destination "platform=iOS Simulator,name=$DEVICE" \
             -resultBundlePath "$RUNNER_TEMP/Izimboa.xcresult" \
             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/test.log" 2>&1 || {
-              grep -E " error: |error: |Test Case .* failed|XCTAssert" "$RUNNER_TEMP/test.log" | sort -u | head -80
+              grep -E " error: |error: |Test Case .* failed|XCTAssert" "$RUNNER_TEMP/test.log" | sort -u | head -80 || true
               tail -n 60 "$RUNNER_TEMP/test.log"; exit 1; }
           grep -E "Test Case .*(passed|failed)|Executed" "$RUNNER_TEMP/test.log" | tail -n 40
           ls -la "$RUNNER_TEMP/screens"
+      - name: Captures réduites dans le journal
+        # Relecture sans télécharger l'artefact : chaque image en JPEG, encodée en base64.
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          for f in "$RUNNER_TEMP/screens"/*.png; do
+            [ -f "$f" ] || continue
+            sips -Z 1100 -s format jpeg -s formatOptions 55 "$f" --out "$RUNNER_TEMP/apercu.jpg" > /dev/null
+            echo "CAPTURE $(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/apercu.jpg" | tr -d '\n')"
+          done
       - name: Publier les captures
         if: always()
         uses: actions/upload-artifact@v4
@@ -80,6 +92,53 @@ jobs:
           if git diff --cached --quiet; then echo "Captures inchangées."; exit 0; fi
           git -c user.name="izimboa-ci" -c user.email="ci@izimboa.com" commit -m "Captures de l'application Izimboa iPhone (run ${{ github.run_number }})"
           git push origin play-uploads
+
+  # Relecture seulement : les plus petits écrans, où un bouton ou un montant pourrait être coupé. En parallèle, pour ne pas attendre.
+  petit-ecran:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile/izimboa-ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Projet Xcode
+        run: brew install xcodegen && xcodegen generate
+      - name: Captures sur un petit iPhone
+        run: |
+          DEVICE=$(xcrun simctl list devices available | grep -oE "iPhone (SE \(3rd generation\)|1[6-9]e)" | sort -r | head -1)
+          echo "Simulateur : $DEVICE"
+          [ -n "$DEVICE" ] || { echo "Aucun petit iPhone sur cette machine."; exit 0; }
+          # Simulateur prêt avant les tests : sinon le premier lancement tombe pendant son démarrage et échoue sur une machine lente.
+          xcrun simctl boot "$DEVICE" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEVICE" -b | tail -n 3
+          TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/petit" xcodebuild test \
+            -project Izimboa.xcodeproj -scheme Izimboa \
+            -destination "platform=iOS Simulator,name=$DEVICE" \
+            -only-testing:IzimboaUITests/ScreenshotTests/test1Accueil \
+            -only-testing:IzimboaUITests/ScreenshotTests/test2Colis \
+            -only-testing:IzimboaUITests/ScreenshotTests/test5cSuiviTrajet \
+            -only-testing:IzimboaUITests/ScreenshotTests/test7Connexion \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/petit.log" 2>&1 || {
+              grep -E "error: |Test Case .* failed" "$RUNNER_TEMP/petit.log" | sort -u | head -40 || true
+              tail -n 60 "$RUNNER_TEMP/petit.log"; exit 1; }
+      - name: Captures réduites dans le journal
+        # Relecture sans télécharger l'artefact : chaque image en JPEG, encodée en base64.
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          for f in "$RUNNER_TEMP/petit"/*.png; do
+            [ -f "$f" ] || continue
+            sips -Z 1100 -s format jpeg -s formatOptions 55 "$f" --out "$RUNNER_TEMP/apercu.jpg" > /dev/null
+            echo "CAPTURE $(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/apercu.jpg" | tr -d '\n')"
+          done
+      - name: Publier les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: izimboa-ios-petit-${{ github.run_number }}
+          path: ${{ runner.temp }}/petit
+          retention-days: 30
 
   upload:
     # Signature et envoi automatiques par la clé d'API App Store Connect (jamais dans le dépôt : secrets GitHub).
