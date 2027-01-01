@@ -23,8 +23,8 @@ export function AboutView({ country, lang, dict }: P) {
         <p className="page-lead">{a.lead}</p>
       </section>
       <section className="container about-media">
-        <Photo name="douala" lang={lang} sizes="100vw" priority className="rounded-img wide-img" />
-        <PhotoCredit name="douala" label={dict.common.photoBy} platform={dict.common.onUnsplash} />
+        <Photo name="yaounde" lang={lang} sizes="100vw" priority className="rounded-img wide-img" />
+        <PhotoCredit name="yaounde" label={dict.common.photoBy} platform={dict.common.onUnsplash} />
       </section>
       <section className="section">
         <div className="container about-grid">

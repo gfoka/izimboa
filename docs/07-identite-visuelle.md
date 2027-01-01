@@ -29,6 +29,12 @@
 - **Outfit** : titres et logo
 - **Inter** : textes et interfaces
 
+## Photos du site vitrine
+
+- Photos lumineuses et nettes : personnes souriantes ou au travail, paysages et lieux reconnaissables du Cameroun et d'Afrique centrale. Pas de scènes de rue encombrées.
+- Une seule liste : `web/vitrine/src/config/photos.ts` (texte alternatif, auteur, point focal). Licence Unsplash, auteur crédité.
+- Le texte ne couvre jamais un visage.
+
 ## Applications mobiles (Android et iPhone)
 Les mêmes règles partout : Izimboa Pro, Izimboa Android, Izimboa iPhone (`ui/Theme.kt`, `ui/Components.kt`, `UI/Theme.swift`).
 - **Polices embarquées** (licence OFL, `mobile/licences/`) : Outfit pour les titres, montants et boutons ; Inter pour les textes.
