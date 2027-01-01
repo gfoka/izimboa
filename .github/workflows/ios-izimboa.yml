@@ -52,10 +52,13 @@ jobs:
           xcrun simctl boot "$DEVICE" 2>/dev/null || true
           xcrun simctl bootstatus "$DEVICE" -b | tail -n 3
           mkdir -p "$RUNNER_TEMP/screens"
+          # Un écran en échec est repris une fois : sur ces Mac très chargés, iOS dépasse parfois son délai (« Timed out while
+          # evaluating UI query »). Un vrai défaut échoue deux fois, et l'échec reste visible dans le journal.
           TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/screens" xcodebuild test \
             -project Izimboa.xcodeproj -scheme Izimboa \
             -destination "platform=iOS Simulator,name=$DEVICE" \
             -resultBundlePath "$RUNNER_TEMP/Izimboa.xcresult" \
+            -retry-tests-on-failure -test-iterations 2 \
             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/test.log" 2>&1 || {
               grep -E " error: |error: |Test Case .* failed|XCTAssert" "$RUNNER_TEMP/test.log" | sort -u | head -80 || true
               tail -n 60 "$RUNNER_TEMP/test.log"; exit 1; }
