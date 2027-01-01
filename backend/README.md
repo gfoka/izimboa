@@ -16,7 +16,9 @@ API RESTful unique (`api.izimboa.com`), **monolithe modulaire** : un module par 
 ```
 com.izimboa
 ├── common     sécurité, utilisateur connecté, profil (schéma « common »)
-└── delivery   Izimboa Delivery (schéma « delivery »)
+├── delivery   Izimboa Delivery (schéma « delivery »)
+├── ride       Izimboa Course : trajets et location (schéma « ride »)
+└── food       Manger : restaurants et commandes de repas (schéma « food »)
 ```
 
 Règle : un module n'utilise que les classes **publiques du package racine** d'un autre module, jamais ses
