@@ -41,7 +41,7 @@ protocol IzimboaService {
     func uploadCarPhoto(_ id: String, kind: String, jpeg: Data) async throws -> OwnedCar
     func submitCar(_ id: String) async throws -> OwnedCar
 
-    // Manger (décision 89)
+    // Eat (décision 89)
     func foodConfig() async throws -> FoodConfig
     func restaurants(near at: LatLng) async throws -> [Restaurant]
     func menu(_ id: String, near at: LatLng) async throws -> RestaurantMenu
@@ -176,7 +176,7 @@ final class Api: IzimboaService {
     }
     func submitCar(_ id: String) async throws -> OwnedCar { try await required(call("POST", "/v1/rentals/mine/\(id)/submit")) }
 
-    // ---- Manger (décision 89) ----
+    // ---- Eat (décision 89) ----
 
     private func point(_ at: LatLng) -> [URLQueryItem] { [URLQueryItem(name: "lat", value: "\(at.lat)"), URLQueryItem(name: "lng", value: "\(at.lng)")] }
     /// Photo publique d'un restaurant ou d'un plat : chemin donné par l'API.

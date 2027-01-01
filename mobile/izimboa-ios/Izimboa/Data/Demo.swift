@@ -44,7 +44,7 @@ enum Demo {
         id: "demo-o1", name: "Toyota Prado", city: "Douala", plate: "LT 123 AB", driverOption: "OPTIONAL", dayPriceXaf: 60000, availableFrom: "2026-12-01",
         availableTo: "2027-02-28", status: "DRAFT", active: true, photos: ["VEHICLE"], missingPhotos: ["REGISTRATION", "OWNER_ID"])
 
-    // Manger
+    // Eat
     static let place = Picked(at: LatLng(lat: 4.06, lng: 9.765), label: "Bonanjo, Douala")
     static let menu = RestaurantMenu(
         restaurant: Restaurant(id: "demo-m1", name: "Chez Mama", cuisine: "Camerounaise", description: "Cuisine du jour, faite maison.", address: "Rue Joss, Akwa",
@@ -100,7 +100,7 @@ final class DemoService: IzimboaService {
     func uploadCarPhoto(_ id: String, kind: String, jpeg: Data) async throws -> OwnedCar { Demo.owned }
     func submitCar(_ id: String) async throws -> OwnedCar { Demo.owned }
 
-    // Fermé, comme pour le public : les images de la fiche App Store ne montrent pas Manger.
+    // Fermé, comme pour le public : les images de la fiche App Store ne montrent pas Eat.
     func foodConfig() async throws -> FoodConfig { FoodConfig(open: false, testing: false) }
     func restaurants(near at: LatLng) async throws -> [Restaurant] { [Demo.menu.restaurant] }
     func menu(_ id: String, near at: LatLng) async throws -> RestaurantMenu { Demo.menu }

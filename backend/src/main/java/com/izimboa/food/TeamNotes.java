@@ -24,18 +24,18 @@ class TeamNotes {
     record Note(String subject, String text) {}
 
     void restaurantToReview(Restaurant r) {
-        events.publishEvent(new Note("[Izimboa Manger] Restaurant à vérifier : " + r.sheet().name(), """
+        events.publishEvent(new Note("[Izimboa Eat] Restaurant à vérifier : " + r.sheet().name(), """
                 %s demande à vendre ses plats sur Izimboa (%s).
 
-                Vérifiez sa fiche et sa carte, puis fixez la commission dans l'administration, page Manger.
+                Vérifiez sa fiche et sa carte, puis fixez la commission dans l'administration, page Eat.
                 """.formatted(r.sheet().name(), r.sheet().address())));
     }
 
     void noCourier(FoodOrder o, String restaurant) {
-        events.publishEvent(new Note("[Izimboa Manger] Aucun livreur pour " + o.reference(), """
+        events.publishEvent(new Note("[Izimboa Eat] Aucun livreur pour " + o.reference(), """
                 La commande %s (%s) attend toujours un livreur.
 
-                Attribuez-la à un livreur ou annulez-la dans l'administration, page Manger.
+                Attribuez-la à un livreur ou annulez-la dans l'administration, page Eat.
                 """.formatted(o.reference(), restaurant)));
     }
 

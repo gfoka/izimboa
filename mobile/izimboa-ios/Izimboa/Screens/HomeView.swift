@@ -32,12 +32,12 @@ struct HomeView: View {
 
                 let eatOpen = model.food?.open == true
                 if eatOpen || model.course?.eat == "SOON" {
-                    Button { model.homePath = [eatOpen ? .food : .soon("Manger")] } label: {
+                    Button { model.homePath = [eatOpen ? .food : .soon("Eat")] } label: {
                         Card {
                             HStack(spacing: 14) {
                                 IconTile(icon: "fork.knife", tint: ServiceColor.eat, background: ServiceColor.eatSoft)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("Manger").font(Typo.titleSmall).foregroundStyle(Brand.navy)
+                                    Text("Eat").font(Typo.titleSmall).foregroundStyle(Brand.navy)
                                     Text(eatOpen ? "Commandez, le restaurant vous répond en direct" : "Les restaurants de votre quartier").font(Typo.bodySmall).foregroundStyle(Brand.slate).multilineTextAlignment(.leading)
                                 }
                                 Spacer(minLength: 0)

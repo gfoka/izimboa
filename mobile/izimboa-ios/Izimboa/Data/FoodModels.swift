@@ -1,6 +1,6 @@
 import Foundation
 
-/// Manger (décision 89) : restaurants, carte et commandes suivies en direct.
+/// Eat (décision 89) : restaurants, carte et commandes suivies en direct.
 
 /// testing : fermé au public, ouvert à l'équipe Izimboa pour les essais.
 struct FoodConfig: Codable, Equatable { var open: Bool; var testing: Bool }

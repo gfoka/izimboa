@@ -1,4 +1,4 @@
--- Manger (décision 89) : restaurants, carte, commandes suivies en direct. La livraison vit dans le schéma « delivery » :
+-- Eat (décision 89) : restaurants, carte, commandes suivies en direct. La livraison vit dans le schéma « delivery » :
 -- mêmes livreurs et mêmes étapes qu'un colis. Aucun prix ni commission n'est fixé ici.
 CREATE SCHEMA IF NOT EXISTS food;
 

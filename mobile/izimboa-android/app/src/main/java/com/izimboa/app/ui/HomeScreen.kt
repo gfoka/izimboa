@@ -82,7 +82,7 @@ fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconTile(Icons.Rounded.Restaurant, Services.Eat, Color(0xFFFDE7EB))
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                        Text("Manger", style = MaterialTheme.typography.titleMedium, color = Brand.Navy)
+                        Text("Eat", style = MaterialTheme.typography.titleMedium, color = Brand.Navy)
                         Text(if (food?.open == true) "Commandez, le restaurant vous répond en direct" else "Les restaurants de votre quartier", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
                     }
                     if (food?.open == true) Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Brand.Slate)

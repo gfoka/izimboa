@@ -22,4 +22,4 @@ npm run dev                    # http://localhost:3001
 ```
 
 Pages : `/` (mes livraisons), `/nouvelle/`, `/livraison/?id=…`, `/callback/` (retour de connexion), `/suivi/<jeton>/`.
-`/restaurant/` : espace restaurant de Manger (commandes en direct, carte, fiche, montants), décision 89.
+`/restaurant/` : espace restaurant d'Eat (commandes en direct, carte, fiche, montants), décision 89.

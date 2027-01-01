@@ -113,7 +113,7 @@ class Api(private val token: suspend () -> String?) {
     }
     suspend fun submitCar(id: String): OwnedCar = call("POST", "/v1/rentals/mine/$id/submit", "{}")!!
 
-    // ---- Manger (décision 89) ----
+    // ---- Eat (décision 89) ----
 
     suspend fun foodConfig(): FoodConfig = call("GET", "/v1/food/config")!!
     /** Restaurants qui livrent à cette adresse, ouverts d'abord. */

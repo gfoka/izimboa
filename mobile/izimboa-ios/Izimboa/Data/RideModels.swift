@@ -5,7 +5,7 @@ struct RideConfig: Codable, Equatable {
     var ridesOpen: Bool
     var rentalsOpen: Bool
     var testing: Bool?
-    /// Manger : OPEN, SOON (« Bientôt » sur l'accueil) ou HIDDEN (masqué, comme toute autre valeur).
+    /// Eat : OPEN, SOON (« Bientôt » sur l'accueil) ou HIDDEN (masqué, comme toute autre valeur).
     var eat: String?
     var open: Bool { ridesOpen || rentalsOpen }
 }

@@ -22,7 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Espace restaurant (delivery.izimboa.com/restaurant) et administration. Un restaurateur n'a pas de rôle particulier :
- * son compte possède un restaurant. Il peut le préparer avant l'ouverture de Manger aux clients.
+ * son compte possède un restaurant. Il peut le préparer avant l'ouverture d'Eat aux clients.
  */
 @RestController
 @RequestMapping("/v1/food")

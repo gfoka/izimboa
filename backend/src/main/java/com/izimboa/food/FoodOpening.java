@@ -4,7 +4,7 @@ import com.izimboa.common.CurrentUser;
 import com.izimboa.common.ServiceStates;
 import org.springframework.stereotype.Component;
 
-/** Manger est-il ouvert aux clients ? Réglé par l'administration (décision 88) ; l'équipe peut toujours l'essayer. */
+/** Eat est-il ouvert aux clients ? Réglé par l'administration (décision 88) ; l'équipe peut toujours l'essayer. */
 @Component
 class FoodOpening {
 

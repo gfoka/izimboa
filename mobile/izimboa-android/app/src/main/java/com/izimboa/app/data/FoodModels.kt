@@ -2,7 +2,7 @@ package com.izimboa.app.data
 
 import kotlinx.serialization.Serializable
 
-/** Manger (décision 89) : restaurants, carte et commandes suivies en direct. */
+/** Eat (décision 89) : restaurants, carte et commandes suivies en direct. */
 
 /** [testing] : fermé au public, ouvert à l'équipe Izimboa pour les essais. */
 @Serializable

@@ -10,7 +10,7 @@ import { API_URL } from "@/lib/config";
 import { courierText, FOOD_STATUS, foodEnding, thisMonth } from "@/lib/food";
 import { fcfa, formatDateTime, formatPhone } from "@/lib/format";
 
-/** Manger (décision 89) : restaurants à vérifier, commandes, montants dus. */
+/** Eat (décision 89) : restaurants à vérifier, commandes, montants dus. */
 export default function FoodAdminPage() {
   return <AdminShell><Food /></AdminShell>;
 }
@@ -30,11 +30,11 @@ function Food() {
     <>
       <div className="page-head">
         <div>
-          <h1>Manger</h1>
-          <p className="muted">Les restaurants s&apos;inscrivent sur <Link href="/restaurant/">delivery.izimboa.com/restaurant</Link>. Manger s&apos;ouvre aux clients dans <Link href="/admin/course/">Course, « Prix et services »</Link>.</p>
+          <h1>Eat</h1>
+          <p className="muted">Les restaurants s&apos;inscrivent sur <Link href="/restaurant/">delivery.izimboa.com/restaurant</Link>. Eat s&apos;ouvre aux clients dans <Link href="/admin/course/">Course, « Prix et services »</Link>.</p>
         </div>
       </div>
-      <div className="actions-row" role="group" aria-label="Parties de Manger">
+      <div className="actions-row" role="group" aria-label="Parties d'Eat">
         {sections.filter((s) => s.show).map((s) => (
           <button key={s.id} type="button" aria-pressed={section === s.id}
             className={`btn btn-sm ${section === s.id ? "btn-navy" : "btn-outline"}`} onClick={() => setSection(s.id)}>{s.label}</button>

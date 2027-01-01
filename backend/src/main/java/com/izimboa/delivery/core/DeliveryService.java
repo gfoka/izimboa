@@ -263,7 +263,7 @@ class DeliveryService {
 
     // ---- Interne ----
 
-    /** Prévient les modules qui font livrer (Manger), dans la même transaction. */
+    /** Prévient les modules qui font livrer (Eat), dans la même transaction. */
     private void moved(Delivery d) {
         events.publishEvent(new com.izimboa.delivery.DeliveryStep(d.getId(), d.getStatus().name(), d.getCourierId()));
     }

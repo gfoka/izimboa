@@ -18,7 +18,7 @@ com.izimboa
 ├── common     sécurité, utilisateur connecté, profil (schéma « common »)
 ├── delivery   Izimboa Delivery (schéma « delivery »)
 ├── ride       Izimboa Course : trajets et location (schéma « ride »)
-└── food       Manger : restaurants et commandes de repas (schéma « food »)
+└── food       Eat : restaurants et commandes de repas (schéma « food »)
 ```
 
 Règle : un module n'utilise que les classes **publiques du package racine** d'un autre module, jamais ses
@@ -79,7 +79,7 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/v1/me
 | GET, POST | `/v1/rentals`, `/{id}`, `/accept`, `/cancel` | connecté : ses demandes de location |
 | GET, POST, PUT | `/v1/rentals/mine...` | connecté : ses voitures proposées |
 | | `/v1/rides/admin/...`, `/v1/rentals/admin/...` | équipe : prix, chauffeurs, voitures, demandes |
-| GET | `/v1/food/config`, `/restaurants`, `/restaurants/{id}`, `/photos/{id}` | public : Manger ouvert ?, restaurants qui livrent à une adresse, carte |
+| GET | `/v1/food/config`, `/restaurants`, `/restaurants/{id}`, `/photos/{id}` | public : Eat ouvert ?, restaurants qui livrent à une adresse, carte |
 | GET, POST | `/v1/food/orders`, `/{id}`, `/cancel`, `/rating`, `/courier-position` | connecté : ses commandes ; `?known=&wait=25` attend la suite |
 | GET, PUT, POST, DELETE | `/v1/food/mine...` | connecté : son restaurant (fiche, carte, photos, ouverture) et ses commandes en direct (`/mine/live`) |
 | | `/v1/food/admin/...` | équipe : restaurants, commission (`admin`), commandes, montants dus (`admin`) |

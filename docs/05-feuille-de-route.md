@@ -15,7 +15,7 @@ On livre et on déploie au fur et à mesure.
    - ⬜ Lot 6 — confiance : plafond de liquide par livreur, retenue sur gains, niveaux de confiance, stock confié au livreur.
    - ⬜ Lot 7 — API publique (clés, webhooks, bac à sable, developers.izimboa.com), modules WooCommerce, PrestaShop, Shopify.
 6. 🟡 **Izimboa Course** (décision 83) — ✅ trajets, location, chauffeurs vérifiés, administration, applications ; ⬜ tarifs moto et voiture, part du chauffeur ; ⬜ premières voitures du partenaire.
-7. 🟡 **Manger** (décision 89) : ✅ restaurants, carte, commandes en direct, livraison, administration ; ⬜ commission et premiers restaurants ; ⬜ options de plat, paiement mobile, alerte WhatsApp au restaurant.
+7. 🟡 **Eat** (décision 89) : ✅ restaurants, carte, commandes en direct, livraison, administration ; ⬜ commission et premiers restaurants ; ⬜ options de plat, paiement mobile, alerte WhatsApp au restaurant.
 8. ⬜ **Izimboa Go** : moteur de procédures paramétrables.
 9. ⬜ **Izimboa Fly** : site de billetterie en partenariat IATA.
 10. ⬜ **Izimboa Buy** : portail web d'achat à l'international.

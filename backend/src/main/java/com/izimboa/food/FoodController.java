@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Manger, côté client (application Izimboa). */
+/** Eat, côté client (application Izimboa). */
 @RestController
 @RequestMapping("/v1/food")
 class FoodController {
@@ -41,7 +41,7 @@ class FoodController {
     /** {@code testing} : fermé au public, mais visible par ce membre de l'équipe. */
     record Config(boolean open, boolean testing) {}
 
-    /** Public : les applications y lisent si Manger est ouvert, sans attendre une nouvelle version. */
+    /** Public : les applications y lisent si Eat est ouvert, sans attendre une nouvelle version. */
     @GetMapping("/config")
     ResponseEntity<Config> config(Optional<CurrentUser> user) {
         boolean open = opening.openFor(user.orElse(null));

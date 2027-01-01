@@ -2,7 +2,7 @@
 
 Application des clients d'Izimboa (décision 80) : **Colis** (livraison en ville, Douala et Yaoundé) dès la version 1,
 **Course** (décision 83 : trajets, location de voiture, proposer sa voiture), ouverte ou fermée par le serveur
-(`GET /v1/rides/config`), **Manger** plus tard. Les livreurs utilisent **Izimboa Pro** (`mobile/livreur-android`).
+(`GET /v1/rides/config`), **Eat** plus tard. Les livreurs utilisent **Izimboa Pro** (`mobile/livreur-android`).
 
 | Sujet | Choix |
 |---|---|

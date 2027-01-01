@@ -6,7 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Pour un autre service d'Izimboa qui fait livrer (Manger) : même grille de prix, mêmes livreurs, mêmes étapes dans
+ * Pour un autre service d'Izimboa qui fait livrer (Eat) : même grille de prix, mêmes livreurs, mêmes étapes dans
  * Izimboa Pro qu'un colis. La suite arrive par les événements {@link DeliveryStep}.
  */
 public interface PartnerDeliveries {

@@ -4,7 +4,7 @@ import com.izimboa.delivery.DeliveryProblem;
 import java.security.SecureRandom;
 import org.springframework.http.HttpStatus;
 
-/** Petits outils de Manger : textes saisis, références, erreurs. */
+/** Petits outils d'Eat : textes saisis, références, erreurs. */
 final class FoodTexts {
 
     /** Sans 0/O, 1/I/L : se dicte au téléphone sans confusion. */
@@ -41,6 +41,6 @@ final class FoodTexts {
     }
 
     static DeliveryProblem closed() {
-        return DeliveryProblem.of(HttpStatus.FORBIDDEN, "food-closed", "Manger n'est pas encore ouvert.");
+        return DeliveryProblem.of(HttpStatus.FORBIDDEN, "food-closed", "Eat n'est pas encore ouvert.");
     }
 }

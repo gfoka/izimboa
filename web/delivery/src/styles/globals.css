@@ -391,7 +391,7 @@ legend.card-title + * { clear: both; }
 .dev-old summary { cursor: pointer; color: var(--slate); }
 @media (max-width: 640px) { .docs-toc ol { columns: 1; } }
 
-/* ===== Manger : espace restaurant ===== */
+/* ===== Eat : espace restaurant ===== */
 .order-new { border: 2px solid var(--sun); background: var(--sun-soft); }
 .order-lines { display: grid; gap: 8px; }
 .order-note { display: block; color: #7a3d00; font-size: .92rem; }

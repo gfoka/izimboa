@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Entrée de Manger : où livrer, restaurants qui y livrent, commandes passées.
+/// Entrée d'Eat : où livrer, restaurants qui y livrent, commandes passées.
 struct FoodView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -14,7 +14,7 @@ struct FoodView: View {
                             onDone: { model.mealPlace = $0; picking = false }, onBack: { picking = false })
         } else {
             VStack(spacing: 0) {
-                ScreenHeader(title: "Manger", onBack: { dismiss() })
+                ScreenHeader(title: "Eat", onBack: { dismiss() })
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         if model.food?.testing == true { Banner(text: "Service en essai : seule l'équipe Izimboa le voit.", error: false) }

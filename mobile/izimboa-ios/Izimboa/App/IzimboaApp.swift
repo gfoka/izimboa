@@ -75,7 +75,7 @@ final class AppModel: ObservableObject {
     @Published var course: RideConfig?
     @Published var rides: [Ride] = []
     @Published var rentals: [Rental] = []
-    /// Manger : ouvert ou fermé par le serveur, commandes, adresse de livraison, et un panier par restaurant.
+    /// Eat : ouvert ou fermé par le serveur, commandes, adresse de livraison, et un panier par restaurant.
     @Published var food: FoodConfig?
     @Published var meals: [FoodOrder] = []
     @Published var mealPlace: Picked?
@@ -191,7 +191,7 @@ final class AppModel: ObservableObject {
             baskets = [Demo.menu.restaurant.id: Demo.basket]
             homePath = [.food] + (screen == "menu" ? [.menu(Demo.menu.restaurant.id)] : screen == "basket" ? [.basket(Demo.menu.restaurant.id)]
                                   : screen == "meal" ? [.meal(Demo.meal.id)] : [])
-        case "soon": homePath = [.soon("Manger")]
+        case "soon": homePath = [.soon("Eat")]
         case "login": homePath = [.login(reason: "Pour envoyer un colis, connectez-vous.", then: .parcel)]
         default: break
         }

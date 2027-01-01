@@ -36,7 +36,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-/** Manger (décision 89) : du restaurant qui s'inscrit au repas livré, en direct. Scène à Yaoundé, au sud, loin des autres tests. */
+/** Eat (décision 89) : du restaurant qui s'inscrit au repas livré, en direct. Scène à Yaoundé, au sud, loin des autres tests. */
 class FoodIntegrationTest extends PostgresIntegrationTest {
 
     static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 16, 'J', 'F', 'I', 'F', 0, 1, 1, 0};
@@ -207,7 +207,7 @@ class FoodIntegrationTest extends PostgresIntegrationTest {
                 .doesNotContain("Mama").doesNotContain("699000031").doesNotContain("Mvog");
     }
 
-    /** Le cœur de Manger : l'écran du restaurant et celui du client attendent, et se réveillent seuls. */
+    /** Le cœur d'Eat : l'écran du restaurant et celui du client attendent, et se réveillent seuls. */
     @Test
     void lesEcransSeReveillentEnDirect() throws Exception {
         openRestaurant();

@@ -68,7 +68,7 @@ import kotlinx.coroutines.launch
 
 private val EatSoft = Color(0xFFFDE7EB)
 
-/** Entrée de Manger : où livrer, restaurants qui y livrent, commandes passées. */
+/** Entrée d'Eat : où livrer, restaurants qui y livrent, commandes passées. */
 @Composable
 fun FoodScreen(
     api: Api, testing: Boolean, place: Picked?, onPlace: (Picked) -> Unit, orders: List<FoodOrder>, onOpen: (String) -> Unit, onOpenOrder: (String) -> Unit, onBack: () -> Unit,
@@ -95,7 +95,7 @@ fun FoodList(
     onPick: () -> Unit, onOpen: (String) -> Unit, onOpenOrder: (String) -> Unit, onBack: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(Brand.Cloud)) {
-        ScreenHeader("Manger", onBack)
+        ScreenHeader("Eat", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (testing) Banner("Service en essai : seule l'équipe Izimboa le voit.", error = false)
             val (active, past) = orders.partition { it.active }

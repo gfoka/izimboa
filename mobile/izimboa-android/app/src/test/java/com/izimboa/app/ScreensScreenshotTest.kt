@@ -162,7 +162,7 @@ class ScreensScreenshotTest {
     }
     @Test @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.15f) fun petitSuivi() = shot("20-petit-suivi") { RideDetails(ride, true, false, null, {}, {}, {}, {}) }
 
-    // Manger (décision 89)
+    // Eat (décision 89)
     private val restaurant = Restaurant("m1", "Chez Mama", "Camerounaise", "Cuisine du jour, faite maison.", "Rue Joss, Akwa", open = true, prepMinutes = 25,
         rating = 4.6, ratingCount = 32, distanceMeters = 1400, deliveryFeeXaf = 1000)
     private val basket = Basket(RestaurantMenu(restaurant, listOf(
@@ -173,7 +173,7 @@ class ScreensScreenshotTest {
         listOf(OrderLine("Ndolè viande et plantain", 2, 2500), OrderLine("Jus de bissap", 1, 500)), 5500, 1000, 6500, Stop(4.06, 9.765, "Bonanjo, Douala", "Portail bleu"),
         deliveryStep = "ON_THE_WAY", courier = OrderCourier("Jean M.", "+237677123456"), handoverCode = "4821", createdAt = "2027-01-04T12:05:00Z", readyAt = "2027-01-04T12:30:00Z")
 
-    @Test fun accueilManger() = shot("21-accueil-manger") {
+    @Test fun accueilEat() = shot("21-accueil-eat") {
         HomeScreen("Gilles", recent, RideConfig(rentalsOpen = true, eat = "OPEN"), null, {}, {}, {}, {}, {}, {}, food = FoodConfig(open = true), activeOrder = meal)
     }
     @Test fun restaurants() = shot("22-restaurants") {

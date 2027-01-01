@@ -169,7 +169,7 @@ private struct LinkRow: View {
     }
 }
 
-/// Service pas encore ouvert (décidé par le serveur pour Course ; Manger plus tard).
+/// Service pas encore ouvert (décidé par le serveur pour Course ; Eat plus tard).
 struct ComingSoonView: View {
     var service: String
     @Environment(\.dismiss) private var dismiss

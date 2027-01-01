@@ -521,7 +521,7 @@ function Setup() {
       <label className="check"><input type="checkbox" disabled={!isAdmin} checked={s.rentalsOpen} onChange={(e) => patch({ rentalsOpen: e.target.checked })} /> Location ouverte aux clients et aux propriétaires</label>
       <label className="check"><input type="checkbox" disabled={!isAdmin} checked={s.driversOpen} onChange={(e) => patch({ driversOpen: e.target.checked })} /> Les livreurs peuvent demander à devenir chauffeurs</label>
       <label className="field">
-        <span className="field-label">Manger (repas livrés)</span>
+        <span className="field-label">Eat (repas livrés)</span>
         <select className="select" disabled={!isAdmin} value={s.eat} onChange={(e) => patch({ eat: e.target.value as RideSetup["eat"] })}>
           <option value="HIDDEN">Masqué : rien n&apos;apparaît dans l&apos;application</option>
           <option value="SOON">Annoncé avec la mention « Bientôt »</option>

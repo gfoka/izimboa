@@ -159,7 +159,7 @@ private fun Root(app: App) {
             if (route == Route.Course) rentals = runCatching { app.api.rentals() }.getOrNull() ?: rentals
         }
     }
-    // Manger : ouvert ou fermé par le serveur ; commandes relues à chaque retour sur l'accueil ou sur Manger.
+    // Eat : ouvert ou fermé par le serveur ; commandes relues à chaque retour sur l'accueil ou sur Eat.
     LaunchedEffect(session, route) {
         if (route != Route.Home && route != Route.Food) return@LaunchedEffect
         food = runCatching { app.api.foodConfig() }.getOrNull() ?: food
@@ -176,7 +176,7 @@ private fun Root(app: App) {
                     name = session?.name, recent = recent, course = course, activeRide = rides.firstOrNull { it.active },
                     onParcel = { needsLogin(Route.NewParcel, "Pour envoyer un colis, connectez-vous une seule fois.") },
                     onRide = { go(if (course?.open == true) Route.Course else Route.Soon("Course")) },
-                    onEat = { go(if (food?.open == true) Route.Food else Route.Soon("Manger")) },
+                    onEat = { go(if (food?.open == true) Route.Food else Route.Soon("Eat")) },
                     onOpenRide = { go(Route.Ride(it)) },
                     onOpenDelivery = { go(Route.Delivery(it)) },
                     onAllDeliveries = { tab(Route.Deliveries) },

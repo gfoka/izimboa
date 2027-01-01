@@ -206,7 +206,7 @@ export type WebhookCall = {
   createdAt: string; sentAt: string | null; nextAttemptAt: string | null;
 };
 
-// ---- Manger : restaurants et commandes de repas (décision 89) ----
+// ---- Eat : restaurants et commandes de repas (décision 89) ----
 
 export type Dish = { id: string; section: string; name: string; description: string | null; priceXaf: number; available: boolean; photo: string | null };
 
