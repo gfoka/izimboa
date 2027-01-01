@@ -13,7 +13,7 @@ EXTERNAL SERVICES
 Our own servers (API and Keycloak sign-in), WhatsApp Business API by Meta (sign-in code), OpenStreetMap Nominatim (place search), Brevo (service e-mails), Cloudflare (network). No advertising, no tracking, no AI service, no third-party SDK in the app.
 
 REGIONS
-Available in Cameroon only, in French. Works the same for all couriers.
+Our service operates only in Douala and Yaoundé, Cameroon. The app is the same for all couriers, in French.
 
 NOT OFFERED IN THIS VERSION
 Passenger transport is part of our roadmap. It is switched off on our server: no passenger ride can be ordered or offered. We will inform App Review before opening it.

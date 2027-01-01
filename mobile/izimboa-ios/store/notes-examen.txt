@@ -15,7 +15,7 @@ Real users sign up with their phone number and a code received on WhatsApp.
 Our own servers (API and Keycloak sign-in), WhatsApp Business API by Meta (sign-in code, tracking link, delivery code), Apple MapKit (maps), OpenStreetMap Nominatim (place search), Brevo (service e-mails), Cloudflare (network). No advertising, no tracking, no AI service, no third-party SDK in the app.
 
 5. REGIONS
-The app is available in Cameroon only and works the same for all users. Parcel delivery covers Douala and Yaoundé. The interface is in French.
+Our services operate only in Douala and Yaoundé, Cameroon. The app is the same in every country where it can be downloaded, and a delivery outside these two cities is refused with a clear message. To test, use places in Douala or Yaoundé. The interface is in French.
 
 6. SERVICES NOT OFFERED IN THIS VERSION
 On-demand passenger rides and food ordering are part of our roadmap. They are switched off on our server, do not appear in the app, and cannot be ordered. We will inform App Review before opening them.
