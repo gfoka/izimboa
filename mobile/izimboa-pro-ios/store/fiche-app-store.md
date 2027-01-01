@@ -6,7 +6,8 @@ Les textes de la fiche partent du dossier `fiche`. Prix : gratuit. Disponibilit�
 
 Données liées à l'identité, sans pistage, pour le fonctionnement de l'app (les mêmes que `PrivacyInfo.xcprivacy`) : nom, numéro de
 téléphone, e-mail facultatif ; position précise, seulement en ligne ; photos des pièces d'identité, documents et véhicule ;
-identifiant de compte ; numéros et dates de ces documents (« autres données »). Non liées à l'identité : données de plantage.
+identifiant de compte ; numéros et dates de ces documents (« autres données »). Non liées à l'identité : données de plantage ;
+autres données de diagnostic (modèle du téléphone, version, réglage de la localisation).
 
 ## Informations pour l'examen d'Apple
 
