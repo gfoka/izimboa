@@ -21,6 +21,7 @@ env:
   VPS_HOST: 212.47.78.167
   VPS_USER: deploy
   VPS_DIR: /srv/izimboa
+  IMAGE: ghcr.io/gfoka/izimboa-api
 
 jobs:
   test-api:
@@ -51,6 +52,9 @@ jobs:
     needs: test-api
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -87,28 +91,31 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           cp infra/vps/known_hosts ~/.ssh/known_hosts
 
-      # En trois temps, chacun avec une limite : un transfert coupé reprend où il s'est arrêté au lieu de bloquer le déploiement.
-      - name: Préparer l'image de l'API
-        timeout-minutes: 4
-        run: |
-          docker save izimboa-api:latest "izimboa-api:${{ github.sha }}" | gzip -1 > /tmp/izimboa-api.tar.gz
-          ls -lh /tmp/izimboa-api.tar.gz
-
-      - name: Envoyer l'image de l'API sur le serveur
-        timeout-minutes: 12
-        run: |
-          for essai in 1 2 3 4 5; do
-            rsync -a --partial --inplace --timeout=30 --info=progress2 \
-              -e "ssh -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o IPQoS=none" \
-              /tmp/izimboa-api.tar.gz "$VPS_USER@$VPS_HOST:$VPS_DIR/.izimboa-api.tar.gz" && exit 0
-            echo "::warning::Envoi de l'image interrompu (essai $essai), reprise."
-            sleep 5
-          done
-          echo "::error::L'image n'a pas pu être envoyée au serveur."; exit 1
-
-      - name: Charger l'image de l'API sur le serveur
+      # Le serveur télécharge lui-même l'image, et seulement les couches qui changent : l'envoi direct depuis GitHub passait
+      # parfois sous 100 Ko/s. Le jeton, passé par l'entrée standard, n'est valable que le temps de cette tâche.
+      - name: Publier l'image de l'API (registre de GitHub)
         timeout-minutes: 5
-        run: ssh "$VPS_USER@$VPS_HOST" "cd $VPS_DIR && gunzip -c .izimboa-api.tar.gz | docker load && rm -f .izimboa-api.tar.gz"
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          printf '%s' "$JETON" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag izimboa-api:latest "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:${{ github.sha }}"
+
+      - name: Télécharger l'image de l'API sur le serveur
+        timeout-minutes: 8
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          printf '%s' "$JETON" | ssh -o ServerAliveInterval=15 "$VPS_USER@$VPS_HOST" "
+            set -e
+            export DOCKER_CONFIG=\$(mktemp -d); trap 'rm -rf \$DOCKER_CONFIG' EXIT
+            docker login ghcr.io -u '${{ github.actor }}' --password-stdin
+            docker pull -q '$IMAGE:${{ github.sha }}'
+            docker tag '$IMAGE:${{ github.sha }}' izimboa-api:latest
+            docker tag '$IMAGE:${{ github.sha }}' 'izimboa-api:${{ github.sha }}'
+            docker rmi '$IMAGE:${{ github.sha }}' > /dev/null
+            rm -f '$VPS_DIR/.izimboa-api.tar.gz'"
 
       - name: Copier les fichiers sur le serveur
         run: |
