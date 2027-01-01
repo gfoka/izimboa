@@ -84,7 +84,7 @@ jobs:
           set -e
           cp -r "$RUNNER_TEMP/screens" /tmp/ios-screens
           git fetch origin play-uploads --depth 1
-          git checkout -B play-uploads origin/play-uploads
+          git checkout -f -B play-uploads origin/play-uploads
           mkdir -p izimboa-ios/screens
           cp /tmp/ios-screens/*.png izimboa-ios/screens/
           git add izimboa-ios/screens
