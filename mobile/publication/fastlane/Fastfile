@@ -2,6 +2,7 @@
 # Lancé par GitHub Actions. Les clés viennent des secrets GitHub, jamais du dépôt.
 require "fileutils"
 require_relative "../fiches"
+require_relative "xcode_cloud"
 
 opt_out_usage
 
@@ -146,6 +147,33 @@ platform :ios do
     lane_context[SharedValues::LATEST_TESTFLIGHT_VERSION] || UI.user_error!("Aucune version dans TestFlight pour l'instant")
   end
 
+  def xcode_cloud(nom, app)
+    scheme = File.read(File.join(Fiches.store(nom), "../project.yml"), encoding: "UTF-8")[/^name: *(\S+)/, 1]
+    XcodeCloud.new(app.id, scheme)
+  end
+
+  # Les versions de Xcode Cloud n'arrivent pas toutes seules chez les testeurs internes.
+  def donner_aux_testeurs(app, build)
+    groupes = app.get_beta_groups.select(&:is_internal_group)
+    return "Aucun groupe de testeurs internes dans TestFlight pour l'instant." if groupes.empty?
+    groupes.each do |groupe|
+      Spaceship::ConnectAPI.add_beta_groups_to_build(build_id: build, beta_group_ids: [groupe.id])
+    rescue Spaceship::UnexpectedResponse => e
+      UI.important("Groupe #{groupe.name} : Apple n'a pas ajouté la version (#{e.message})")
+    end
+    "Testeurs internes : #{groupes.map(&:name).join(', ')}."
+  end
+
+  desc "Compile la dernière version de main sur Xcode Cloud et l'envoie dans TestFlight"
+  lane :compiler do |options|
+    nom = options.fetch(:application)
+    _, _, app = apple(nom)
+    version, build = xcode_cloud(nom, app).compiler(options.fetch(:commit))
+    testeurs = donner_aux_testeurs(app, build)
+    File.write(ENV["GITHUB_OUTPUT"], "version=#{version}\n", mode: "a") if ENV["GITHUB_OUTPUT"]
+    annoncer("#{nom} : version #{version} compilée par Xcode Cloud, dans TestFlight. #{testeurs}")
+  end
+
   desc "Remplit la fiche de la version envoyée, puis la soumet à Apple si l'application est dans PUBLICATION_PUBLIQUE"
   lane :publier do |options|
     nom = options.fetch(:application)
@@ -177,9 +205,10 @@ platform :ios do
   desc "Met à jour les textes de la fiche. essai:true vérifie seulement la clé et l'existence de l'application"
   lane :fiche do |options|
     nom = options.fetch(:application)
-    cle, identifiant, = apple(nom)
+    cle, identifiant, app = apple(nom)
     if options[:essai].to_s == "true"
       manque = examen(nom).nil? ? " Il manque encore le contact ou le compte de démonstration pour l'examen d'Apple." : ""
+      manque += " Xcode Cloud n'est pas encore relié." unless xcode_cloud(nom, app).produit
       annoncer("#{nom} : clé acceptée par Apple, application trouvée, rien n'a été changé.#{manque}")
     else
       envoyer_fiche(nom, cle, identifiant, derniere_version_testflight(cle, identifiant), soumettre: false)

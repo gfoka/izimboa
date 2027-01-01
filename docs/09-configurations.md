@@ -138,6 +138,7 @@ Google Play et App Store, fiches comprises : `mobile/publication/README.md`. Il 
 - [ ] Compte de service Google Play et clé de signature Android dans les secrets GitHub
 - [ ] Clé App Store Connect (accès Admin), contact et compte de démonstration dans les secrets GitHub
 - [ ] Applications créées dans la console Play (`com.izimboa.app`) et dans App Store Connect (`com.izimboa.app`, `com.izimboa.pro`)
+- [ ] Xcode Cloud relié à chaque application iPhone, depuis Xcode sur le Mac
 - [ ] Premier essai en test interne et TestFlight, puis variable GitHub `PUBLICATION_PUBLIQUE`
 - [ ] Izimboa Pro, console Play : compléter « Sécurité des données » avec les photos et les pièces des chauffeurs (permis, carte grise, assurance, photos du véhicule), collectées seulement quand un livreur demande à transporter des passagers, pour vérifier son identité et son véhicule
 

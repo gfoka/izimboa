@@ -31,5 +31,5 @@ branche `play-uploads`, dossier `izimboa-ios/screens`.
 
 ## Envoi vers l'App Store
 
-Automatique quand les tests réussissent sur `main` : TestFlight, fiche, puis examen d'Apple. Marche à suivre et clés à fournir :
+Automatique quand les tests réussissent sur `main` : compilation par Xcode Cloud, TestFlight, fiche, puis examen d'Apple. Marche à suivre et clés à fournir :
 `mobile/publication/README.md`.
