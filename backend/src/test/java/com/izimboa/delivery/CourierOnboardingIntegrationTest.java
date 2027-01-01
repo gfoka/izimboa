@@ -118,6 +118,70 @@ class CourierOnboardingIntegrationTest extends PostgresIntegrationTest {
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("courier-file-incomplete"));
     }
 
+    void allow(String code, boolean allowed) throws Exception {
+        mvc.perform(put("/v1/admin/countries/" + code).with(admin).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"allowed\":" + allowed + "}")).andExpect(status().isOk());
+    }
+
+    org.springframework.test.web.servlet.ResultActions profile(RequestPostProcessor who, String country) throws Exception {
+        return mvc.perform(put("/v1/delivery/onboarding/profile").with(who).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"firstName\":\"Awa\",\"lastName\":\"Ngo\"" + (country == null ? "" : ",\"country\":\"" + country + "\"") + "}"));
+    }
+
+    @Test
+    void seulsLesPaysAutorisesSeChoisissent() throws Exception {
+        // Départ : le Cameroun seul, lisible sans connexion ; le réglage est réservé à l'administrateur.
+        mvc.perform(get("/v1/countries")).andExpect(status().isOk()).andExpect(jsonPath("$[*].code").value(Matchers.contains("CM")));
+        mvc.perform(get("/v1/admin/countries").with(validateur)).andExpect(status().isForbidden());
+        mvc.perform(put("/v1/admin/countries/GA").with(validateur).contentType(MediaType.APPLICATION_JSON).content("{\"allowed\":true}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/v1/admin/countries").with(admin)).andExpect(jsonPath("$.length()").value(54));
+        mvc.perform(put("/v1/admin/countries/XX").with(admin).contentType(MediaType.APPLICATION_JSON).content("{\"allowed\":true}"))
+                .andExpect(status().isNotFound());
+
+        profile(candidat, "GA").andExpect(status().isUnprocessableContent());
+        try {
+            allow("GA", true);
+            mvc.perform(get("/v1/delivery/onboarding").with(candidat))
+                    .andExpect(jsonPath("$.countries[*].name").value(Matchers.contains("Cameroun", "Gabon")));
+            profile(candidat, "GA").andExpect(status().isOk()).andExpect(jsonPath("$.country").value("GA"));
+            mvc.perform(get("/v1/delivery/couriers/" + candidatId).with(validateur)).andExpect(jsonPath("$.country").value("Gabon"));
+
+            // Pays retiré : le dossier en cours ne peut plus être envoyé ni validé, même complet.
+            completeFile();
+            allow("GA", false);
+            mvc.perform(post("/v1/delivery/onboarding/submit").with(candidat)).andExpect(status().isUnprocessableContent());
+            mvc.perform(post("/v1/delivery/couriers/" + candidatId + "/activate").with(validateur)).andExpect(status().isUnprocessableContent());
+
+            // Validé, puis pays retiré : il continue de travailler et ne change pas de pays seul.
+            allow("GA", true);
+            mvc.perform(post("/v1/delivery/onboarding/submit").with(candidat)).andExpect(status().isOk());
+            mvc.perform(post("/v1/delivery/couriers/" + candidatId + "/activate").with(validateur)).andExpect(status().isOk());
+            allow("GA", false);
+            mvc.perform(get("/v1/delivery/onboarding").with(candidat)).andExpect(jsonPath("$.canWork").value(true))
+                    .andExpect(jsonPath("$.countries[*].code").value(Matchers.contains("GA")));
+            profile(candidat, "CM").andExpect(status().isUnprocessableContent());
+            profile(candidat, null).andExpect(status().isOk()).andExpect(jsonPath("$.country").value("GA"));
+        } finally {
+            allow("GA", false);
+        }
+    }
+
+    @Test
+    void uneAncienneApplicationSansPaysInscritAuCameroun() throws Exception {
+        profile(candidat, null).andExpect(status().isOk()).andExpect(jsonPath("$.country").value("CM"));
+    }
+
+    void completeFile() throws Exception {
+        String json = mvc.perform(get("/v1/delivery/onboarding").with(candidat)).andReturn().getResponse().getContentAsString();
+        for (String code : List.of("CNI", "SELFIE")) {
+            var request = multipart("/v1/delivery/onboarding/documents/" + code);
+            for (int page : pages(json, code)) request.file(new MockMultipartFile("page-" + page, "p.jpg", "image/jpeg", JPEG));
+            mvc.perform(request.param("number", UUID.randomUUID().toString()).param("expiresOn", LocalDate.now().plusYears(3).toString()).with(candidat))
+                    .andExpect(status().isOk());
+        }
+    }
+
     @Test
     void unLivreurDejaActifADesJoursPourCompleterSonDossier() throws Exception {
         var ancien = user(UUID.randomUUID(), "livreur");

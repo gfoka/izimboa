@@ -1,5 +1,6 @@
 package com.izimboa.delivery.onboarding;
 
+import com.izimboa.common.Countries.Country;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -33,21 +34,24 @@ final class OnboardingViews {
 
     /**
      * Dossier du livreur. {@code canWork} : il peut passer en ligne. {@code deadline} : date limite pour compléter
-     * son dossier sans être bloqué (livreur déjà actif à qui on demande un nouveau document).
+     * son dossier sans être bloqué (livreur déjà actif à qui on demande un nouveau document). {@code countries} : pays
+     * que la personne peut choisir ; un livreur déjà validé garde le sien.
      */
     record MyFileView(String status, String reason, String firstName, String lastName, String email, String phone,
-                      List<RequirementView> documents, boolean complete, boolean canWork, LocalDate deadline) {}
+                      List<RequirementView> documents, boolean complete, boolean canWork, LocalDate deadline,
+                      String country, List<Country> countries) {}
 
     /** Documents demandés en plus pour transporter des personnes (décision 83). */
     record RideFileView(List<RequirementView> documents) {}
 
     record ProfileSummary(UUID userId, String name, String phone, String status, Instant submittedAt,
-                          Instant updatedAt, boolean toReview, int missing, Double ratingAverage, long ratingCount) {}
+                          Instant updatedAt, boolean toReview, int missing, Double ratingAverage, long ratingCount,
+                          String country) {}
 
     record ProfileDetail(UUID userId, String firstName, String lastName, String email, String phone, String status,
                          String reason, Instant submittedAt, Instant reviewedAt, Instant createdAt,
                          List<RequirementView> documents, List<String> warnings, boolean complete, boolean canWork,
-                         Double ratingAverage, long ratingCount, List<RequirementView> rideDocuments) {}
+                         Double ratingAverage, long ratingCount, List<RequirementView> rideDocuments, String country) {}
 
     static PageView page(DocumentType.Page p) {
         return new PageView(p.getId(), p.getName(), p.getCamera().name());

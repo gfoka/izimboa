@@ -228,13 +228,16 @@ final class CourierTests: XCTestCase {
 
     // ---- Dossier ----
 
+    func testDrapeauDuPays() { XCTAssertEqual(Country(code: "CM", name: "Cameroun").label, "🇨🇲 Cameroun") }
+
     func testDossierJusquALActivation() async {
         let server = DemoServer()
         server.file = Demo.file("DRAFT", name: false, cni: "MISSING", selfie: "MISSING")
         var courier = false
         let f = CourierFile(api: server, isCourier: { courier }, reloadRoles: { courier = true })
         await f.refresh()
-        _ = await f.saveProfile(" Jean ", "Mbarga", "")
+        _ = await f.saveProfile(" Jean ", "Mbarga", "", country: "CM")
+        XCTAssertEqual(f.file?.country, "CM")
         XCTAssertEqual(f.file?.firstName, "Jean")
         XCTAssertNil(f.file?.email)
         _ = await f.upload(DocUpload(code: "CNI", number: "1", expiresOn: "2030-01-01", pages: [1: Data(), 2: Data()]))

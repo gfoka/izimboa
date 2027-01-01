@@ -1,5 +1,6 @@
 package com.izimboa.delivery.onboarding;
 
+import com.izimboa.common.Countries;
 import com.izimboa.common.CurrentUser;
 import com.izimboa.common.IdentityAdmin;
 import com.izimboa.common.Roles;
@@ -31,12 +32,13 @@ public class OnboardingService {
     private final DocumentImageRepository images;
     private final DocumentTypeRepository types;
     private final IdentityAdmin identity;
+    private final Countries countries;
     private final Clock clock;
     private final com.izimboa.delivery.courier.CourierService couriers;
     private final com.izimboa.delivery.core.DeliveryLookup deliveries;
 
     OnboardingService(CourierProfileRepository profiles, CourierDocumentRepository documents, DocumentImageRepository images,
-                      DocumentTypeRepository types, IdentityAdmin identity, Clock clock,
+                      DocumentTypeRepository types, IdentityAdmin identity, Countries countries, Clock clock,
                       com.izimboa.delivery.courier.CourierService couriers,
                       com.izimboa.delivery.core.DeliveryLookup deliveries) {
         this.couriers = couriers;
@@ -46,6 +48,7 @@ public class OnboardingService {
         this.images = images;
         this.types = types;
         this.identity = identity;
+        this.countries = countries;
         this.clock = clock;
     }
 
@@ -57,14 +60,36 @@ public class OnboardingService {
     }
 
     @Transactional
-    public OnboardingViews.MyFileView updateProfile(CurrentUser user, String firstName, String lastName, String email) {
+    public OnboardingViews.MyFileView updateProfile(CurrentUser user, String firstName, String lastName, String email, String country) {
         var p = profileOf(user);
         String first = clean(firstName, 60), last = clean(lastName, 60), mail = clean(email, 120);
         if (first == null || last == null) throw invalid("Indiquez votre prénom et votre nom.");
         if (mail != null && !EMAIL.matcher(mail).matches()) throw invalid("Adresse e-mail invalide.");
+        String where = chosenCountry(p, clean(country, 2));
         identity(() -> identity.updateName(user.id(), first, last, mail));
-        p.rename(first, last, mail == null ? null : mail.toLowerCase(), user.phone(), clock.instant());
+        p.identify(first, last, mail == null ? null : mail.toLowerCase(), where, user.phone(), clock.instant());
         return mine(p);
+    }
+
+    /** Seuls les pays autorisés se choisissent. Un livreur validé ne change pas de pays seul : son dossier a été vérifié pour ce pays. */
+    private String chosenCountry(CourierProfile p, String asked) {
+        if (p.getCountry() != null && (asked == null || asked.equals(p.getCountry()))) return p.getCountry();
+        if (p.getCountry() != null && p.getStatus() == CourierProfile.Status.ACTIVE) {
+            throw invalid("Pour changer de pays, contactez Izimboa.");
+        }
+        // Les versions de l'application d'avant la décision 90 n'envoient pas le pays : elles ne servaient que le Cameroun.
+        String code = asked == null ? "CM" : asked;
+        if (!countries.isOpen(code)) {
+            throw invalid(asked == null ? "Mettez à jour Izimboa Pro pour choisir votre pays." : "Izimboa n'est pas encore ouvert dans ce pays.");
+        }
+        return code;
+    }
+
+    /** Un pays retiré de la liste n'accueille plus de nouveaux livreurs ; ceux déjà validés continuent. */
+    private void requireOpenCountry(CourierProfile p) {
+        if (p.getStatus() != CourierProfile.Status.ACTIVE && !countries.isOpen(p.getCountry())) {
+            throw invalid("Izimboa n'est pas ouvert dans le pays de ce dossier.");
+        }
     }
 
     public record Upload(String number, LocalDate expiresOn, Map<Integer, Image> pages) {}
@@ -113,6 +138,7 @@ public class OnboardingService {
         var a = assess(p);
         if (!a.complete()) throw invalid("Dossier incomplet : il manque encore des informations ou des documents.");
         if (p.getStatus() == CourierProfile.Status.SUSPENDED) throw invalid("Compte suspendu : contactez Izimboa.");
+        requireOpenCountry(p);
         p.submit(clock.instant());
         return mine(p);
     }
@@ -188,12 +214,14 @@ public class OnboardingService {
         }
         var allTypes = types.findByScopeOrderByPositionAscIdAsc(DocumentType.Scope.BASE);
         var stats = deliveries.ratingsByCourier(rows.stream().map(CourierProfile::getUserId).toList());
+        var names = new HashMap<String, String>();
+        countries.all().forEach(c -> names.put(c.code(), c.name()));
         return rows.stream().map(p -> {
             var a = assess(p, allTypes);
             var r = stats.get(p.getUserId());
             return new OnboardingViews.ProfileSummary(p.getUserId(), p.displayName(), p.getPhone(), p.getStatus().name(),
                     p.getSubmittedAt(), p.getUpdatedAt(), documents.toReview(p.getUserId()), a.missing(),
-                    r == null ? null : r.average(), r == null ? 0 : r.count());
+                    r == null ? null : r.average(), r == null ? 0 : r.count(), names.get(p.getCountry()));
         }).toList();
     }
 
@@ -216,7 +244,8 @@ public class OnboardingService {
         return new OnboardingViews.ProfileDetail(p.getUserId(), p.getFirstName(), p.getLastName(), p.getEmail(), p.getPhone(),
                 p.getStatus().name(), p.getStatusReason(), p.getSubmittedAt(), p.getReviewedAt(), p.getCreatedAt(),
                 a.documents(), warnings, a.complete(), a.canWork(),
-                rating == null ? null : rating.average(), rating == null ? 0 : rating.count(), documents(userId, DocumentType.Scope.RIDE));
+                rating == null ? null : rating.average(), rating == null ? 0 : rating.count(), documents(userId, DocumentType.Scope.RIDE),
+                countries.name(p.getCountry()).orElse(null));
     }
 
     @Transactional(readOnly = true)
@@ -231,6 +260,7 @@ public class OnboardingService {
     public OnboardingViews.ProfileDetail activate(UUID userId, CurrentUser staff) {
         var p = profiles.findById(userId).orElseThrow(OnboardingService::notFound);
         if (!assess(p).complete()) throw invalid("Dossier incomplet : impossible de valider.");
+        requireOpenCountry(p);
         identity(() -> identity.addRole(userId, Roles.LIVREUR));
         markReviewed(userId, DocumentType.Scope.BASE);
         p.decide(CourierProfile.Status.ACTIVE, null, staff.id(), clock.instant());
@@ -271,7 +301,13 @@ public class OnboardingService {
     private OnboardingViews.MyFileView mine(CourierProfile p) {
         var a = assess(p);
         return new OnboardingViews.MyFileView(p.getStatus().name(), p.getStatusReason(), p.getFirstName(), p.getLastName(),
-                p.getEmail(), p.getPhone(), a.documents(), a.complete(), a.canWork(), a.deadline());
+                p.getEmail(), p.getPhone(), a.documents(), a.complete(), a.canWork(), a.deadline(),
+                p.getCountry(), choices(p));
+    }
+
+    private List<Countries.Country> choices(CourierProfile p) {
+        if (p.getStatus() != CourierProfile.Status.ACTIVE || p.getCountry() == null) return countries.open();
+        return List.of(new Countries.Country(p.getCountry(), countries.name(p.getCountry()).orElse(p.getCountry())));
     }
 
     private OnboardingViews.Assessment assess(CourierProfile p) {

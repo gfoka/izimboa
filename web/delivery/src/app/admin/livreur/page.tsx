@@ -79,7 +79,7 @@ function CourierFile() {
         <div>
           <h1>{name}</h1>
           <p className="muted">
-            {c.phone ? formatPhone(c.phone) : "Sans numéro"}{c.email ? ` · ${c.email}` : ""}
+            {c.phone ? formatPhone(c.phone) : "Sans numéro"}{c.country ? ` · ${c.country}` : ""}{c.email ? ` · ${c.email}` : ""}
             {c.submittedAt ? ` · envoyé le ${formatDateTime(c.submittedAt)}` : ""}
             {c.ratingCount > 0 ? ` · ★ ${c.ratingAverage?.toFixed(1)} sur ${c.ratingCount} avis` : ""}
           </p>

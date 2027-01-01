@@ -80,7 +80,7 @@ function CourierList() {
             <Link key={r.userId} href={`/admin/livreur/?id=${r.userId}`} className="row-card">
               <div className="row-main">
                 <p className="row-title">{r.name ?? "Nom non renseigné"}</p>
-                <p className="row-sub">{r.phone ? formatPhone(r.phone) : "Sans numéro"}</p>
+                <p className="row-sub">{r.phone ? formatPhone(r.phone) : "Sans numéro"}{r.country && ` · ${r.country}`}</p>
                 <p className="row-meta">
                   {r.submittedAt ? `Envoyé le ${formatDateTime(r.submittedAt)}` : `Mis à jour le ${formatDateTime(r.updatedAt)}`}
                   {r.missing > 0 && ` · ${r.missing} document${r.missing > 1 ? "s" : ""} manquant${r.missing > 1 ? "s" : ""}`}

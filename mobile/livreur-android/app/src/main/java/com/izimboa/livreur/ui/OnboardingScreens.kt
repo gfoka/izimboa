@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,6 +68,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.izimboa.livreur.data.Country
 import com.izimboa.livreur.data.DocRequirement
 import com.izimboa.livreur.data.MyFile
 import com.izimboa.livreur.onboarding.Photos
@@ -80,7 +83,8 @@ import kotlinx.coroutines.withContext
 
 /** Actions du dossier, fournies par l'écran principal. Chacune renvoie true si elle a réussi. */
 class FileActions(
-    val saveProfile: suspend (String, String, String?) -> Boolean,
+    /** Prénom, nom, e-mail, code du pays. */
+    val saveProfile: suspend (String, String, String?, String?) -> Boolean,
     val upload: suspend (String, String?, String?, Map<Int, ByteArray>) -> Boolean,
     val submit: suspend () -> Boolean,
     val refresh: suspend () -> Unit,
@@ -111,7 +115,7 @@ fun CourierFileScreen(file: MyFile, busy: Boolean, message: String?, actions: Fi
         )
         screen == "profile" -> ProfileStep(file, busy, message, actions.dismiss,
             onBack = if (file.firstName.isNullOrBlank() && onClose == null) null else ({ screen = "hub" }),
-            onSave = { f, l, e -> scope.launch { if (actions.saveProfile(f, l, e)) screen = "hub" } })
+            onSave = { f, l, e, c -> scope.launch { if (actions.saveProfile(f, l, e, c)) screen = "hub" } })
         screen.startsWith("doc:") -> {
             val req = file.documents.firstOrNull { it.type.code == screen.removePrefix("doc:") }
             if (req == null) screen = "hub"
@@ -205,7 +209,7 @@ private fun Hub(
         StepsDone(required.count { documentState(it).second } + if (named) 1 else 0, required.size + 1)
         TaskRow(
             icon = Icons.Rounded.Person, title = "Votre identité",
-            detail = listOfNotNull(file.firstName, file.lastName).joinToString(" ").ifBlank { "Prénom et nom" },
+            detail = listOfNotNull(file.firstName, file.lastName).joinToString(" ").ifBlank { "Prénom, nom et pays" },
             done = named, onClick = onProfile,
         )
         file.documents.forEach { req ->
@@ -237,19 +241,57 @@ internal fun TaskRow(icon: ImageVector, title: String, detail: String, done: Boo
 
 @Composable
 private fun ProfileStep(file: MyFile, busy: Boolean, message: String?, dismiss: () -> Unit, onBack: (() -> Unit)?,
-                        onSave: (String, String, String?) -> Unit) {
+                        onSave: (String, String, String?, String?) -> Unit) {
     var first by rememberSaveable { mutableStateOf(file.firstName ?: "") }
     var last by rememberSaveable { mutableStateOf(file.lastName ?: "") }
     var email by rememberSaveable { mutableStateOf(file.email ?: "") }
+    // Un seul pays ouvert : rien à choisir, il est déjà rempli.
+    var chosen by rememberSaveable { mutableStateOf(file.country) }
+    val country = file.countries.firstOrNull { it.code == chosen } ?: file.countries.singleOrNull()
     Page("Votre identité", onBack, content = {
         Text("Comme sur votre carte d'identité.", style = MaterialTheme.typography.bodyLarge, color = Brand.Slate)
         Field("Prénom", first, { first = it }, KeyboardType.Text, KeyboardCapitalization.Words)
         Field("Nom", last, { last = it }, KeyboardType.Text, KeyboardCapitalization.Words)
         Field("E-mail (facultatif)", email, { email = it }, KeyboardType.Email, KeyboardCapitalization.None)
+        if (file.countries.isNotEmpty()) CountryField(country, file.countries) { chosen = it.code }
         if (message != null) Banner(message, onClose = dismiss)
     }, bottom = {
-        BigButton("Continuer", { onSave(first, last, email) }, enabled = first.isNotBlank() && last.isNotBlank(), loading = busy)
+        BigButton("Continuer", { onSave(first, last, email, country?.code) },
+            enabled = first.isNotBlank() && last.isNotBlank() && (country != null || file.countries.isEmpty()), loading = busy)
     })
+}
+
+/** « CM » → drapeau du Cameroun. */
+internal fun flag(code: String): String = code.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
+
+/** Pays où la personne veut travailler, parmi ceux que l'administration a autorisés (décision 90). */
+@Composable
+private fun CountryField(value: Country?, countries: List<Country>, onChoose: (Country) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val choice = countries.size > 1
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(18.dp)).background(Color.White)
+            .border(1.dp, Brand.Line, RoundedCornerShape(18.dp))
+            .clickable(enabled = choice, role = Role.Button) { open = true }.padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Pays", style = MaterialTheme.typography.bodyMedium, color = Brand.Slate)
+            Text(value?.let { "${flag(it.code)}  ${it.name}" } ?: "Choisir votre pays", style = MaterialTheme.typography.titleMedium,
+                color = if (value == null) Brand.SunText else Brand.Navy)
+        }
+        if (choice) Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Brand.Slate)
+    }
+    if (open) AlertDialog(
+        onDismissRequest = { open = false }, containerColor = Color.White,
+        title = { Title("Votre pays") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                countries.forEach { c -> Choice("${flag(c.code)}  ${c.name}", Brand.Navy) { onChoose(c); open = false } }
+            }
+        },
+        confirmButton = { TextButton(onClick = { open = false }) { Text("Fermer", color = Brand.Navy) } },
+    )
 }
 
 @Composable

@@ -127,9 +127,21 @@ class ScreensScreenshotTest {
     // Dossier du livreur
     private val file = MyFile("DRAFT", firstName = "Jean", lastName = "Mbarga", documents = listOf(doc("CNI", "Carte d'identité", "MISSING")),
         complete = false, canWork = false)
-    private val fileActions = FileActions({ _, _, _ -> true }, { _, _, _, _ -> true }, { true }, {}, {}, {})
+    private val fileActions = FileActions({ _, _, _, _ -> true }, { _, _, _, _ -> true }, { true }, {}, {}, {})
     @Test fun dossier() = shot("13-dossier") { CourierFileScreen(file, false, null, fileActions, null) }
     @Test fun dossierEnvoye() = shot("14-dossier-envoye") { CourierFileScreen(file.copy(status = "PENDING"), false, null, fileActions, null) }
+    private val countries = listOf(com.izimboa.livreur.data.Country("CM", "Cameroun"), com.izimboa.livreur.data.Country("GA", "Gabon"))
+    @Test fun identite() = shot("25-identite") {
+        CourierFileScreen(file.copy(firstName = null, lastName = null, countries = countries.take(1)), false, null, fileActions, null)
+    }
+    @Test fun choixDuPays() {
+        compose.setContent { IzimboaTheme { CourierFileScreen(file.copy(firstName = null, lastName = null, countries = countries), false, null, fileActions, null) } }
+        compose.onNodeWithText("Choisir votre pays").performClick()
+        compose.onNode(androidx.compose.ui.test.isDialog()).captureRoboImage("build/screens/25-pays.png")
+        compose.onNodeWithText("Gabon", substring = true).performClick()
+        compose.onNodeWithText("Choisir votre pays").assertDoesNotExist()
+        compose.onNodeWithText("Gabon", substring = true).assertExists()
+    }
     @Test fun document() = shot("15-document") { DocumentStep(documents[0], false, null, {}, {}, { _, _, _ -> }) }
 
     // Écrans ouverts par un appui

@@ -1,1 +1,3 @@
 Nouveau : le menu « Mon compte » permet de supprimer votre compte et toutes vos données directement dans l'application.
+
+À l'inscription, vous indiquez maintenant votre pays.
