@@ -188,6 +188,7 @@ class DeliveryService {
         var d = load(id, staff);
         requireStaff(staff);
         d.assign(courierId, staff.id(), clock.instant());
+        moved(d);
         return view(d, staff);
     }
 
@@ -195,6 +196,7 @@ class DeliveryService {
     DeliveryViews.DeliveryView pickUp(UUID id, Delivery.Position at, CurrentUser user) {
         var d = loadForCourier(id, user);
         d.pickUp(user.id(), at, clock.instant());
+        moved(d);
         return view(d, user);
     }
 
@@ -203,6 +205,7 @@ class DeliveryService {
         var d = loadForCourier(id, user);
         d.depart(user.id(), at, clock.instant());
         events.publishEvent(d.notice(RecipientNotice.Kind.IN_TRANSIT));
+        moved(d);
         return view(d, user);
     }
 
@@ -212,6 +215,7 @@ class DeliveryService {
         var d = loadForCourier(id, user);
         d.deliver(code == null ? "" : code.strip(), user.id(), at, clock.instant());
         events.publishEvent(d.notice(RecipientNotice.Kind.DELIVERED));
+        moved(d);
         return view(d, user);
     }
 
@@ -219,6 +223,7 @@ class DeliveryService {
     DeliveryViews.DeliveryView fail(UUID id, String reason, Delivery.Position at, CurrentUser user) {
         var d = loadForCourier(id, user);
         d.fail(reason.strip(), user.id(), at, clock.instant());
+        moved(d);
         return view(d, user);
     }
 
@@ -226,6 +231,7 @@ class DeliveryService {
     DeliveryViews.DeliveryView retry(UUID id, Delivery.Position at, CurrentUser user) {
         var d = loadForCourier(id, user);
         d.retry(user.id(), at, clock.instant());
+        moved(d);
         return view(d, user);
     }
 
@@ -234,6 +240,7 @@ class DeliveryService {
         var d = loadForCourier(id, user);
         long fee = pricing.currentTariff().returnFee(d.courseFee());
         d.returnToSender(fee, user.id(), at, clock.instant());
+        moved(d);
         return view(d, user);
     }
 
@@ -242,6 +249,7 @@ class DeliveryService {
         var d = load(id, user);
         if (!user.isStaff() && !d.getSenderId().equals(user.id())) throw DeliveryProblem.notFound();
         d.cancel(blankToNull(reason), user.id(), clock.instant());
+        moved(d);
         return view(d, user);
     }
 
@@ -254,6 +262,11 @@ class DeliveryService {
     }
 
     // ---- Interne ----
+
+    /** Prévient les modules qui font livrer (Eat), dans la même transaction. */
+    private void moved(Delivery d) {
+        events.publishEvent(new com.izimboa.delivery.DeliveryStep(d.getId(), d.getStatus().name(), d.getCourierId()));
+    }
 
     /** Une livraison que l'on n'a pas le droit de voir est « introuvable » (on ne révèle pas qu'elle existe). */
     private Delivery load(UUID id, CurrentUser user) {

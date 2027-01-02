@@ -15,10 +15,12 @@ class DeliveryAccountData implements AccountData {
 
     private final JdbcClient db;
     private final CourierFleet fleet;
+    private final ParcelEraser parcels;
 
-    DeliveryAccountData(JdbcClient db, CourierFleet fleet) {
+    DeliveryAccountData(JdbcClient db, CourierFleet fleet, ParcelEraser parcels) {
         this.db = db;
         this.fleet = fleet;
+        this.parcels = parcels;
     }
 
     @Override
@@ -49,20 +51,7 @@ class DeliveryAccountData implements AccountData {
         // Vendeur ou client : les envois terminés restent, sans rien qui permette de retrouver une personne
         run("DELETE FROM delivery.webhook_call WHERE owner_id = :id", user);
         run("DELETE FROM delivery.webhook_endpoint WHERE owner_id = :id", user);
-        String mine = "(SELECT id FROM delivery.delivery WHERE sender_id = :id)";
-        run("DELETE FROM delivery.inbound_message WHERE delivery_id IN " + mine, user);
-        run("DELETE FROM delivery.courier_position WHERE delivery_id IN " + mine, user);
-        run("UPDATE delivery.delivery_rating SET comment = NULL WHERE delivery_id IN " + mine, user);
-        run("UPDATE delivery.delivery_event SET lat = NULL, lng = NULL, note = NULL WHERE delivery_id IN " + mine, user);
-        run("""
-                UPDATE delivery.delivery SET
-                    pickup_lat = round(pickup_lat::numeric, 1), pickup_lng = round(pickup_lng::numeric, 1),
-                    dropoff_lat = round(dropoff_lat::numeric, 1), dropoff_lng = round(dropoff_lng::numeric, 1),
-                    dropoff_initial_lat = NULL, dropoff_initial_lng = NULL,
-                    pickup_address = 'Effacé', pickup_landmark = NULL, pickup_phone = 'Effacé',
-                    dropoff_address = 'Effacé', dropoff_landmark = NULL, recipient_name = 'Effacé', recipient_phone = 'Effacé',
-                    package_description = NULL, updated_at = now(), version = version + 1
-                WHERE sender_id = :id""", user);
+        parcels.eraseSentBy(user.id());
         if (user.phone() != null) {
             db.sql("DELETE FROM delivery.inbound_message WHERE ltrim(from_phone, '+') = ltrim(:phone, '+')").param("phone", user.phone()).update();
         }

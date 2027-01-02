@@ -34,6 +34,12 @@ export function ProductSymbol({ product, size = 40, stem = NAVY, color }: { prod
           <circle cx="38" cy="19" r="4.5" fill={color} stroke="#fff" strokeWidth="2" />
         </>
       )}
+      {product === "eat" && (
+        <g stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <path d="M12 4 V11 Q12 15 16 15 Q20 15 20 11 V4 M16 4 V24" />
+          <path d="M34 24 V4 Q41 8 40 17 H34" fill={color} />
+        </g>
+      )}
       {product === "go" && (
         <>
           <path d="M27 21 L45 5" stroke={color} strokeWidth="7" strokeLinecap="round" fill="none" />

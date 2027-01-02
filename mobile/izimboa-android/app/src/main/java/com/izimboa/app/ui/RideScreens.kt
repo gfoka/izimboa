@@ -114,10 +114,12 @@ private fun Entry(icon: ImageVector, title: String, text: String, main: Boolean,
 }
 
 @Composable
-private fun HistoryRow(icon: ImageVector, title: String, sub: String, status: String, live: Boolean, onClick: () -> Unit) {
+internal fun HistoryRow(
+    icon: ImageVector, title: String, sub: String, status: String, live: Boolean, tint: Color = Services.Ride, background: Color = Color(0xFFDFE9FF), onClick: () -> Unit,
+) {
     Card(onClick = onClick) {
         Row(verticalAlignment = Alignment.Top) {
-            IconTile(icon, Services.Ride, Color(0xFFDFE9FF), 46.dp)
+            IconTile(icon, tint, background, 46.dp)
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = Brand.Navy, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(sub, style = MaterialTheme.typography.bodyMedium, color = Brand.Slate, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -294,6 +296,18 @@ fun RideScreen(api: Api, id: String, onBack: () -> Unit, onAgain: () -> Unit) {
     }
 }
 
+/** Cinq étoiles à toucher, une seule fois. */
+@Composable
+internal fun StarRow(stars: Int?, enabled: Boolean, onRate: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        (1..5).forEach { n ->
+            IconButton(onClick = { onRate(n) }, enabled = enabled && stars == null, modifier = Modifier.size(52.dp)) {
+                Icon(if (n <= (stars ?: 0)) Icons.Rounded.Star else Icons.Rounded.StarBorder, contentDescription = "$n sur 5", tint = Brand.Sun, modifier = Modifier.size(40.dp))
+            }
+        }
+    }
+}
+
 @Composable
 fun RideDetails(
     r: Ride, live: Boolean, busy: Boolean, error: String?, onDismiss: () -> Unit, onCancel: () -> Unit, onRate: (Int) -> Unit, onAgain: () -> Unit,
@@ -350,13 +364,7 @@ fun RideDetails(
         if (r.status == "COMPLETED") {
             Card {
                 SectionTitle(if (r.stars == null) "Comment s'est passé le trajet ?" else "Merci pour votre note")
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    (1..5).forEach { n ->
-                        IconButton(onClick = { onRate(n) }, enabled = !busy && r.stars == null, modifier = Modifier.size(52.dp)) {
-                            Icon(if (n <= (r.stars ?: 0)) Icons.Rounded.Star else Icons.Rounded.StarBorder, contentDescription = "$n sur 5", tint = Brand.Sun, modifier = Modifier.size(40.dp))
-                        }
-                    }
-                }
+                StarRow(r.stars, enabled = !busy, onRate)
             }
         }
         Card {

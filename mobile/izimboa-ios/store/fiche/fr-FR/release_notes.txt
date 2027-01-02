@@ -1,2 +1,1 @@
-Nouveau : supprimez votre compte et toutes vos données directement dans l'application, depuis l'écran Compte.
-L'accueil montre seulement les services ouverts.
+Nouveau : Eat. Commandez un repas dans un restaurant de votre ville : il répond en quelques minutes et vous suivez le livreur en direct.

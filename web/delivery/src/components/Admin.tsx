@@ -39,6 +39,7 @@ function AdminGate({ children, adminOnly }: { children: ReactNode; adminOnly: bo
   const tabs = [
     { href: "/admin/livreurs/", label: "Livreurs", show: true },
     { href: "/admin/course/", label: "Course", show: true },
+    { href: "/admin/eat/", label: "Eat", show: true },
     { href: "/admin/documents/", label: "Documents demandés", show: isAdmin },
     { href: "/admin/pays/", label: "Pays", show: isAdmin },
     { href: "/admin/equipe/", label: "Équipe", show: isAdmin },

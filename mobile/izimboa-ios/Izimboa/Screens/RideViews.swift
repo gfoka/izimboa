@@ -89,17 +89,19 @@ private struct CourseEntry: View {
     }
 }
 
-private struct HistoryRow: View {
+struct HistoryRow: View {
     var icon: String
     var title: String
     var sub: String
     var status: String
     var live: Bool
+    var tint = ServiceColor.ride
+    var background = ServiceColor.rideSoft
 
     var body: some View {
         Card {
             HStack(alignment: .top, spacing: 14) {
-                IconTile(icon: icon, tint: ServiceColor.ride, background: ServiceColor.rideSoft, size: 46)
+                IconTile(icon: icon, tint: tint, background: background, size: 46)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(Typo.titleSmall).foregroundStyle(Brand.navy).lineLimit(1)
                     Text(sub).font(Typo.bodySmall).foregroundStyle(Brand.slate).lineLimit(1)
@@ -393,16 +395,7 @@ struct RideView: View {
     private func rating(_ r: Ride) -> some View {
         Card {
             SectionTitle(r.stars == nil ? "Comment s'est passé le trajet ?" : "Merci pour votre note")
-            HStack {
-                ForEach(1...5, id: \.self) { n in
-                    Button { act { try await model.service.rateRide(r.id, RatingBody(stars: n)) } } label: {
-                        Image(systemName: n <= (r.stars ?? 0) ? "star.fill" : "star").font(.system(size: 34)).foregroundStyle(Brand.sun)
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                    }
-                    .disabled(busy || r.stars != nil)
-                    .accessibilityLabel("\(n) sur 5")
-                }
-            }
+            StarRow(stars: r.stars, enabled: !busy) { n in act { try await model.service.rateRide(r.id, RatingBody(stars: n)) } }
         }
     }
 
@@ -431,13 +424,36 @@ struct RideView: View {
     }
 }
 
+/// Cinq étoiles à toucher, une seule fois.
+struct StarRow: View {
+    var stars: Int?
+    var enabled: Bool
+    var onRate: (Int) -> Void
+
+    var body: some View {
+        HStack {
+            ForEach(1...5, id: \.self) { n in
+                Button { onRate(n) } label: {
+                    Image(systemName: n <= (stars ?? 0) ? "star.fill" : "star").font(.system(size: 34)).foregroundStyle(Brand.sun)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                }
+                .disabled(!enabled || stars != nil)
+                .accessibilityLabel("\(n) sur 5")
+            }
+        }
+    }
+}
+
+func phoneURL(_ phone: String) -> URL? { URL(string: "tel:" + phone.filter { $0.isNumber || $0 == "+" }) }
+
 struct CallButton: View {
     var phone: String
+    var color = ServiceColor.ride
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        RoundAction(icon: "phone.fill", label: "Appeler", color: ServiceColor.ride) {
-            if let url = URL(string: "tel:" + phone.filter { $0.isNumber || $0 == "+" }) { openURL(url) }
+        RoundAction(icon: "phone.fill", label: "Appeler", color: color) {
+            if let url = phoneURL(phone) { openURL(url) }
         }
     }
 }

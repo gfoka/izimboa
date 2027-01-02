@@ -32,8 +32,10 @@ public class DeliveryAssignments {
 
     private final DeliveryRepository repository;
     private final Clock clock;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
-    DeliveryAssignments(DeliveryRepository repository, Clock clock) {
+    DeliveryAssignments(DeliveryRepository repository, Clock clock, org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
         this.repository = repository;
         this.clock = clock;
     }
@@ -83,6 +85,7 @@ public class DeliveryAssignments {
             throw DeliveryProblem.invalidTransition(d.getStatus().name(), "accept");
         }
         d.assign(courierId, courierId, clock.instant());
+        events.publishEvent(new com.izimboa.delivery.DeliveryStep(d.getId(), d.getStatus().name(), courierId));
     }
 
     /** La livraison est-elle visible de cette personne (expéditeur, livreur attribué, opérateur) ? */

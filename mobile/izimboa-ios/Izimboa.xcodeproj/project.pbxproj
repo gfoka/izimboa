@@ -19,6 +19,7 @@
 		5E80C1A461597B58E49C5F11 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E716A76670659C41F9505AE /* Keychain.swift */; };
 		5E92E2A5573C68782811AB6D /* FormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BACB001A597A97288606835 /* FormatTests.swift */; };
 		62DDD97CE2860E669F356F11 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC484347D03E387D514BA0C0 /* HomeView.swift */; };
+		C439B993EF6B77AF0908AE76 /* FoodViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2C0BBE62865BABBD5910B3 /* FoodViews.swift */; };
 		751C34CF594C606C42CA411D /* RentalViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC7CDCA2E44C135BFF9F6866 /* RentalViews.swift */; };
 		75A57C879DF007E07B5B973D /* Auth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E0CA07861EDD8F0EEA7F56F /* Auth.swift */; };
 		79F1FE6EFE977E97A9C7C0FE /* RideViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36DE180D07A7D4DC30652946 /* RideViews.swift */; };
@@ -34,6 +35,7 @@
 		D9A684E917CBBE86A14FF13B /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = F659804A65BC44D29B091CEC /* Format.swift */; };
 		E182A4DB009374A4D85EAFA9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B30DC5BF1B0429029DA47C16 /* Assets.xcassets */; };
 		ED5BCB3E7F6F652FAB5E7216 /* Maps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AF6AB5D41EB308510565A3F /* Maps.swift */; };
+		99CFAA3F2B0F6CC9F3C007F4 /* FoodModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4044718D177EB3F39EBD0573 /* FoodModels.swift */; };
 		FC4906A00DAB25B3BF3FAA71 /* RideModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59242BDBEC5DB35CB2FF9C3C /* RideModels.swift */; };
 		FFD51CD6419D191E20A750EF /* DeliveryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C1F422E474F893A3B156C5 /* DeliveryViews.swift */; };
 /* End PBXBuildFile section */
@@ -66,6 +68,7 @@
 		37F04181FDE90E31830AA35C /* IzimboaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = IzimboaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3BACB001A597A97288606835 /* FormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatTests.swift; sourceTree = "<group>"; };
 		4AF6AB5D41EB308510565A3F /* Maps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Maps.swift; sourceTree = "<group>"; };
+		4044718D177EB3F39EBD0573 /* FoodModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodModels.swift; sourceTree = "<group>"; };
 		59242BDBEC5DB35CB2FF9C3C /* RideModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideModels.swift; sourceTree = "<group>"; };
 		5E89A31920E233264E9FA9DC /* PlacePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacePickerView.swift; sourceTree = "<group>"; };
 		64F043B444EE8A181582EA15 /* IzimboaUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = IzimboaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -86,6 +89,7 @@
 		F01DC79698FF3480689B20DC /* AccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountViews.swift; sourceTree = "<group>"; };
 		F659804A65BC44D29B091CEC /* Format.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Format.swift; sourceTree = "<group>"; };
 		F7BF2BB7FDC06A77A745F31A /* Inter-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Regular.ttf"; sourceTree = "<group>"; };
+		EF2C0BBE62865BABBD5910B3 /* FoodViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodViews.swift; sourceTree = "<group>"; };
 		FC7CDCA2E44C135BFF9F6866 /* RentalViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RentalViews.swift; sourceTree = "<group>"; };
 		FCAB21CC30565EC81F5508F3 /* Inter-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Medium.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -97,6 +101,7 @@
 				B5BC6CD9AD32E6AA586EE5F4 /* Api.swift */,
 				13A4566E61DE5823CB753C5C /* Demo.swift */,
 				DE45CDA2ACDA9B96C497373C /* Models.swift */,
+				4044718D177EB3F39EBD0573 /* FoodModels.swift */,
 				59242BDBEC5DB35CB2FF9C3C /* RideModels.swift */,
 			);
 			path = Data;
@@ -180,6 +185,7 @@
 				E7490D54E4A21DC1A15759C5 /* OwnerViews.swift */,
 				EECB44A74980F96889110BBA /* ParcelView.swift */,
 				5E89A31920E233264E9FA9DC /* PlacePickerView.swift */,
+				EF2C0BBE62865BABBD5910B3 /* FoodViews.swift */,
 				FC7CDCA2E44C135BFF9F6866 /* RentalViews.swift */,
 				36DE180D07A7D4DC30652946 /* RideViews.swift */,
 			);
@@ -355,7 +361,9 @@
 				3B26F448330E7FEE05A428D4 /* OwnerViews.swift in Sources */,
 				859C7C906EF8FC08A39FE80A /* ParcelView.swift in Sources */,
 				0CFB7BDB52606927182943E9 /* PlacePickerView.swift in Sources */,
+				C439B993EF6B77AF0908AE76 /* FoodViews.swift in Sources */,
 				751C34CF594C606C42CA411D /* RentalViews.swift in Sources */,
+				99CFAA3F2B0F6CC9F3C007F4 /* FoodModels.swift in Sources */,
 				FC4906A00DAB25B3BF3FAA71 /* RideModels.swift in Sources */,
 				79F1FE6EFE977E97A9C7C0FE /* RideViews.swift in Sources */,
 				B6E65FF56957FD0CEB9E6FB0 /* Theme.swift in Sources */,

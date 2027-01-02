@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { AdminShell, ProtectedPhoto } from "@/components/Admin";
+import { State, useList, WithReason } from "@/components/Lists";
 import {
   api, ApiError, type PhotoKind, type RentalVehicle, type RideCategory, type RideDriver, type RideSetup, type RideTariff,
   type StaffRental, type StaffRide,
@@ -54,70 +55,6 @@ function Course() {
       {section === "rides" && <Rides />}
       {section === "setup" && <Setup />}
     </>
-  );
-}
-
-/** Liste chargée depuis l'API, avec une action qui recharge ensuite. */
-function useList<T>(path: string) {
-  const { token } = useAuth();
-  const [rows, setRows] = useState<T[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      setRows(await api<T[]>(path, { token: await token() }));
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Erreur inattendue.");
-      setRows((r) => r ?? []);
-    }
-  }, [path, token]);
-  useEffect(() => { load(); }, [load]);
-
-  /** Renvoie true si l'action a réussi. */
-  const act = async (target: string, body?: unknown, method = "POST") => {
-    setBusy(true);
-    setError(null);
-    try {
-      await api(target, { method, body, token: await token() });
-      await load();
-      return true;
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Erreur inattendue.");
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
-  return { rows, error, setError, busy, act, load };
-}
-
-function State({ rows, error, empty, children }: { rows: unknown[] | null; error: string | null; empty: string; children: ReactNode }) {
-  return (
-    <>
-      {error && <div className="alert alert-error" role="alert">{error}</div>}
-      {rows === null ? <div className="skeleton tall" /> : rows.length === 0 ? <p className="empty muted">{empty}</p> : children}
-    </>
-  );
-}
-
-/** Motif obligatoire, montré à la personne concernée. */
-function WithReason({ label, action, busy, onConfirm }: { label: string; action: string; busy: boolean; onConfirm: (reason: string) => Promise<boolean> }) {
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("");
-  if (!open) return <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => setOpen(true)}>{action}</button>;
-  return (
-    <div className="fields">
-      <label className="field">
-        <span className="field-label">{label}</span>
-        <input value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
-      </label>
-      <div className="actions-row">
-        <button type="button" className="btn btn-navy btn-sm" disabled={busy || !reason.trim()}
-          onClick={async () => { if (await onConfirm(reason.trim())) { setOpen(false); setReason(""); } }}>{action}</button>
-        <button type="button" className="btn btn-outline btn-sm" onClick={() => setOpen(false)}>Retour</button>
-      </div>
-    </div>
   );
 }
 
@@ -583,7 +520,14 @@ function Setup() {
       <label className="check"><input type="checkbox" disabled={!isAdmin} checked={s.ridesOpen} onChange={(e) => patch({ ridesOpen: e.target.checked })} /> Trajets immédiats ouverts aux clients</label>
       <label className="check"><input type="checkbox" disabled={!isAdmin} checked={s.rentalsOpen} onChange={(e) => patch({ rentalsOpen: e.target.checked })} /> Location ouverte aux clients et aux propriétaires</label>
       <label className="check"><input type="checkbox" disabled={!isAdmin} checked={s.driversOpen} onChange={(e) => patch({ driversOpen: e.target.checked })} /> Les livreurs peuvent demander à devenir chauffeurs</label>
-      <label className="check"><input type="checkbox" disabled={!isAdmin} checked={s.eat === "SOON"} onChange={(e) => patch({ eat: e.target.checked ? "SOON" : "HIDDEN" })} /> Annoncer « Manger » avec la mention « Bientôt » (pas encore développé)</label>
+      <label className="field">
+        <span className="field-label">Eat (repas livrés)</span>
+        <select className="select" disabled={!isAdmin} value={s.eat} onChange={(e) => patch({ eat: e.target.value as RideSetup["eat"] })}>
+          <option value="HIDDEN">Masqué : rien n&apos;apparaît dans l&apos;application</option>
+          <option value="SOON">Annoncé avec la mention « Bientôt »</option>
+          <option value="OPEN">Ouvert : les clients peuvent commander</option>
+        </select>
+      </label>
       {isAdmin && <div className="actions-row"><button type="button" className="btn btn-sun" disabled={busy} onClick={save}>Enregistrer</button></div>}
     </section>
   );

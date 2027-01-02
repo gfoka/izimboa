@@ -26,7 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.izimboa.app.data.Api
@@ -91,18 +93,23 @@ object Photos {
 
 /** Photo d'une voiture du catalogue, ou un dessin en attendant. */
 @Composable
-fun CarPhoto(api: Api, id: String, hasPhoto: Boolean, name: String, modifier: Modifier = Modifier) {
-    var image by remember(id) { mutableStateOf(Photos.cache.get(id)) }
-    LaunchedEffect(id) {
-        if (image != null || !hasPhoto) return@LaunchedEffect
-        val bytes = api.carPhoto(id) ?: return@LaunchedEffect
+fun CarPhoto(api: Api, id: String, hasPhoto: Boolean, name: String, modifier: Modifier = Modifier) =
+    PublicPhoto(api, "/v1/rentals/vehicles/$id/photo".takeIf { hasPhoto }, name, Icons.Rounded.DirectionsCar, Services.Ride, Color(0xFFDFE9FF), 84.dp, modifier)
+
+/** Photo publique lue à [path] dans l'API ; sans photo, l'icône du service. */
+@Composable
+fun PublicPhoto(api: Api, path: String?, name: String, icon: ImageVector, tint: Color, background: Color, iconSize: Dp, modifier: Modifier = Modifier) {
+    var image by remember(path) { mutableStateOf(path?.let { Photos.cache.get(it) }) }
+    LaunchedEffect(path) {
+        if (image != null || path == null) return@LaunchedEffect
+        val bytes = api.photo(path) ?: return@LaunchedEffect
         image = withContext(Dispatchers.Default) {
             Photos.decode(900) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size, it) }?.asImageBitmap()
-        }?.also { Photos.cache.put(id, it) }
+        }?.also { Photos.cache.put(path, it) }
     }
-    Box(modifier.background(Color(0xFFDFE9FF)), contentAlignment = Alignment.Center) {
+    Box(modifier.background(background), contentAlignment = Alignment.Center) {
         val img = image
         if (img != null) Image(img, contentDescription = name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else Icon(Icons.Rounded.DirectionsCar, contentDescription = null, tint = Services.Ride.copy(alpha = 0.55f), modifier = Modifier.size(84.dp))
+        else Icon(icon, contentDescription = null, tint = tint.copy(alpha = 0.55f), modifier = Modifier.size(iconSize))
     }
 }

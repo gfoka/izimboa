@@ -38,6 +38,7 @@ public abstract class PostgresIntegrationTest {
         // Les tests lancent eux-mêmes les tours d'attribution (résultats prévisibles).
         registry.add("izimboa.delivery.dispatch.enabled", () -> "false");
         registry.add("izimboa.ride.dispatch.enabled", () -> "false");
+        registry.add("izimboa.food.scheduler.enabled", () -> "false");
         // Les tests envoient eux-mêmes les notifications automatiques (décision 78).
         registry.add("izimboa.delivery.webhooks.enabled", () -> "false");
         if (EXTERNAL_URL != null) {

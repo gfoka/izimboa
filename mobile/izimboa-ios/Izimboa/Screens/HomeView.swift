@@ -12,21 +12,12 @@ struct HomeView: View {
                 Text("Que voulez-vous faire aujourd'hui ?").font(Typo.body).foregroundStyle(Brand.slate).padding(.bottom, 20)
 
                 if let ride = model.rides.first(where: { $0.active }) {
-                    Button { model.homePath = [.ride(ride.id)] } label: {
-                        Card(color: ServiceColor.ride) {
-                            HStack(spacing: 14) {
-                                IconTile(icon: categoryIcon(ride.category), tint: .white, background: .white.opacity(0.2))
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(ride.label).font(Typo.titleSmall).multilineTextAlignment(.leading)
-                                    Text("Vers \(ride.dropoff.address)").font(Typo.bodySmall).lineLimit(1)
-                                }
-                                Spacer(minLength: 0)
-                                Image(systemName: "chevron.right").font(.system(size: 16, weight: .semibold))
-                            }
-                            .foregroundStyle(.white)
-                        }
+                    ActiveCard(icon: categoryIcon(ride.category), color: ServiceColor.ride, title: ride.label, text: "Vers \(ride.dropoff.address)") {
+                        model.homePath = [.ride(ride.id)]
                     }
-                    .padding(.bottom, 12)
+                }
+                if let meal = model.meals.first(where: { $0.active }) {
+                    ActiveCard(icon: "fork.knife", color: ServiceColor.eat, title: meal.label, text: meal.restaurant.name) { model.homePath = [.food, .meal(meal.id)] }
                 }
 
                 HStack(spacing: 12) {
@@ -39,17 +30,22 @@ struct HomeView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
 
-                if model.course?.eat == "SOON" {
-                    Button { model.homePath = [.soon("Manger")] } label: {
+                let eatOpen = model.food?.open == true
+                if eatOpen || model.course?.eat == "SOON" {
+                    Button { model.homePath = [eatOpen ? .food : .soon("Eat")] } label: {
                         Card {
                             HStack(spacing: 14) {
                                 IconTile(icon: "fork.knife", tint: ServiceColor.eat, background: ServiceColor.eatSoft)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("Manger").font(Typo.titleSmall).foregroundStyle(Brand.navy)
-                                    Text("Les restaurants de votre quartier").font(Typo.bodySmall).foregroundStyle(Brand.slate).multilineTextAlignment(.leading)
+                                    Text("Eat").font(Typo.titleSmall).foregroundStyle(Brand.navy)
+                                    Text(eatOpen ? "Commandez, le restaurant vous répond en direct" : "Les restaurants de votre quartier").font(Typo.bodySmall).foregroundStyle(Brand.slate).multilineTextAlignment(.leading)
                                 }
                                 Spacer(minLength: 0)
-                                Pill(text: "Bientôt", background: Brand.cloud, foreground: Brand.slate)
+                                if eatOpen {
+                                    Image(systemName: "chevron.right").font(.system(size: 16, weight: .semibold)).foregroundStyle(Brand.slate)
+                                } else {
+                                    Pill(text: "Bientôt", background: Brand.cloud, foreground: Brand.slate)
+                                }
                             }
                         }
                     }
@@ -86,8 +82,8 @@ struct HomeView: View {
         }
         .background(Brand.cloud)
         .toolbar(.hidden, for: .navigationBar)
-        .refreshable { await model.refreshRecent(); await model.refreshCourse() }
-        .onAppear { Task { await model.refreshCourse() } }
+        .refreshable { await model.refreshRecent(); await model.refreshCourse(); await model.refreshFood() }
+        .onAppear { Task { await model.refreshCourse(); await model.refreshFood() } }
     }
 
     private var rideSub: String {
@@ -98,6 +94,33 @@ struct HomeView: View {
     private var greeting: String {
         if let n = auth.session?.name, !n.isEmpty { return "Bonjour \(n)" }
         return "Bonjour"
+    }
+}
+
+/// Trajet ou commande en cours, à retrouver d'un appui.
+private struct ActiveCard: View {
+    var icon: String
+    var color: Color
+    var title: String
+    var text: String
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Card(color: color) {
+                HStack(spacing: 14) {
+                    IconTile(icon: icon, tint: .white, background: .white.opacity(0.2))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(Typo.titleSmall).multilineTextAlignment(.leading)
+                        Text(text).font(Typo.bodySmall).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.system(size: 16, weight: .semibold))
+                }
+                .foregroundStyle(.white)
+            }
+        }
+        .padding(.bottom, 12)
     }
 }
 

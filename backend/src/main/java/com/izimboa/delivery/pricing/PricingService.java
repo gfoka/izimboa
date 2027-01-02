@@ -6,6 +6,7 @@ import com.izimboa.delivery.geo.GeoPoint;
 import com.izimboa.delivery.geo.RouteDistance;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,6 +47,13 @@ public class PricingService {
     public Quote quote(GeoPoint pickup, GeoPoint dropoff, boolean express, long codAmount) {
         requireSameServiceArea(pickup, dropoff);
         return currentTariff().quote(routeDistance.meters(pickup, dropoff), express, codAmount);
+    }
+
+    /** Distance par la route, ou rien si les deux points ne sont pas dans une même ville desservie. */
+    public Optional<Integer> distanceWithinCity(GeoPoint from, GeoPoint to) {
+        var city = areas.areaOf(from.lat(), from.lng());
+        return city.isPresent() && city.get().contains(to.lat(), to.lng())
+                ? Optional.of(routeDistance.meters(from, to)) : Optional.empty();
     }
 
     /** Remplace toute la grille (administration). Les livraisons déjà créées gardent leur prix. */

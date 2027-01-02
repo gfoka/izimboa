@@ -26,7 +26,7 @@ permissions:
 jobs:
   test:
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 75 # le simulateur peut être redémarré une fois
     defaults:
       run:
         working-directory: mobile/izimboa-ios
@@ -54,14 +54,30 @@ jobs:
           mkdir -p "$RUNNER_TEMP/screens"
           # Un écran en échec est repris une fois : sur ces Mac très chargés, iOS dépasse parfois son délai (« Timed out while
           # evaluating UI query »). Un vrai défaut échoue deux fois, et l'échec reste visible dans le journal.
-          TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/screens" xcodebuild test \
-            -project Izimboa.xcodeproj -scheme Izimboa \
-            -destination "platform=iOS Simulator,name=$DEVICE" \
-            -resultBundlePath "$RUNNER_TEMP/Izimboa.xcresult" \
-            -retry-tests-on-failure -test-iterations 2 \
-            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/test.log" 2>&1 || {
-              grep -E " error: |error: |Test Case .* failed|XCTAssert" "$RUNNER_TEMP/test.log" | sort -u | head -80 || true
-              tail -n 60 "$RUNNER_TEMP/test.log"; exit 1; }
+          lancer() {
+            rm -rf "$RUNNER_TEMP/Izimboa.xcresult"
+            TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/screens" xcodebuild "$1" \
+              -project Izimboa.xcodeproj -scheme Izimboa \
+              -destination "platform=iOS Simulator,name=$DEVICE" \
+              -resultBundlePath "$RUNNER_TEMP/Izimboa.xcresult" \
+              -retry-tests-on-failure -test-iterations 2 \
+              CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/test.log" 2>&1
+          }
+          echec() {
+            grep -E " error: |error: |Test Case .* failed|XCTAssert" "$RUNNER_TEMP/test.log" | sort -u | head -80 || true
+            tail -n 60 "$RUNNER_TEMP/test.log"
+          }
+          if ! lancer test; then
+            echec
+            # Simulateur figé avant le premier écran (message de Xcode, pas de nos tests) : on le redémarre et on rejoue
+            # tous les tests, une seule fois. Tout autre échec arrête là.
+            grep -qE "Timed out (waiting for AX loaded notification|while loading Accessibility)" "$RUNNER_TEMP/test.log" || exit 1
+            echo "::warning::Simulateur figé : redémarré, tests rejoués une fois."
+            xcrun simctl shutdown "$DEVICE" || true
+            xcrun simctl boot "$DEVICE"
+            xcrun simctl bootstatus "$DEVICE" -b | tail -n 3
+            lancer test-without-building || { echec; exit 1; }
+          fi
           grep -E "Test Case .*(passed|failed)|Executed" "$RUNNER_TEMP/test.log" | tail -n 40
           ls -la "$RUNNER_TEMP/screens"
       - name: Captures réduites dans le journal

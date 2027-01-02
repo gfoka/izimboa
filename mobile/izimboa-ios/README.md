@@ -3,7 +3,7 @@
 Application grand public Izimboa sur iPhone : la même que la version Android (`mobile/izimboa-android`).
 Service Colis complet (lieu de ramassage et de livraison, prix avant de commander, commande, suivi du livreur
 en direct, code de remise, annulation). Course (décision 83 : trajets, location de voiture, proposer sa voiture) s'ouvre ou se
-ferme depuis le serveur ; Manger s'affiche « Bientôt ».
+ferme depuis le serveur ; Eat s'affiche « Bientôt ».
 Izimboa Pro (livreurs et chauffeurs) est une autre application : `mobile/izimboa-pro-ios`, qui partage le dossier `Izimboa/Auth`.
 
 - iOS 16 et plus, iPhone, français. Identifiant `com.izimboa.app`.

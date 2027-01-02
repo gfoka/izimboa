@@ -1,9 +1,14 @@
-Izimboa livre vos colis à Douala et à Yaoundé, au Cameroun, et vous aide à trouver une voiture à louer.
+Izimboa livre vos colis et vos repas à Douala et à Yaoundé, au Cameroun, et vous aide à trouver une voiture à louer.
 
 Envoyer un colis
 • Choisissez le lieu de ramassage et le lieu de livraison : cherchez un quartier ou un carrefour, utilisez votre position, ou collez la localisation reçue sur WhatsApp.
 • Le prix s'affiche avant de commander. Option express si c'est pressé.
 • Encaissement à la livraison : le livreur récupère l'argent auprès du destinataire.
+
+Commander un repas avec Eat
+• Choisissez un restaurant et vos plats : le total s'affiche avant de commander.
+• Le restaurant reçoit votre commande tout de suite et vous répond.
+• Suivez le livreur en direct et payez en espèces à la livraison.
 
 Suivre en direct
 • Voyez le livreur sur la carte, du ramassage à la remise.

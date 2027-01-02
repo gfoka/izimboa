@@ -150,7 +150,7 @@ fun DeleteAccountDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     )
 }
 
-/** Service pas encore ouvert (décidé par le serveur pour Course ; Manger plus tard). */
+/** Service pas encore ouvert (décidé par le serveur pour Course ; Eat plus tard). */
 @Composable
 fun ComingSoonScreen(service: String, onBack: () -> Unit) {
     val ride = service == "Course"

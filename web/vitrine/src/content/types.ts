@@ -44,6 +44,8 @@ export type ProductContent = {
   partners?: OfferBlock;
   /** Catalogue des voitures à louer et demande de location. */
   rental?: RentalBlock;
+  /** Restaurants et leurs cartes, lus dans l'API. */
+  restaurants?: RestaurantBlock;
   /** « À ne pas confondre » : renvoie vers le service voisin, seulement s'il est mis en avant. */
   sibling?: { product: ProductKey; title: string; text: string; button: string };
 };
@@ -53,6 +55,24 @@ export type OfferBlock = {
   title: string;
   lead: string;
   cards: { title: string; text: string; points: string[]; button: string; href?: string; subject?: string }[];
+};
+
+export type RestaurantBlock = {
+  title: string;
+  lead: string;
+  search: string;
+  loading: string;
+  empty: string;
+  unavailable: string;
+  sampleNotice: string;
+  open: string;
+  closed: string;
+  ready: string;
+  noPhoto: string;
+  showMenu: string;
+  hideMenu: string;
+  menuError: string;
+  soldOut: string;
 };
 
 export type RentalBlock = {

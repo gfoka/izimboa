@@ -17,6 +17,7 @@ npm start        # sert out/ en local
 | Accueil | `/cm/fr/` | `/cm/en/` |
 | Delivery | `/cm/fr/livraison-colis/` | `/cm/en/parcel-delivery/` |
 | Course | `/cm/fr/course-location-voiture/` | `/cm/en/rides-car-rental/` |
+| Eat (masqué, `EAT_OPEN`) | `/cm/fr/livraison-repas-restaurants/` | `/cm/en/food-delivery-restaurants/` |
 | Go | `/cm/fr/accompagnement-immigration/` | `/cm/en/immigration-support/` |
 | Fly | `/cm/fr/billets-avion/` | `/cm/en/flight-tickets/` |
 | Buy | `/cm/fr/achat-international/` | `/cm/en/international-shopping/` |
@@ -37,6 +38,11 @@ npm start        # sert out/ en local
 La page Course lit `GET /v1/rentals/vehicles` de l'API dans le navigateur (`src/lib/rentals.ts`). Sans réponse ou sans voiture,
 elle annonce que les voitures arrivent et garde le formulaire. Pour la relire avec des voitures d'exemple, sans rien envoyer :
 `PREVIEW_COURSE=1 npm run build && npm start`.
+
+## Restaurants (Izimboa Eat)
+
+La page lit `GET /v1/food/restaurants` et la carte de chaque restaurant à la demande (`src/lib/restaurants.ts`). Elle n'est publiée
+que si `EAT_OPEN` vaut true. Pour la relire avec des exemples : `PREVIEW_EAT=1 npm run build && npm start`.
 
 ## Référencement intégré
 

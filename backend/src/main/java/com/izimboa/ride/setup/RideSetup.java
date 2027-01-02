@@ -105,7 +105,6 @@ public class RideSetup {
                 throw DeliveryProblem.invalid("Fixez les trois prix avant de proposer cette catégorie.");
             }
         }
-        if (in.eat() == State.OPEN) throw DeliveryProblem.invalid("Manger n'est pas encore développé : annoncez-le « Bientôt » ou masquez-le.");
         tariffs.flush();
         load().update(in.ridesOpen(), in.rentalsOpen(), in.driversOpen(), in.driverSharePercent(), admin.id(), clock.instant());
         settings.flush();

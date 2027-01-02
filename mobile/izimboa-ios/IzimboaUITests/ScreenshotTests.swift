@@ -40,9 +40,14 @@ final class ScreenshotTests: XCTestCase {
     func test6Compte() { shot("account", "6-compte") }
     func test7Connexion() { shot("login", "7-connexion") }
     func test8Bientot() { shot("soon", "8-bientot") }
+    func test8bRestaurants() { shot("food", "8b-restaurants") }
+    func test8cCarte() { shot("menu", "8c-carte") }
+    func test8dPanier() { shot("basket", "8d-panier") }
+    func test8eRepas() { shot("meal", "8e-repas", wait: 6) }
     func test9TexteAgrandi() {
         shot("home", "9-texte-agrandi-accueil", largeText: true)
         shot("ride", "9-texte-agrandi-trajet", wait: 6, largeText: true)
+        shot("menu", "9-texte-agrandi-carte", largeText: true)
         shot("newRide", "9-texte-agrandi-commande", largeText: true)
     }
 }

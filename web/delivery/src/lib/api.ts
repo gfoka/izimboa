@@ -142,6 +142,7 @@ export type CourierDetail = {
   ratingAverage: number | null; ratingCount: number; rideDocuments: DocRequirement[]; country: string | null;
 };
 
+export type Country = { code: string; name: string };
 /** Pays où l'on peut s'inscrire (décision 90). */
 export type CountrySetting = { code: string; name: string; allowed: boolean };
 
@@ -208,3 +209,33 @@ export type WebhookCall = {
   attempts: number; lastStatusCode: number | null; lastError: string | null;
   createdAt: string; sentAt: string | null; nextAttemptAt: string | null;
 };
+
+// ---- Eat : restaurants et commandes de repas (décision 89) ----
+
+export type Dish = { id: string; section: string; name: string; description: string | null; priceXaf: number; available: boolean; photo: string | null };
+
+export type Restaurant = {
+  id: string; ownerId: string; name: string; cuisine: string | null; description: string | null; phone: string; country: string; lat: number; lng: number;
+  address: string; landmark: string | null; prepMinutes: number; status: "DRAFT" | "PENDING" | "APPROVED" | "REFUSED"; reason: string | null;
+  commissionPercent: number | null; accepting: boolean; open: boolean; photo: string | null; rating: number | null; ratingCount: number; dishes: Dish[];
+};
+
+export type FoodStatus = "SENT" | "ACCEPTED" | "READY" | "ON_THE_WAY" | "DELIVERED" | "REFUSED" | "MISSED" | "CANCELLED" | "NOT_DELIVERED";
+
+export type KitchenOrder = {
+  id: string; reference: string; status: FoodStatus; lines: { name: string; quantity: number; priceXaf: number; note: string | null }[];
+  note: string | null; clientName: string; clientPhone: string | null; mealsXaf: number; commissionXaf: number; payoutXaf: number;
+  deliveryStep: "NONE" | "SEARCHING" | "ASSIGNED" | "ON_THE_WAY" | "FAILED"; courier: { name: string; phone: string | null } | null;
+  endedBy: "CLIENT" | "RESTAURANT" | "STAFF" | null; reason: string | null; stars: number | null; ratingComment: string | null;
+  createdAt: string; answerBy: string; readyAt: string | null; endedAt: string | null;
+};
+
+/** `stamp` : à renvoyer pour attendre la suite ; `now` : heure du serveur. */
+export type KitchenLive = { stamp: string; now: string; accepting: boolean; open: boolean; orders: KitchenOrder[] };
+
+export type StaffFoodOrder = {
+  order: KitchenOrder; restaurantName: string; restaurantPhone: string; dropoffAddress: string; deliveryFeeXaf: number; totalXaf: number;
+  deliveryId: string | null; deliveryReference: string | null; courierLate: boolean;
+};
+
+export type FoodAmounts = { restaurantId: string; name: string; phone: string; orders: number; mealsXaf: number; commissionXaf: number; payoutXaf: number };

@@ -70,10 +70,18 @@ export const COURSE_OPEN: boolean = true;
 /** Relecture en local avec des voitures d'exemple, sans rien envoyer : PREVIEW_COURSE=1 npm run build */
 export const COURSE_PREVIEW: boolean = process.env.PREVIEW_COURSE === "1";
 
+/**
+ * Izimboa Eat (repas, décision 89). false = aucune page, aucun lien. À passer à true le jour où le service est ouvert dans
+ * l'administration. Relecture en local avec des restaurants d'exemple : PREVIEW_EAT=1 npm run build
+ */
+export const EAT_PREVIEW: boolean = process.env.PREVIEW_EAT === "1";
+export const EAT_OPEN: boolean = false || EAT_PREVIEW;
+
 /** Applications produits : `live: false` tant qu'elles ne sont pas en ligne (aucun lien sortant cassé). */
 export const PRODUCT_APPS = {
   delivery: { url: "https://delivery.izimboa.com", live: true },
   course: { url: "https://play.google.com/store/apps/details?id=com.izimboa.app", live: false },
+  eat: { url: "https://play.google.com/store/apps/details?id=com.izimboa.app", live: false },
   go: { url: "https://go.izimboa.com", live: false },
   fly: { url: "https://fly.izimboa.com", live: false },
   buy: { url: "https://buy.izimboa.com", live: false },
@@ -90,6 +98,7 @@ export type ProductKey = keyof typeof PRODUCT_APPS;
 const VISIBILITY: Record<ProductKey, "front" | "footer" | "hidden"> = {
   delivery: "front",
   course: COURSE_OPEN ? "front" : "hidden",
+  eat: EAT_OPEN ? "front" : "hidden",
   go: "hidden",
   fly: "footer",
   buy: "hidden",
@@ -100,12 +109,13 @@ export const FOOTER_PRODUCTS = ALL_PRODUCTS.filter((k) => VISIBILITY[k] !== "hid
 
 /** Tout ce qui a une page produit publiée, mis en avant ou non. */
 export function isPublishedProduct(key: string): key is ProductKey {
-  return key in PRODUCT_APPS && (key !== "course" || COURSE_OPEN);
+  return key in PRODUCT_APPS && (key !== "course" || COURSE_OPEN) && (key !== "eat" || EAT_OPEN);
 }
 
 export const PRODUCT_COLORS: Record<ProductKey, string> = {
   delivery: "#E0640E",
   course: "#2F6FED",
+  eat: "#D9344E",
   go: "#1E9E6A",
   fly: "#2B8FD6",
   buy: "#7A4CC2",
@@ -115,6 +125,7 @@ export const PRODUCT_COLORS: Record<ProductKey, string> = {
 export const PRODUCT_DARK: Record<ProductKey, string> = {
   delivery: "#A94A07",
   course: "#1F4FBF",
+  eat: "#B3243C",
   go: "#147A50",
   fly: "#1D6BA3",
   buy: "#6A3DB0",
