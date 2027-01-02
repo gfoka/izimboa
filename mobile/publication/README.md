@@ -43,7 +43,7 @@ changement de design.
 ## À la main
 
 GitHub › Actions › « Publication des applications » › Run workflow : **essayer les clés** (ne change rien), **mettre à jour la
-fiche**, ou **publier au public la version testée**.
+fiche** (textes, et captures des derniers tests pour l'iPhone), ou **publier au public la version testée**.
 
 ## Mise en place, une seule fois
 

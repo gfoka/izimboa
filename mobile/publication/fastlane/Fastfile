@@ -137,6 +137,12 @@ platform :ios do
     UI.user_error!("Apple n'a pas encore retiré l'ancienne version de l'examen : relancez dans une heure")
   end
 
+  # Une version refusée n'est plus en examen : sa fiche peut être corrigée.
+  def en_examen?(app)
+    refusee = Spaceship::ConnectAPI::ReviewSubmission::ReviewSubmissionState::UNRESOLVED_ISSUES
+    app.get_in_progress_review_submissions(platform: "IOS").any? { |examen| examen.state != refusee && examen.includes_app_store_version? }
+  end
+
   def envoyer_fiche(nom, cle, identifiant, version, soumettre:, captures: nil)
     infos = examen(nom)
     if soumettre && infos.nil?
@@ -194,7 +200,7 @@ platform :ios do
       retirer_examen(app)
       envoyer_fiche(nom, cle, identifiant, version, soumettre: true, captures: captures)
       annoncer("#{nom} : version #{version} soumise à Apple. Elle sera en ligne dès que l'examen est réussi.")
-    elsif app.get_in_progress_review_submissions(platform: "IOS").any?(&:includes_app_store_version?)
+    elsif en_examen?(app)
       annoncer("#{nom} : version #{version} dans TestFlight. Fiche inchangée, car une version est en examen chez Apple.")
     else
       envoyer_fiche(nom, cle, identifiant, version, soumettre: false, captures: captures)
@@ -212,7 +218,7 @@ platform :ios do
     annoncer("#{nom} : version #{version} soumise à Apple. Elle sera en ligne dès que l'examen est réussi.")
   end
 
-  desc "Met à jour les textes de la fiche. essai:true vérifie seulement la clé et l'existence de l'application"
+  desc "Met à jour la fiche : textes, et captures si leur dossier est donné. essai:true vérifie seulement la clé et l'existence de l'application"
   lane :fiche do |options|
     nom = options.fetch(:application)
     cle, identifiant, app = apple(nom)
@@ -223,8 +229,9 @@ platform :ios do
       manque += " #{xcode.dernier_envoi}"
       annoncer("#{nom} : clé acceptée par Apple, application trouvée, rien n'a été changé.#{manque}")
     else
-      envoyer_fiche(nom, cle, identifiant, derniere_version_testflight(cle, identifiant), soumettre: false)
-      annoncer("#{nom} : textes de la fiche envoyés à l'App Store.")
+      captures = options[:captures] && preparer_captures(nom, options[:captures])
+      envoyer_fiche(nom, cle, identifiant, derniere_version_testflight(cle, identifiant), soumettre: false, captures: captures)
+      annoncer("#{nom} : textes#{' et captures' if captures} de la fiche envoyés à l'App Store.")
     end
   end
 end
