@@ -19,7 +19,7 @@ Our own servers (API and Keycloak sign-in), WhatsApp Business API by Meta (sign-
 Our services operate only in Douala and Yaoundé, Cameroon. The app is the same in every country where it can be downloaded, and a delivery outside these two cities is refused with a clear message. To test, use places in Douala or Yaoundé. The interface is in French.
 
 6. SERVICES NOT OFFERED IN THIS VERSION
-On-demand passenger rides are part of our roadmap. They are switched off on our server, do not appear in the app, and cannot be ordered. We will inform App Review before opening them.
+On-demand passenger rides are switched off on our server: they do not appear in the app and cannot be ordered. They are part of our roadmap, and we will submit them for review in a later update before opening them.
 
 7. PAYMENTS
 No in-app purchase and no subscription. Users pay for physical services (parcel delivery, meals, car rental) outside the app. Meals are paid in cash on delivery.

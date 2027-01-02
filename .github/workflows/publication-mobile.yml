@@ -61,6 +61,15 @@ jobs:
           ruby-version: "3.4"
           bundler-cache: true
           working-directory: mobile/publication
+      # iPhone : la fiche part avec les captures des derniers tests, rangées dans la branche play-uploads.
+      - name: Captures des derniers tests (iPhone)
+        if: endsWith(inputs.application, '-ios') && startsWith(inputs.action, 'Mettre')
+        env:
+          APPLICATION: ${{ inputs.application }}
+        run: |
+          git fetch --depth 1 origin play-uploads
+          git archive FETCH_HEAD "$APPLICATION/screens" | tar -x -C "$RUNNER_TEMP"
+          echo "CAPTURES=$RUNNER_TEMP/$APPLICATION/screens" >> "$GITHUB_ENV"
       - name: ${{ inputs.action }}
         working-directory: mobile/publication
         env:
@@ -83,6 +92,6 @@ jobs:
           case "$APPLICATION" in *-android) magasin=android ;; *) magasin=ios ;; esac
           case "$ACTION" in
             Essayer*) bundle exec fastlane "$magasin" fiche "application:$APPLICATION" essai:true ;;
-            Mettre*) bundle exec fastlane "$magasin" fiche "application:$APPLICATION" ;;
+            Mettre*) bundle exec fastlane "$magasin" fiche "application:$APPLICATION" ${CAPTURES:+"captures:$CAPTURES"} ;;
             Publier*) bundle exec fastlane "$magasin" promouvoir "application:$APPLICATION" ;;
           esac
