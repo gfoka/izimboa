@@ -25,8 +25,8 @@ final class CourierFile: ObservableObject {
     @discardableResult
     func refresh(silent: Bool = true) async -> Bool { await run(silent: silent) { try await self.api.myFile() } }
 
-    func saveProfile(_ first: String, _ last: String, _ email: String) async -> Bool {
-        await run { try await self.api.saveProfile(ProfileBody(firstName: first.trimmed, lastName: last.trimmed, email: email.isBlank ? nil : email.trimmed)) }
+    func saveProfile(_ first: String, _ last: String, _ email: String, country: String?) async -> Bool {
+        await run { try await self.api.saveProfile(ProfileBody(firstName: first.trimmed, lastName: last.trimmed, email: email.isBlank ? nil : email.trimmed, country: country)) }
     }
 
     func upload(_ doc: DocUpload) async -> Bool { await run { try await self.api.uploadDocument(doc) } }

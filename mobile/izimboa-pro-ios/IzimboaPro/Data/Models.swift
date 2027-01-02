@@ -132,11 +132,23 @@ struct MyFile: Codable, Equatable {
     var complete: Bool
     var canWork: Bool
     var deadline: String?
+    var country: String? = nil
+    /// Pays que la personne peut choisir, autorisés par l'administration (décision 90).
+    var countries: [Country]? = nil
 
     var hasName: Bool { !(firstName ?? "").isBlank && !(lastName ?? "").isBlank }
 }
 
-struct ProfileBody: Encodable { var firstName: String; var lastName: String; var email: String? }
+/// `code` : « CM ».
+struct Country: Codable, Equatable {
+    var code: String
+    var name: String
+
+    /// Drapeau et nom : « 🇨🇲 Cameroun ».
+    var label: String { String(String.UnicodeScalarView(code.unicodeScalars.compactMap { UnicodeScalar(127_397 + $0.value) })) + " " + name }
+}
+
+struct ProfileBody: Encodable { var firstName: String; var lastName: String; var email: String?; var country: String? }
 
 /// Un document à envoyer : ses photos par page (JPEG réduits).
 struct DocUpload { var code: String; var number: String?; var expiresOn: String?; var pages: [Int: Data] }

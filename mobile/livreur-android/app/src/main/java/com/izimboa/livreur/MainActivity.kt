@@ -99,7 +99,7 @@ class MainActivity : ComponentActivity() {
         val openAccount = { accountStep = AccountStep.MENU }
         val fileActions = remember {
             com.izimboa.livreur.ui.FileActions(
-                saveProfile = { f, l, e -> app.file.saveProfile(f, l, e) },
+                saveProfile = { f, l, e, c -> app.file.saveProfile(f, l, e, c) },
                 upload = { code, number, expires, pages -> app.file.upload(code, number, expires, pages) },
                 submit = { app.file.submit() },
                 refresh = { app.file.refresh() },

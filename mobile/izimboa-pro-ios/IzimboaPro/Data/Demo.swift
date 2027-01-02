@@ -37,7 +37,8 @@ enum Demo {
         MyFile(status: status, reason: nil, firstName: name ? "Jean" : nil, lastName: name ? "Mbarga" : nil, email: nil,
                documents: [doc(1, "CNI", "Carte nationale d'identité", cni, pages: twoSides),
                            doc(2, "SELFIE", "Selfie", selfie, pages: [DocPage(id: 3, name: "Votre visage", camera: "FRONT")], number: false, expiry: false)],
-               complete: name && cni == "OK" && selfie == "OK", canWork: status == "ACTIVE", deadline: nil)
+               complete: name && cni == "OK" && selfie == "OK", canWork: status == "ACTIVE", deadline: nil,
+               country: name ? "CM" : nil, countries: [Country(code: "CM", name: "Cameroun"), Country(code: "GA", name: "Gabon")])
     }
 
     static let driverDocuments = [
@@ -149,6 +150,7 @@ final class DemoServer: ProService {
         file.firstName = body.firstName
         file.lastName = body.lastName
         file.email = body.email
+        file.country = body.country
         return completed()
     }
 

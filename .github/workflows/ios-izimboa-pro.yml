@@ -30,7 +30,7 @@ permissions:
 jobs:
   test:
     runs-on: macos-26-intel # Xcode 26, exigé par l'App Store
-    timeout-minutes: 45
+    timeout-minutes: 75 # le simulateur peut être redémarré une fois
     defaults:
       run:
         working-directory: mobile/izimboa-pro-ios
@@ -56,13 +56,29 @@ jobs:
           xcrun simctl boot "$DEVICE" 2>/dev/null || true
           xcrun simctl bootstatus "$DEVICE" -b | tail -n 3
           mkdir -p "$RUNNER_TEMP/screens"
-          TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/screens" xcodebuild test \
-            -project IzimboaPro.xcodeproj -scheme IzimboaPro \
-            -destination "platform=iOS Simulator,name=$DEVICE" \
-            -resultBundlePath "$RUNNER_TEMP/IzimboaPro.xcresult" \
-            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/test.log" 2>&1 || {
-              grep -E " error: |error: |Test Case .* failed|XCTAssert" "$RUNNER_TEMP/test.log" | sort -u | head -80 || true
-              tail -n 60 "$RUNNER_TEMP/test.log"; exit 1; }
+          lancer() {
+            rm -rf "$RUNNER_TEMP/IzimboaPro.xcresult"
+            TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/screens" xcodebuild "$1" \
+              -project IzimboaPro.xcodeproj -scheme IzimboaPro \
+              -destination "platform=iOS Simulator,name=$DEVICE" \
+              -resultBundlePath "$RUNNER_TEMP/IzimboaPro.xcresult" \
+              CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/test.log" 2>&1
+          }
+          echec() {
+            grep -E " error: |error: |Test Case .* failed|XCTAssert" "$RUNNER_TEMP/test.log" | sort -u | head -80 || true
+            tail -n 60 "$RUNNER_TEMP/test.log"
+          }
+          if ! lancer test; then
+            echec
+            # Simulateur figé (ces deux messages viennent de Xcode, pas de nos tests) : on le redémarre et on rejoue
+            # tous les tests, une seule fois. Tout autre échec arrête là.
+            grep -qE "Timed out while (loading Accessibility|evaluating UI query)" "$RUNNER_TEMP/test.log" || exit 1
+            echo "::warning::Simulateur figé : redémarré, tests rejoués une fois."
+            xcrun simctl shutdown "$DEVICE" || true
+            xcrun simctl boot "$DEVICE"
+            xcrun simctl bootstatus "$DEVICE" -b | tail -n 3
+            lancer test-without-building || { echec; exit 1; }
+          fi
           grep -E "Test Case .*(passed|failed)|Executed" "$RUNNER_TEMP/test.log" | tail -n 40
           ls -la "$RUNNER_TEMP/screens"
       - name: Publier les captures

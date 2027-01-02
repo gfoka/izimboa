@@ -62,7 +62,7 @@ struct CourierFileView: View {
             if let m = state.message { Banner(text: m, onClose: { state.message = nil }) }
             let required = file.documents.filter { $0.type.mandatory }
             StepsDone(done: required.filter { $0.summary.done }.count + (file.hasName ? 1 : 0), total: required.count + 1)
-            TaskRow(icon: "person.fill", title: "Votre identité", detail: file.hasName ? "\(file.firstName ?? "") \(file.lastName ?? "")" : "Prénom et nom", done: file.hasName) { step = .profile }
+            TaskRow(icon: "person.fill", title: "Votre identité", detail: file.hasName ? "\(file.firstName ?? "") \(file.lastName ?? "")" : "Prénom, nom et pays", done: file.hasName) { step = .profile }
             ForEach(file.documents) { doc in
                 TaskRow(icon: documentIcon(doc.type.code), title: doc.type.name, detail: doc.summary.text, done: doc.summary.done) { step = .document(doc.type.code) }
             }
@@ -125,6 +125,8 @@ private struct ProfileStep: View {
     @State private var first: String
     @State private var last: String
     @State private var email: String
+    @State private var country: String?
+    private let countries: [Country]
 
     init(file: MyFile, state: CourierFile, onBack: (() -> Void)?, onDone: @escaping () -> Void) {
         self.state = state
@@ -133,6 +135,9 @@ private struct ProfileStep: View {
         _first = State(initialValue: file.firstName ?? "")
         _last = State(initialValue: file.lastName ?? "")
         _email = State(initialValue: file.email ?? "")
+        countries = file.countries ?? []
+        // Un seul pays ouvert : rien à choisir, il est déjà rempli.
+        _country = State(initialValue: file.country ?? (countries.count == 1 ? countries[0].code : nil))
     }
 
     var body: some View {
@@ -141,11 +146,39 @@ private struct ProfileStep: View {
             Field(label: "Prénom", text: $first)
             Field(label: "Nom", text: $last)
             Field(label: "E-mail (facultatif)", text: $email, keyboard: .emailAddress, caps: .never)
+            if !countries.isEmpty { CountryField(code: $country, countries: countries) }
             if let m = state.message { Banner(text: m, onClose: { state.message = nil }) }
         } bottom: {
-            BigButton(title: "Continuer", enabled: !first.isBlank && !last.isBlank, loading: state.busy) {
-                Task { if await state.saveProfile(first, last, email) { onDone() } }
+            BigButton(title: "Continuer", enabled: !first.isBlank && !last.isBlank && (country != nil || countries.isEmpty), loading: state.busy) {
+                Task { if await state.saveProfile(first, last, email, country: country) { onDone() } }
             }
+        }
+    }
+}
+
+/// Pays où la personne veut travailler, parmi ceux que l'administration a autorisés (décision 90).
+private struct CountryField: View {
+    @Binding var code: String?
+    var countries: [Country]
+
+    var body: some View {
+        let value = countries.first { $0.code == code }?.label ?? "Choisir votre pays"
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Pays").font(Typo.label).foregroundStyle(Brand.slate).accessibilityHidden(true)
+            Menu {
+                ForEach(countries, id: \.code) { c in Button(c.label) { code = c.code } }
+            } label: {
+                HStack {
+                    Text(value).font(Typo.titleMedium).foregroundStyle(code == nil ? Brand.sunText : Brand.ink)
+                    Spacer()
+                    if countries.count > 1 { Icon("chevron.down", 15).foregroundStyle(Brand.slate) }
+                }
+                .padding(.horizontal, 16).frame(minHeight: 60)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Brand.line, lineWidth: 1.5))
+            }
+            .disabled(countries.count == 1)
+            .accessibilityLabel("Pays, \(value)")
         }
     }
 }

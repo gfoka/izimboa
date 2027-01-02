@@ -132,15 +132,18 @@ export type DocRequirement = {
 export type CourierSummary = {
   userId: string; name: string | null; phone: string | null; status: CourierFileStatus;
   submittedAt: string | null; updatedAt: string; toReview: boolean; missing: number;
-  ratingAverage: number | null; ratingCount: number;
+  ratingAverage: number | null; ratingCount: number; country: string | null;
 };
 
 export type CourierDetail = {
   userId: string; firstName: string | null; lastName: string | null; email: string | null; phone: string | null;
   status: CourierFileStatus; reason: string | null; submittedAt: string | null; reviewedAt: string | null; createdAt: string;
   documents: DocRequirement[]; warnings: string[]; complete: boolean; canWork: boolean;
-  ratingAverage: number | null; ratingCount: number; rideDocuments: DocRequirement[];
+  ratingAverage: number | null; ratingCount: number; rideDocuments: DocRequirement[]; country: string | null;
 };
+
+/** Pays où l'on peut s'inscrire (décision 90). */
+export type CountrySetting = { code: string; name: string; allowed: boolean };
 
 export type TeamMember = { id: string; name: string | null; login: string | null; phone: string | null; email: string | null; roles: string[] };
 

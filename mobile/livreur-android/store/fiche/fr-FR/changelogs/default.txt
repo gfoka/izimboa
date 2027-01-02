@@ -1,1 +1,1 @@
-Nouveau : le menu « Mon compte » permet de supprimer votre compte et toutes vos données directement dans l'application.
+Nouveau : à l'inscription, vous indiquez votre pays parmi ceux où Izimboa est ouvert.

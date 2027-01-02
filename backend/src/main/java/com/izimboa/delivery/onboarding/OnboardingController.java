@@ -35,7 +35,7 @@ class OnboardingController {
 
     // ---- Le livreur (tout compte connecté : on devient livreur après validation) ----
 
-    record ProfileRequest(String firstName, String lastName, String email) {}
+    record ProfileRequest(String firstName, String lastName, String email, String country) {}
 
     @GetMapping("/v1/delivery/onboarding")
     OnboardingViews.MyFileView mine(CurrentUser user) {
@@ -50,7 +50,7 @@ class OnboardingController {
 
     @PutMapping("/v1/delivery/onboarding/profile")
     OnboardingViews.MyFileView profile(@RequestBody ProfileRequest body, CurrentUser user) {
-        return onboarding.updateProfile(user, body.firstName(), body.lastName(), body.email());
+        return onboarding.updateProfile(user, body.firstName(), body.lastName(), body.email(), body.country());
     }
 
     /**
